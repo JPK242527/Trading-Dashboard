@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading-Research-Dashboard</title>
+<meta name="claude:search" content="Ein Backtesting-Dashboard für Handelsstrategien. Man wählt einen Index, vergleicht Buy-and-Hold, Overnight, Intraday und Trendfolge und sieht Equity-Kurve, Rendite, Drawdown und Sharpe-Ratio. Enthält Demo-Daten und CSV-Import. Helles und dunkles Design, für das Handy gebaut.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mu:#667085;--bd:#e4e7ec;--ac:#2563eb;--c1:#64748b;--c2:#2563eb;--c3:#d97706;--c4:#059669;--neg:#dc2626;--pos:#059669;--c5:#7c3aed;--c6:#db2777;--c7:#0891b2}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#eceff4;--mu:#9aa4b2;--bd:#262c36;--ac:#60a5fa;--c1:#94a3b8;--c2:#60a5fa;--c3:#fbbf24;--c4:#34d399;--neg:#f87171;--pos:#34d399;--c5:#a78bfa;--c6:#f472b6;--c7:#22d3ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:6px 0 2px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.file{margin-top:10px;font-size:13px;color:var(--mu)}
+.file input{font-size:13px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font:inherit;font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:3px;background:var(--bd)}
+.chip[aria-pressed=true]{color:var(--tx);border-color:var(--tx)}
+.chip[aria-pressed=true] i{background:var(--k)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mu);margin-left:6px;vertical-align:middle}
+</style>
+<main>
+<h1>Trading-Research-Dashboard</h1>
+<p class="sub">Strategien auf historischen Daten testen <span class="tag" id="datatag">Demo-Daten</span></p>
+
+<section class="card">
+  <div class="grid">
+    <div><label for="ds">Markt</label><select id="ds"></select></div>
+    <div><label for="yrs">Zeitraum (Jahre)</label><select id="yrs"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></div>
+    <div><label for="cost">Kosten je Order (Basispunkte)</label><input id="cost" type="number" min="0" max="50" step="0.5" value="2"></div>
+    <div><label for="sma">Trendfolge: SMA-Länge (Tage)</label><input id="sma" type="number" min="5" max="300" step="5" value="200"></div>
+    <div><label for="mom">Momentum: Rückblick (Tage)</label><input id="mom" type="number" min="10" max="300" step="5" value="126"></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="file"><label for="csv">Eigene Daten laden (CSV mit Date, Open, Close)</label><input id="csv" type="file" accept=".csv,text/csv,text/plain"><div id="csvmsg"></div></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.tile small{color:var(--mu);font-size:12px;display:block}
+.tile b{font-size:20px;display:block;margin-top:2px}
+.tile span{font-size:12px;color:var(--mu)}
+</style>
+<section class="tiles" id="tiles"></section>
+
+<style>
+#chartwrap{position:relative}
+canvas{width:100%;height:260px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.ct{font-weight:600;margin:0 0 8px;font-size:15px}
+#tip{font-size:12px;color:var(--mu);min-height:18px;margin-top:6px}
+</style>
+<section class="card">
+  <p class="ct">Kapitalverlauf (Start = 100)</p>
+  <div id="chartwrap"><canvas id="cv"></canvas></div>
+  <div id="tip">Tippe in das Diagramm, um Werte zu sehen.</div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:0}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+.tw{overflow-x:auto}
+</style>
+<section class="card">
+  <p class="ct">Kennzahlen</p>
+  <div class="tw"><table id="tbl"></table></div>
+</section>
+
+<style>
+.note{font-size:12.5px;color:var(--mu)}
+.note p{margin:0 0 6px}
+</style>
+<section class="note">
+  <p><b>Hinweis:</b> Steht oben „Demo-Daten“, sind die Kurse zufällig simuliert und nicht echt. Mit dem GitHub-Paket (siehe README) holt sich die Seite täglich echte Kurse. Alternativ geht auch ein CSV-Upload.</p>
+  <p>Vergangene Ergebnisse sind kein Hinweis auf zukünftige Erträge. Das ist Recherche-Werkzeug, keine Anlageberatung. Steuern, Spreads und Slippage sind nur grob über die Kosten abgebildet.</p>
+</section>
+</main>
+
+<script>
+const ALL=[
+ {id:'bh',name:'Buy & Hold',col:'--c1'},
+ {id:'on',name:'Overnight',col:'--c2'},
+ {id:'id',name:'Intraday',col:'--c3'},
+ {id:'sma',name:'Trendfolge (SMA)',col:'--c4'},
+ {id:'mom',name:'Momentum',col:'--c5'},
+ {id:'rsi',name:'RSI-Rebound',col:'--c6'},
+ {id:'mon',name:'Nur Montag',col:'--c7'}
+];
+let STRATS=ALL.filter(s=>['bh','on','sma'].includes(s.id));
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------- Demo-Daten (seeded) ----------
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function makeDemo(name,seed,start,mo,so,mi,si){
+  const r=rng(seed),n=12*252,dates=[],open=[],close=[];
+  let d=new Date(Date.UTC(2013,0,2)),c=start;
+  for(let i=0;i<n;i++){
+    while(d.getUTCDay()===0||d.getUTCDay()===6)d=new Date(d.getTime()+864e5);
+    const o=c*(1+mo+so*gauss(r)),cl=o*(1+mi+si*gauss(r));
+    dates.push(d.getTime());open.push(o);close.push(cl);c=cl;
+    d=new Date(d.getTime()+864e5);
+  }
+  return{name,dates,open,close};
+}
+let DATA={
+  dax:makeDemo('DAX (Demo)',11,9000,0.00035,0.0050,0.00005,0.0085),
+  spx:makeDemo('S&P 500 (Demo)',22,2500,0.00040,0.0040,0.00010,0.0070),
+  ndx:makeDemo('Nasdaq (Demo)',33,3000,0.00050,0.0055,0.00015,0.0095)
+};
+let custom=null;
+
+// ---------- CSV ----------
+function parseCSV(text,label){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  if(lines.length<30)throw new Error('Zu wenige Zeilen (mind. 30).');
+  const sep=lines[0].includes(';')?';':',';
+  const head=lines[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
+  const iD=head.findIndex(h=>/^(date|datum)/.test(h));
+  const iO=head.findIndex(h=>/^(open|er[oö]ffnung)/.test(h));
+  let iC=head.findIndex(h=>h==='close'||h==='schluss'||h==='schlusskurs');
+  if(iC<0)iC=head.findIndex(h=>/adj/.test(h));
+  if(iD<0||iO<0||iC<0)throw new Error('Spalten Date, Open und Close nicht gefunden.');
+  const num=s=>parseFloat(String(s).replace(/"/g,'').replace(sep===';'?',':'',sep===';'?'.':''));
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const p=lines[i].split(sep),t=Date.parse(p[iD]?.replace(/"/g,'').trim()),o=num(p[iO]),c=num(p[iC]);
+    if(isFinite(t)&&o>0&&c>0)rows.push([t,o,c]);
+  }
+  if(rows.length<30)throw new Error('Zu wenige gültige Zeilen.');
+  rows.sort((a,b)=>a[0]-b[0]);
+  return{name:label||'Eigene Daten',dates:rows.map(r=>r[0]),open:rows.map(r=>r[1]),close:rows.map(r=>r[2])};
+}
+
+// ---------- Backtest ----------
+function calcRSI(c,n){
+  const out=new Array(c.length).fill(null);let g=0,l=0;
+  for(let i=1;i<c.length;i++){
+    const d=c[i]-c[i-1],up=Math.max(d,0),dn=Math.max(-d,0);
+    if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;out[i]=l?100-100/(1+g/l):100}}
+    else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;out[i]=l?100-100/(1+g/l):100}
+  }
+  return out;
+}
+function backtest(D,years,costBps,smaN,momN){
+  const n=Math.min(D.close.length,Math.round(years*252)),s=D.close.length-n;
+  const o=D.open.slice(s),c=D.close.slice(s),dt=D.dates.slice(s);
+  const cost=costBps/10000,res={};
+  const rets={bh:[],on:[],id:[],sma:[],mom:[],rsi:[],mon:[]};
+  // SMA auf Close, Signal von Vortag
+  const sm=[];let sum=0;const full=D.close;
+  for(let i=0;i<full.length;i++){sum+=full[i];if(i>=smaN)sum-=full[i-smaN];sm.push(i>=smaN-1?sum/Math.min(smaN,i+1):null)}
+  let pos=0,posM=0,posR=0;
+  const rsi=calcRSI(full,14);
+  for(let i=1;i<n;i++){
+    const fi=s+i;
+    rets.bh.push(c[i]/c[i-1]-1-(i===1?cost:0));
+    rets.on.push(o[i]/c[i-1]-1-2*cost);
+    rets.id.push(c[i]/o[i]-1-2*cost);
+    const sig=sm[fi-1]!=null&&full[fi-1]>sm[fi-1]?1:0;
+    const fee=sig!==pos?cost:0;pos=sig;
+    const rc=c[i]/c[i-1]-1;
+    rets.sma.push((sig?rc:0)-fee);
+    const sm2=fi-1-momN>=0&&full[fi-1]/full[fi-1-momN]>1?1:0;
+    const feeM=sm2!==posM?cost:0;posM=sm2;
+    rets.mom.push((sm2?rc:0)-feeM);
+    let feeR=0;
+    if(rsi[fi-1]!=null){if(!posR&&rsi[fi-1]<30){posR=1;feeR=cost}else if(posR&&rsi[fi-1]>50){posR=0;feeR=cost}}
+    rets.rsi.push((posR?rc:0)-feeR);
+    rets.mon.push(new Date(dt[i]).getUTCDay()===1?rc-2*cost:0);
+  }
+  const dates=dt.slice(1);
+  for(const st of ALL){
+    const r=rets[st.id];let e=100,peak=100,mdd=0,wins=0,traded=0;const eq=[100];
+    for(const x of r){e*=1+x;eq.push(e);peak=Math.max(peak,e);mdd=Math.min(mdd,e/peak-1);if(x>0)wins++;if(x!==0)traded++}
+    const m=r.reduce((a,b)=>a+b,0)/r.length,v=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length);
+    res[st.id]={eq,total:e/100-1,cagr:Math.pow(e/100,252/r.length)-1,mdd,sharpe:v?m/v*Math.sqrt(252):0,hit:traded?wins/traded:0};
+  }
+  return{res,dates:[dt[0],...dates]};
+}
+
+// ---------- UI ----------
+const pct=(x,d=1)=>(x>=0?'+':'')+(x*100).toFixed(d).replace('.',',')+' %';
+const fmtD=t=>new Date(t).toLocaleDateString('de-DE',{month:'short',year:'numeric',timeZone:'UTC'});
+let last=null;
+
+function currentData(){const v=$('ds').value;return v==='custom'&&custom?custom:DATA[v]||Object.values(DATA)[0]}
+
+function render(){
+  const D=currentData();
+  const years=+$('yrs').value,cost=Math.max(0,+$('cost').value||0),smaN=Math.max(5,Math.min(300,+$('sma').value||200)),momN=Math.max(10,Math.min(300,+$('mom').value||126));
+  last=backtest(D,years,cost,smaN,momN);
+  const{res}=last;
+  // Kacheln: bestes nach Rendite p.a., bestes nach Sharpe
+  const byC=[...STRATS].sort((a,b)=>res[b.id].cagr-res[a.id].cagr)[0];
+  const byS=[...STRATS].sort((a,b)=>res[b.id].sharpe-res[a.id].sharpe)[0];
+  const byD=[...STRATS].sort((a,b)=>res[b.id].mdd-res[a.id].mdd)[0];
+  const best=(t,s,x,sub)=>`<div class="tile"><small>${t}</small><b>${s}</b><span>${x}${sub?' · '+sub:''}</span></div>`;
+  $('tiles').innerHTML=
+    best('Beste Rendite p. a.',byC.name,pct(res[byC.id].cagr))+
+    best('Bestes Chance/Risiko',byS.name,'Sharpe '+res[byS.id].sharpe.toFixed(2).replace('.',','))+
+    best('Kleinster Drawdown',byD.name,pct(res[byD.id].mdd))+
+    best('Datenbasis',D.name,fmtD(last.dates[0])+' – '+fmtD(last.dates[last.dates.length-1]));
+  $('legend').innerHTML=STRATS.map(s=>`<span><i style="background:var(${s.col})"></i>${s.name}</span>`).join('');
+  $('tbl').innerHTML='<tr><th>Strategie</th><th>Gesamt</th><th>p. a.</th><th>Max. DD</th><th>Sharpe</th><th>Treffer</th></tr>'+
+    STRATS.map(s=>{const r=res[s.id];const cl=x=>x<0?'neg':'pos';
+      return`<tr><td>${s.name}</td><td class="${cl(r.total)}">${pct(r.total,0)}</td><td class="${cl(r.cagr)}">${pct(r.cagr)}</td><td class="neg">${pct(r.mdd,0)}</td><td>${r.sharpe.toFixed(2).replace('.',',')}</td><td>${(r.hit*100).toFixed(0)} %</td></tr>`}).join('');
+  draw();
+}
+
+let hover=null;
+function draw(hi){
+  if(!last)return;
+  const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const{res,dates}=last,n=dates.length,L=40,R=8,T=8,B=20;
+  let lo=Infinity,hi2=-Infinity;
+  for(const s of STRATS)for(const v of res[s.id].eq){lo=Math.min(lo,v);hi2=Math.max(hi2,v)}
+  lo=Math.max(1,lo);
+  const ly=v=>Math.log(v),a=ly(lo*0.95),b=ly(hi2*1.05);
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(ly(v)-a)/(b-a));
+  g.font='11px system-ui';g.lineWidth=1;
+  const ticks=[];for(let v=50;v<hi2*1.05;v*=2)if(v>lo*0.95)ticks.push(v);
+  if(!ticks.length)ticks.push(100);
+  [100,...ticks].filter((v,i,ar)=>ar.indexOf(v)===i).forEach(v=>{
+    if(Y(v)<T||Y(v)>H-B)return;
+    g.strokeStyle=css('--bd');g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();
+    g.fillStyle=css('--mu');g.textAlign='right';g.fillText(Math.round(v),L-6,Y(v)+4);
+  });
+  g.textAlign='center';g.fillStyle=css('--mu');
+  for(let k=0;k<=3;k++){const i=Math.round((n-1)*k/3);g.textAlign=k===0?'left':k===3?'right':'center';g.fillText(fmtD(dates[i]),X(i),H-5)}
+  for(const s of STRATS){
+    g.strokeStyle=css(s.col);g.lineWidth=1.8;g.beginPath();
+    const eq=res[s.id].eq,step=Math.max(1,Math.floor(n/600));
+    for(let i=0;i<n;i+=step){i===0?g.moveTo(X(i),Y(eq[i])):g.lineTo(X(i),Y(eq[i]))}
+    g.lineTo(X(n-1),Y(eq[n-1]));g.stroke();
+  }
+  if(hi!=null){
+    g.strokeStyle=css('--mu');g.setLineDash([4,3]);g.beginPath();g.moveTo(X(hi),T);g.lineTo(X(hi),H-B);g.stroke();g.setLineDash([]);
+    for(const s of STRATS){g.fillStyle=css(s.col);g.beginPath();g.arc(X(hi),Y(res[s.id].eq[hi]),3.5,0,7);g.fill()}
+  }
+  cv._m={L,R,n};
+}
+function pick(e){
+  const cv=$('cv'),m=cv._m;if(!m||!last)return;
+  const rect=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+  const i=Math.max(0,Math.min(m.n-1,Math.round((x-m.L)/(rect.width-m.L-m.R)*(m.n-1))));
+  draw(i);
+  $('tip').textContent=fmtD(last.dates[i])+' · '+STRATS.map(s=>s.name+' '+last.res[s.id].eq[i].toFixed(0)).join(' · ');
+}
+$('cv').addEventListener('pointerdown',pick);
+$('cv').addEventListener('pointermove',e=>{if(e.pressure>0||e.pointerType==='mouse')pick(e)});
+
+function fillSelect(){
+  const keep=$('ds').value;
+  $('ds').innerHTML=Object.entries(DATA).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')+(custom?'<option value="custom">Eigene Daten</option>':'');
+  if(keep&&[...$('ds').options].some(o=>o.value===keep))$('ds').value=keep;
+}
+$('csv').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    custom=parseCSV(await f.text());
+    fillSelect();$('ds').value='custom';
+    $('csvmsg').textContent=custom.close.length+' Handelstage geladen.';
+    setTag();
+  }catch(err){$('csvmsg').textContent='Fehler: '+err.message}
+  render();
+});
+$('ds').addEventListener('change',()=>{setTag();render()});
+['yrs','cost','sma','mom'].forEach(id=>$(id).addEventListener('input',render));
+addEventListener('resize',()=>draw());
+let liveInfo=null;
+function setTag(){$('datatag').textContent=$('ds').value==='custom'?'Eigene Daten':liveInfo?'Live-Daten · Stand '+new Date(liveInfo).toLocaleDateString('de-DE'):'Demo-Daten'}
+function buildChips(){
+  $('chips').innerHTML='';
+  ALL.forEach(s=>{
+    const b=document.createElement('button');b.className='chip';b.type='button';b.style.setProperty('--k','var('+s.col+')');
+    b.innerHTML='<i></i>'+s.name;b.setAttribute('aria-pressed',STRATS.includes(s));
+    b.onclick=()=>{
+      const on=STRATS.includes(s);
+      if(on&&STRATS.length===1)return;
+      STRATS=ALL.filter(x=>x===s?!on:STRATS.includes(x));
+      b.setAttribute('aria-pressed',!on);render();
+    };
+    $('chips').appendChild(b);
+  });
+}
+async function loadLive(){
+  try{
+    const r=await fetch('data/index.json',{cache:'no-cache'});
+    if(!r.ok)throw new Error('kein Index');
+    const idx=await r.json(),live={};
+    for(const s of idx.series){
+      const t=await(await fetch('data/'+s.file,{cache:'no-cache'})).text();
+      live[s.id]=parseCSV(t,s.name);
+    }
+    if(Object.keys(live).length){DATA=live;liveInfo=idx.updated||null}
+  }catch(e){/* ohne data-Ordner bleiben die Demo-Daten */}
+}
+buildChips();
+loadLive().then(()=>{fillSelect();setTag();render()});
+</script>
+</body>
+</html>
