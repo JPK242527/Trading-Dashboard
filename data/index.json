@@ -1,0 +1,25 @@
+{
+ "updated": "2026-12-22",
+ "series": [
+  {
+   "id": "dax",
+   "name": "DAX",
+   "file": "dax.csv"
+  },
+  {
+   "id": "spx",
+   "name": "S&P 500",
+   "file": "spx.csv"
+  },
+  {
+   "id": "ndx",
+   "name": "Nasdaq Composite",
+   "file": "ndx.csv"
+  },
+  {
+   "id": "world",
+   "name": "MSCI World ETF (EUNL)",
+   "file": "world.csv"
+  }
+ ]
+}
