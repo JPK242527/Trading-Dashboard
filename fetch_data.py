@@ -72,6 +72,9 @@ MARKETS = [
     ("Währungen", "eurchf", "Euro / Franken", "EURCHF=X", "", "na"),
 ]
 
+# Zweites Kürzel, falls Yahoo das erste (noch) nicht führt
+ALTERNATIV = {"ROP.SW": "ROG.SW"}
+
 # Index inklusive Dividenden, damit man "mit Dividenden" rechnen kann
 TOTAL_RETURN_SYMBOL = {"spx": "^SP500TR", "ndx": "^XNDX", "dji": "^DJITR"}
 
@@ -237,7 +240,7 @@ NESN.SW|Nestlé|CH0038863350|BAS|Lebensmittel|Vevey (Schweiz)|smi|A0Q4DC
 NOVN.SW|Novartis|CH0012005267|GES|Pharma|Basel (Schweiz)|smi|904278
 PGHN.SW|Partners Group|CH0024608827|FIN|Private Equity|Baar (Schweiz)|smi|A0JJY6
 CFR.SW|Richemont|CH0210483332|ZYK|Luxusgüter|Bellevue (Schweiz)|smi|A1W5CV
-ROG.SW|Roche|CH1499059983|GES|Pharma und Diagnostik|Basel (Schweiz)|smi|
+ROP.SW|Roche|CH1499059983|GES|Pharma und Diagnostik|Basel (Schweiz)|smi|
 SDZ.SW|Sandoz|CH1243598427|GES|Generika|Basel (Schweiz)|smi|
 SIKA.SW|Sika|CH0418792922|GRU|Bauchemie|Baar (Schweiz)|smi|A2JNV8
 SLHN.SW|Swiss Life|CH0014852781|FIN|Versicherung|Zürich (Schweiz)|smi|778237
@@ -284,6 +287,25 @@ HPQ A142VP KHC A14TU4 KMB 855178 LIN A3D7VW LOW 859545 MAR 913070 MET 934623 MDL
 NEE A1CZ4H NEM 853823 PANW A1JZ0Q REGN 881535 SO 852523 TGT 856243 TMUS A1T7LU UNP 858144 USB 917523
 VRTX 882807 WM 893579 ZTS A1KBYX ACN A0YAQA ADI 862485 ADP 850347 BLK A40PW4 CL 850667 COP 575302
 """.split()
+
+# Nasdaq-100-Werte, die nicht im S&P 500 sind: Symbol | Name | Sektor | Branche
+NASDAQ_EXTRA = """
+ALNY|Alnylam Pharmaceuticals|GES|Biotechnologie
+ARM|Arm Holdings|TEC|Halbleiter
+ASML|ASML (US-Notierung)|TEC|Halbleiteranlagen
+ALAB|Astera Labs|TEC|Halbleiter
+CCEP|Coca-Cola Europacific Partners|BAS|Alkoholfreie Getränke
+CRWV|CoreWeave|TEC|Cloud-Rechenzentren
+FER|Ferrovial|IND|Bau und Infrastruktur
+MELI|MercadoLibre|ZYK|Online-Handel
+NBIS|Nebius Group|TEC|Cloud-Rechenzentren
+PDD|PDD Holdings|ZYK|Online-Handel
+RKLB|Rocket Lab|IND|Raumfahrt
+SHOP|Shopify|TEC|E-Commerce-Software
+SPCX|SpaceX|IND|Raumfahrt
+MSTR|Strategy|TEC|Software und Bitcoin-Bestand
+TRI|Thomson Reuters|IND|Fachinformationen
+"""
 
 SEKTOR_US = {
     "Information Technology": "TEC", "Technology": "TEC",
@@ -567,7 +589,17 @@ def zeilen(res):
             o = c
         d = tag(t, zone)
         rows[d] = (d, o, c, a if a and a > 0 else None)
-    return [rows[k] for k in sorted(rows)]
+    out = [rows[k] for k in sorted(rows)]
+    # Offensichtliche Datenfehler: ein einzelner Tag, der über 30 % ausschlägt und sofort zurückspringt.
+    # Nur vor 2005, denn später gab es solche Tage wirklich (zum Beispiel Erdgas im Januar 2022).
+    gut = []
+    for i, r in enumerate(out):
+        if r[0] < "2005" and 0 < i < len(out) - 1:
+            v, n = r[2] / out[i - 1][2] - 1, r[2] / out[i + 1][2] - 1
+            if (v > 0.3 and n > 0.3) or (v < -0.3 and n < -0.3):
+                continue
+        gut.append(r)
+    return gut
 
 
 def lies_csv(path):
@@ -926,6 +958,23 @@ def sp500_ersatz():
     return out
 
 
+def index_ersatz(idx):
+    """Zweite Quelle für Nasdaq 100 und Dow Jones: offener Datensatz auf GitHub"""
+    datei = {"ndx": "nasdaq100", "dji": "dowjones"}[idx]
+    raw = http(
+        "https://raw.githubusercontent.com/yfiua/index-constituents/main/docs/"
+        f"constituents-{datei}.csv"
+    ).decode("utf-8")
+    out = [
+        {"s": r["Symbol"].strip().replace(".", "-"), "n": r["Name"].strip()}
+        for r in csv.DictReader(io.StringIO(raw))
+    ]
+    lo, hi = (95, 110) if idx == "ndx" else (30, 30)
+    if not lo <= len(out) <= hi:
+        raise ValueError(f"unerwartet {len(out)} Zeilen")
+    return out
+
+
 def universum(alt):
     """Alle Aktien und ETFs mit Stammdaten: {Symbol: {...}}"""
     u = {}
@@ -945,12 +994,11 @@ def universum(alt):
         except Exception as e:
             print(f"FEHLER Liste {INDEXNAMEN[idx]}: {e}")
             tab = None
-            if idx == "spx":
-                try:
-                    tab = sp500_ersatz()
-                    print(f"ERSATZ Liste S&P 500: {len(tab)} Werte vom GitHub-Datensatz")
-                except Exception as e2:
-                    print("       Ersatzliste klappt auch nicht:", e2)
+            try:
+                tab = sp500_ersatz() if idx == "spx" else index_ersatz(idx)
+                print(f"ERSATZ Liste {INDEXNAMEN[idx]}: {len(tab)} Werte vom GitHub-Datensatz")
+            except Exception as e2:
+                print("       Ersatzliste klappt auch nicht:", e2)
             if not tab:
                 fehlt.append(idx)
                 continue
@@ -969,6 +1017,12 @@ def universum(alt):
             jahr = re.search(r"\b(1[6-9]\d\d|20\d\d)\b", e.get("f", ""))
             if jahr and not x.get("f"):
                 x["f"] = jahr.group(1)
+    for r in NASDAQ_EXTRA.strip().splitlines():
+        sym, n, sec, ind = r.split("|")
+        if sym in u:
+            u[sym]["n"] = n
+            u[sym].setdefault("sec", sec)
+            u[sym].setdefault("ind", ind)
     # Listen, die heute nicht ladbar waren, aus der letzten Übersicht übernehmen
     for idx in fehlt:
         for e in alt.values():
@@ -1130,7 +1184,9 @@ def dividenden(res, rows):
     info["dex"] = liste[-1][0]
     info["df"] = n
     if alter <= {12: 75, 4: 150, 2: 260, 1: 430}[n]:
-        summe = sum(a for _, a in liste[-n:])
+        # höchstens die Zahlungen eines Jahres, auch wenn der Rhythmus gerade gewechselt hat
+        ab = (d2[-1] - dt.timedelta(days=350)).isoformat()
+        summe = sum(a for d, a in liste[-n:] if d > ab)
         info["dps"] = r5(summe)
         info["dy"] = round(summe / rows[-1][2], 5)
     # Wie viele volle Kalenderjahre in Folge wurde die Dividende nicht gesenkt?
@@ -1154,7 +1210,12 @@ def tagnr(d):
 def do_stock(e):
     try:
         start = (heute() - dt.timedelta(days=3660)).isoformat()
-        res = yahoo(e["s"], start)
+        try:
+            res = yahoo(e["s"], start)
+        except Exception:
+            if e["s"] not in ALTERNATIV:
+                raise
+            res = yahoo(ALTERNATIV[e["s"]], start)
         rows = zeilen(res)
         if len(rows) < 30:
             raise ValueError("zu wenige Daten")
@@ -1247,5 +1308,25 @@ def main():
     print("Fertig.")
 
 
+class Protokoll:
+    """Schreibt alle Ausgaben zusätzlich in data/protokoll.txt, damit Fehler leicht zu finden sind."""
+
+    def __init__(self, ziel):
+        self.ziel, self.text, self.sperre = ziel, [], threading.Lock()
+
+    def write(self, t):
+        with self.sperre:
+            self.text.append(t)
+        return self.ziel.write(t)
+
+    def flush(self):
+        self.ziel.flush()
+
+
 if __name__ == "__main__":
-    main()
+    sys.stdout = Protokoll(sys.__stdout__)
+    try:
+        main()
+    finally:
+        OUT.mkdir(exist_ok=True)
+        (OUT / "protokoll.txt").write_text("".join(sys.stdout.text), encoding="utf-8")
