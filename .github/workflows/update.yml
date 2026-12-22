@@ -1,27 +1,49 @@
+yaml
 name: Daten aktualisieren
 
 on:
   schedule:
     - cron: "30 22 * * 1-5"   # Mo-Fr, 22:30 UTC (nach US-Börsenschluss)
   workflow_dispatch:           # zusätzlich per Knopfdruck startbar
+  push:                        # und automatisch, wenn das Skript geändert wurde
+    paths:
+      - "fetch_data.py"
+      - ".github/workflows/update.yml"
 
 permissions:
   contents: write
 
+concurrency:
+  group: daten
+  cancel-in-progress: true
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Kurse holen
-        run: python fetch_data.py
+        run: python -u fetch_data.py
       - name: Änderungen speichern
         run: |
           git config user.name "daten-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "Daten aktualisiert"
-          git push
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "Nichts Neues"
+            exit 0
+          fi
+          # Den letzten Daten-Stand ersetzen statt anhängen, damit das Repository klein bleibt
+          if [ "$(git log -1 --format=%an)" = "daten-bot" ]; then
+            git commit --amend --reset-author -m "Daten aktualisiert"
+            git push --force-with-lease
+          else
+            git commit -m "Daten aktualisiert"
+            git push
+          fi
