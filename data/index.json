@@ -4,22 +4,195 @@
   {
    "id": "dax",
    "name": "DAX",
+   "group": "Indizes",
    "file": "dax.csv"
+  },
+  {
+   "id": "mdax",
+   "name": "MDAX",
+   "group": "Indizes",
+   "file": "mdax.csv"
+  },
+  {
+   "id": "sx5e",
+   "name": "Euro Stoxx 50",
+   "group": "Indizes",
+   "file": "sx5e.csv"
   },
   {
    "id": "spx",
    "name": "S&P 500",
+   "group": "Indizes",
    "file": "spx.csv"
   },
   {
+   "id": "dji",
+   "name": "Dow Jones",
+   "group": "Indizes",
+   "file": "dji.csv"
+  },
+  {
    "id": "ndx",
-   "name": "Nasdaq Composite",
+   "name": "Nasdaq 100",
+   "group": "Indizes",
    "file": "ndx.csv"
   },
   {
+   "id": "ixic",
+   "name": "Nasdaq Composite",
+   "group": "Indizes",
+   "file": "ixic.csv"
+  },
+  {
+   "id": "rut",
+   "name": "Russell 2000",
+   "group": "Indizes",
+   "file": "rut.csv"
+  },
+  {
+   "id": "ftse",
+   "name": "FTSE 100",
+   "group": "Indizes",
+   "file": "ftse.csv"
+  },
+  {
+   "id": "cac",
+   "name": "CAC 40",
+   "group": "Indizes",
+   "file": "cac.csv"
+  },
+  {
+   "id": "smi",
+   "name": "SMI (Schweiz)",
+   "group": "Indizes",
+   "file": "smi.csv"
+  },
+  {
+   "id": "n225",
+   "name": "Nikkei 225",
+   "group": "Indizes",
+   "file": "n225.csv"
+  },
+  {
+   "id": "hsi",
+   "name": "Hang Seng",
+   "group": "Indizes",
+   "file": "hsi.csv"
+  },
+  {
    "id": "world",
-   "name": "MSCI World ETF (EUNL)",
+   "name": "MSCI World (EUR)",
+   "group": "ETFs",
    "file": "world.csv"
+  },
+  {
+   "id": "vt",
+   "name": "Welt gesamt (VT)",
+   "group": "ETFs",
+   "file": "vt.csv"
+  },
+  {
+   "id": "eem",
+   "name": "Schwellenländer (EEM)",
+   "group": "ETFs",
+   "file": "eem.csv"
+  },
+  {
+   "id": "tlt",
+   "name": "US-Staatsanleihen (TLT)",
+   "group": "ETFs",
+   "file": "tlt.csv"
+  },
+  {
+   "id": "lqd",
+   "name": "Firmenanleihen (LQD)",
+   "group": "ETFs",
+   "file": "lqd.csv"
+  },
+  {
+   "id": "gold",
+   "name": "Gold",
+   "group": "Rohstoffe",
+   "file": "gold.csv"
+  },
+  {
+   "id": "silber",
+   "name": "Silber",
+   "group": "Rohstoffe",
+   "file": "silber.csv"
+  },
+  {
+   "id": "platin",
+   "name": "Platin",
+   "group": "Rohstoffe",
+   "file": "platin.csv"
+  },
+  {
+   "id": "kupfer",
+   "name": "Kupfer",
+   "group": "Rohstoffe",
+   "file": "kupfer.csv"
+  },
+  {
+   "id": "wti",
+   "name": "Öl (WTI)",
+   "group": "Rohstoffe",
+   "file": "wti.csv"
+  },
+  {
+   "id": "brent",
+   "name": "Öl (Brent)",
+   "group": "Rohstoffe",
+   "file": "brent.csv"
+  },
+  {
+   "id": "gas",
+   "name": "Erdgas",
+   "group": "Rohstoffe",
+   "file": "gas.csv"
+  },
+  {
+   "id": "weizen",
+   "name": "Weizen",
+   "group": "Rohstoffe",
+   "file": "weizen.csv"
+  },
+  {
+   "id": "btc",
+   "name": "Bitcoin",
+   "group": "Krypto",
+   "file": "btc.csv"
+  },
+  {
+   "id": "eth",
+   "name": "Ethereum",
+   "group": "Krypto",
+   "file": "eth.csv"
+  },
+  {
+   "id": "sol",
+   "name": "Solana",
+   "group": "Krypto",
+   "file": "sol.csv"
+  },
+  {
+   "id": "eurusd",
+   "name": "Euro / US-Dollar",
+   "group": "Währungen",
+   "file": "eurusd.csv"
+  },
+  {
+   "id": "usdjpy",
+   "name": "US-Dollar / Yen",
+   "group": "Währungen",
+   "file": "usdjpy.csv"
+  },
+  {
+   "id": "eurchf",
+   "name": "Euro / Franken",
+   "group": "Währungen",
+   "file": "eurchf.csv"
   }
- ]
+ ],
+ "movers": "movers.json"
 }
