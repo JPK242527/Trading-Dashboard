@@ -3,272 +3,446 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0e1116">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Trading">
+<meta name="apple-mobile-web-app-title" content="JPeaK Markets">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Trading-Research-Dashboard">
-<meta property="og:description" content="Strategien testen, Märkte vergleichen, Signale und Top/Flop-Aktien.">
+<meta property="og:title" content="JPeaK Markets">
+<meta property="og:description" content="Märkte, Aktien und Dividenden nachschlagen, Sparpläne und Strategien durchrechnen.">
 <meta property="og:image" content="https://jpk242527.github.io/Trading-Dashboard/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<title>Trading-Research-Dashboard</title>
-<meta name="claude:search" content="Ein Research-Dashboard für Börsenstrategien. Man testet zwölf Strategien (Buy and Hold, Trendfolge, Momentum, MACD, Bollinger, RSI und weitere) auf Indizes, Rohstoffen, Krypto und Währungen, vergleicht Märkte, sieht aktuelle Kauf- und Verkaufssignale und die 20 besten und schlechtesten Aktien. Zeiträume von einem Monat bis maximal. Helles und dunkles Design, für das Handy gebaut.">
+<title>JPeaK Markets</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mu:#667085;--bd:#e4e7ec;--ac:#2563eb;--neg:#dc2626;--pos:#059669;
---c1:#64748b;--c2:#2563eb;--c3:#d97706;--c4:#059669;--c5:#7c3aed;--c6:#db2777;--c7:#0891b2;--c8:#dc2626;--c9:#65a30d;--c10:#0f766e;--c11:#c026d3;--c12:#92400e}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#eceff4;--mu:#9aa4b2;--bd:#262c36;--ac:#60a5fa;--neg:#f87171;--pos:#34d399;
---c1:#94a3b8;--c2:#60a5fa;--c3:#fbbf24;--c4:#34d399;--c5:#a78bfa;--c6:#f472b6;--c7:#22d3ee;--c8:#f87171;--c9:#a3e635;--c10:#2dd4bf;--c11:#e879f9;--c12:#fdba74}}
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mu:#5d6779;--bd:#e4e7ec;--ac:#2156c8;--neg:#c92a2a;--pos:#04764f;--warn:#d97706;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--blau:37,125,224;--rot:236,70,71}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1116;--card:#171b22;--tx:#eceff4;--mu:#9aa4b2;--bd:#262c36;--ac:#7ab2ff;--neg:#f87171;--pos:#34d399;--warn:#fbbf24;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--blau:51,140,237;--rot:235,98,99}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-main{max-width:820px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-h1{font-size:22px;margin:4px 0 2px}
-.sub{color:var(--mu);font-size:14px;margin:0 0 12px}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);margin-left:6px;vertical-align:middle}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-.ct{font-weight:600;margin:0 0 8px;font-size:15px}
-label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
-select,input[type=number]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
-@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
-.msg{font-size:13px;color:var(--mu);min-height:0;margin:0 0 8px}
-.msg:empty{display:none}
-.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
-summary{cursor:pointer;font-size:14px;color:var(--mu);margin-top:10px}
-details.card summary{margin:0;color:var(--tx);font-weight:600;font-size:15px}
-.expl{margin:10px 0 0;padding-left:18px;font-size:13.5px}
-.expl li{margin-bottom:5px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;font:inherit;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-.chips,.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.pchips{margin-top:4px}
-.chip,.pc{font:inherit;font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.chip i{width:9px;height:9px;border-radius:3px;background:var(--bd)}
-.chip[aria-pressed=true],.pc[aria-pressed=true]{color:var(--tx);border-color:var(--tx)}
-.pc[aria-pressed=true]{background:var(--tx);color:var(--bg)}
-.chip[aria-pressed=true] i{background:var(--k)}
-.grp{font-size:12px;color:var(--mu);margin:12px 0 0}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+main{max-width:960px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+a{color:var(--ac)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+header h1{font-size:21px;margin:0;flex:1;letter-spacing:-.01em}
+header h1 a{color:inherit;text-decoration:none}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0;flex:none}
+.ib svg,#nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+#nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:5px 0;border-radius:10px;color:var(--mu);text-decoration:none}
+#nav a[aria-current=page]{color:var(--tx);font-weight:650;background:var(--bg)}
+@media(min-width:760px){
+ #nav{position:static;border:1px solid var(--bd);border-radius:14px;padding:5px;margin:0 0 12px;gap:4px}
+ #nav a{flex-direction:row;justify-content:center;font-size:14px;gap:7px;padding:9px 0}
+ main{padding-bottom:40px}
+}
+#sub{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px;scrollbar-width:none}
+#sub::-webkit-scrollbar{display:none}
+#sub a{flex:none;font-size:14px;padding:7px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu);text-decoration:none;white-space:nowrap}
+#sub a[aria-current=page]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+h2{font-size:20px;line-height:1.25;margin:6px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.lead{color:var(--mu);font-size:14.5px;margin:0 0 12px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px;min-width:0}
+.ct{font-weight:650;margin:0 0 8px;font-size:15.5px}
+.hint{font-size:13px;color:var(--mu);margin:8px 0 0;max-width:75ch}
+.msg{font-size:13.5px;color:var(--mu);margin:0 0 10px}
+.msg:empty,.hint:empty{display:none}
+.disc{font-size:12.5px;color:var(--mu);margin:0 0 12px}
+.warn{border:1px solid var(--bd);border-left:4px solid var(--warn);background:var(--card);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mu);margin:0 0 12px}
+.warn b{color:var(--tx)}
+.alert{border:1px solid var(--bd);border-left:4px solid var(--neg);background:var(--card);border-radius:10px;padding:12px 14px;font-size:14px;margin:0 0 12px}
+.lb{display:block;font-size:12.5px;color:var(--mu);margin:0 0 4px}
+select,input[type=number],input[type=search],input[type=text]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}
+.grid:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.chip{font-size:13.5px;min-height:34px;padding:5px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--bd);flex:none}
+.chip[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.chip.k[aria-pressed=true]{background:var(--bg);color:var(--tx)}
+.chip.k[aria-pressed=true] i{background:var(--k)}
+.chip[disabled]{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.chip.x{background:var(--bg);color:var(--tx)}
+.chip.x button{border:0;background:none;padding:4px 2px 4px 6px;margin:-4px -4px -4px 0;color:var(--mu);font-size:16px;line-height:1}
+.chip.add{border-style:dashed;color:var(--ac)}
+.block{margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:9px 14px;font-size:14.5px;text-decoration:none;color:var(--tx)}
+.btn.p{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
 .tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;min-width:0}
-.tile small{color:var(--mu);font-size:12px;display:block}
-.tile b{font-size:19px;display:block;margin-top:2px;overflow-wrap:anywhere}
-.tile span{font-size:12px;color:var(--mu)}
-canvas{width:100%;height:270px;display:block;touch-action:pan-y}
-.tip{font-size:12px;color:var(--mu);min-height:18px;margin-top:6px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.tile small{color:var(--mu);font-size:12.5px;display:block}
+.tile b{font-size:20px;display:block;margin-top:2px;overflow-wrap:anywhere;font-weight:680}
+.tile span{font-size:12.5px;color:var(--mu)}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin:0 0 14px}
+.start a{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;text-decoration:none;color:var(--tx);display:block}
+.start b{display:block;font-size:15.5px;margin-bottom:2px}
+.start span{font-size:13.5px;color:var(--mu)}
+canvas{width:100%;height:260px;display:block;touch-action:pan-y}
+.chart.s canvas{height:170px}
+.tip{font-size:12.5px;color:var(--mu);min-height:19px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px}
+.legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:8px 3px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-#tbl td:first-child,#tbl2 td:first-child{white-space:normal;max-width:105px;line-height:1.25}
-#tbl3 td:first-child{white-space:normal;max-width:92px;line-height:1.2;padding-right:8px;overflow-wrap:anywhere}
-#tbl3 th,#tbl3 td{padding:7px 2px}
-.sig{font-size:11.5px;padding:2px 7px}
-@media(max-width:560px){.hide-m{display:none}}
-th{color:var(--mu);font-weight:500;font-size:12px}
-tr:last-child td{border-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;line-height:1.25}
+th{color:var(--mu);font-weight:500;font-size:12.5px;vertical-align:bottom;white-space:normal;line-height:1.25}
+td small{color:var(--mu);font-size:12px;display:block}
+td a{color:inherit;text-decoration:none}
+td a:hover{text-decoration:underline}
+tr:last-child td,.kv tr:last-child th{border-bottom:0}
+tr.gr td{font-size:12.5px;color:var(--mu);background:var(--bg);text-align:left;font-weight:600}
+.kv th{font-size:13.5px;text-align:left;width:38%;vertical-align:middle}
+.kv td{text-align:right;white-space:normal}
 .neg{color:var(--neg)}.pos{color:var(--pos)}.mut{color:var(--mu)}
-.sig{display:inline-block;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
-.sig.buy{background:var(--pos);border-color:var(--pos);color:#fff;font-weight:600}
-.sig.on{border-color:var(--pos);color:var(--pos)}
-.sig.sell{background:var(--neg);border-color:var(--neg);color:#fff;font-weight:600}
+@media(max-width:560px){.hide-m{display:none}}
+.sig{display:inline-block;border-radius:99px;border:1px solid var(--bd);color:var(--mu);font-size:12px;padding:2px 8px}
+.sig.buy,.sig.on{border-color:var(--pos);color:var(--pos)}
+.sig.buy,.sig.sell{font-weight:700}
+.sig.sell{border-color:var(--neg);color:var(--neg)}
+table.st td,table.st th{padding:7px 2px}
+@media(max-width:560px){table.st th{font-size:10.5px}table.st td:first-child{max-width:88px;overflow-wrap:anywhere;font-size:13px}table.st th:nth-child(n+3){text-align:center}}
 td.sg{text-align:center;font-size:14px}
 td.sg.buy{color:var(--pos);font-weight:700}td.sg.on{color:var(--pos)}td.sg.sell{color:var(--neg);font-weight:700}td.sg.off{color:var(--mu)}
-tr.gr td{font-size:12px;color:var(--mu);background:var(--bg);text-align:left}
-.two{display:grid;grid-template-columns:1fr;gap:0}
-@media(min-width:700px){.two{grid-template-columns:1fr 1fr;gap:12px}}
-.rank{list-style:none;margin:0;padding:0}
-.rank li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
-.rank li:last-child{border-bottom:0}
-.rank .rk{color:var(--mu);font-size:12px}
-.rank .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank small{color:var(--mu);margin-left:6px;font-size:12px}
-.rank b{font-variant-numeric:tabular-nums}
-.note{font-size:12.5px;color:var(--mu)}
-.note p{margin:0 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.li{list-style:none;margin:0;padding:0}
+.li li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14.5px}
+.li li:last-child{border-bottom:0}
+.li a{color:inherit;text-decoration:none;min-width:0;display:block;overflow-wrap:anywhere;line-height:1.25}
+.li small{color:var(--mu);font-size:12.5px;display:block}
+.li .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk{color:var(--mu);font-size:12.5px;min-width:18px}
+.star{border:0;background:none;padding:4px;width:32px;height:32px;display:grid;place-items:center}
+.star svg{width:19px;height:19px;fill:none;stroke:var(--mu);stroke-width:1.7;stroke-linejoin:round}
+.star[aria-pressed=true] svg{fill:var(--s4);stroke:var(--s4)}
+.q{border:1px solid var(--bd);background:var(--bg);color:var(--mu);width:18px;height:18px;border-radius:50%;font-size:11.5px;font-weight:600;line-height:1;padding:0;margin-left:5px;vertical-align:middle;position:relative;display:inline-grid;place-items:center}
+.q::after{content:"";position:absolute;inset:-9px}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(92px,28%) minmax(0,1fr) 68px;gap:8px;align-items:center;font-size:13.5px;color:inherit;text-decoration:none;background:none;border:0;padding:2px 0;text-align:left;width:100%}
+.bar .t{position:relative;height:16px}
+.bar .t::before{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--mu);opacity:.5}
+.bar .t i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar[aria-pressed=true]{font-weight:650}
+.cols{display:flex;gap:3px;align-items:stretch;height:190px;margin-top:6px}
+.cols>div{flex:1;min-width:0;display:grid;grid-template-rows:var(--up) var(--dn) auto;text-align:center;font-size:11px;color:var(--mu);position:relative}
+.cols .u{display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--mu)}
+.cols .d{display:flex;flex-direction:column}
+.cols i{display:block;border-radius:3px 3px 0 0;margin:0 1px}
+.cols .d i{border-radius:0 0 3px 3px}
+.cols em{font-style:normal;font-size:10.5px;color:var(--tx);white-space:nowrap;line-height:1.35}
+table.heat{border-collapse:separate;border-spacing:2px;font-size:11.5px}
+table.heat td,table.heat th{padding:5px 2px;border:0;text-align:center;border-radius:4px;white-space:nowrap}
+table.heat td:first-child,table.heat th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding-right:6px}
+@media(max-width:560px){table.mo{font-size:10.5px!important;table-layout:fixed;border-spacing:1px!important}table.mo td,table.mo th{padding:5px 0!important;font-size:10.5px}table.mo th:first-child{width:30px}table.ko td:first-child{white-space:normal;max-width:104px;line-height:1.2}}
+.range{height:8px;border-radius:99px;background:var(--bd);position:relative;margin:8px 0 4px}
+.range i{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:var(--tx);margin-left:-2px}
+.sp{width:72px;height:26px;display:block}
+.sp polyline{fill:none;stroke:var(--mu);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);padding:0;width:min(560px,calc(100vw - 20px));max-height:min(84vh,84dvh);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px}
+.dlg h3{margin:0 0 6px;font-size:18px}
+.dlg p{margin:0 0 10px;font-size:15px}
+#pick[open]{display:flex;flex-direction:column;height:min(84vh,84dvh)}
+#pick .top{padding:14px 14px 10px;border-bottom:1px solid var(--bd);flex:none}
+#pick .list{overflow-y:auto;padding:4px 14px 14px;flex:1}
+.pk{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--bd);background:none;padding:10px 0;text-align:left;font-size:15px}
+.pk small{color:var(--mu);font-size:12.5px;display:block}
+.pk .ok{color:var(--ac);font-weight:700}
+.grp{font-size:12.5px;color:var(--mu);margin:12px 0 0;font-weight:600}
+details>summary{cursor:pointer;font-size:14.5px;font-weight:600}
+.expl{margin:10px 0 0;padding-left:18px;font-size:14px}
+.expl li{margin-bottom:6px}
+.gl{border-bottom:1px solid var(--bd);padding:9px 0}
+.gl:last-child{border-bottom:0}
+.gl summary{font-weight:600}
+.gl p{margin:6px 0 2px;font-size:14.5px;max-width:70ch}
+.cond{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:8px}
+.cond .f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.cond select{width:auto;font-size:15px;padding:7px 8px;max-width:100%}
+.cond input{width:78px;font-size:15px;padding:7px 8px}
+.cond>button{border:0;background:none;color:var(--mu);font-size:20px;padding:2px 8px;align-self:start}
+.pfr{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:8px;align-items:center;margin-top:8px}
+.pfr .n{border:1px solid var(--bd);border-radius:9px;padding:10px;background:var(--bg);text-align:left;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfr .del{border:0;background:none;color:var(--mu);font-size:20px}
+.law h3{font-size:14.5px;margin:14px 0 4px}
+.law p,.law li{font-size:14px;margin:4px 0;max-width:75ch}
+.law ul{padding-left:18px;margin:4px 0}
+footer{font-size:12.5px;color:var(--mu);margin-top:18px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:30;width:max-content;max-width:90vw}
 </style>
 </head>
 <body>
 <main>
-<h1>Trading-Research-Dashboard</h1>
-<p class="sub">Strategien auf historischen Kursen testen <span class="tag" id="datatag">Lade …</span></p>
-
-<nav class="tabs" id="tabs">
-  <button type="button" data-t="bt" aria-selected="true">Backtest</button>
-  <button type="button" data-t="cmp" aria-selected="false">Vergleich</button>
-  <button type="button" data-t="sig" aria-selected="false">Signale</button>
-  <button type="button" data-t="top" aria-selected="false">Top &amp; Flop</button>
-</nav>
-
-<div class="card" id="pbar"><label>Zeitraum</label><div class="pchips" id="pchips"></div></div>
-<p class="msg" id="msg"></p>
-
-<section id="v-bt">
-  <div class="card">
-    <label for="mkt">Markt</label><select id="mkt"></select>
-    <div class="chips" id="chips"></div>
-    <details><summary>Einstellungen</summary>
-      <div class="grid">
-        <div><label for="cost">Kosten je Order (Basispunkte)</label><input id="cost" type="number" min="0" max="50" step="0.5"></div>
-        <div><label for="sma">Trend: SMA-Länge (Tage)</label><input id="sma" type="number" min="5" max="300" step="5"></div>
-        <div><label for="mom">Momentum: Rückblick (Tage)</label><input id="mom" type="number" min="10" max="300" step="5"></div>
-      </div>
-    </details>
-  </div>
-  <section class="tiles" id="tiles"></section>
-  <section class="card">
-    <p class="ct">Kapitalverlauf (Start = 100, logarithmische Skala)</p>
-    <canvas id="cv"></canvas>
-    <div class="tip" id="tip"></div>
-    <div class="legend" id="leg"></div>
-  </section>
-  <section class="card">
-    <p class="ct">Kennzahlen im Zeitraum</p>
-    <div class="tw"><table id="tbl"></table></div>
-    <p class="hint" id="sigdate"></p>
-  </section>
-  <details class="card"><summary>Strategien erklärt</summary>
-    <ul class="expl">
-      <li><b>Buy &amp; Hold:</b> Einmal kaufen, nie verkaufen. Der Vergleichsmaßstab.</li>
-      <li><b>Overnight:</b> Kauf zum Börsenschluss, Verkauf zur nächsten Eröffnung. Man ist nur über Nacht investiert.</li>
-      <li><b>Intraday:</b> Kauf zur Eröffnung, Verkauf zum Schluss. Man ist nur tagsüber investiert.</li>
-      <li><b>Nur Montag:</b> Kauf am Freitagsschluss, Verkauf am Montagsschluss.</li>
-      <li><b>Trend (SMA):</b> Investiert, solange der Kurs über seinem Durchschnitt der letzten N Tage liegt (Standard 200).</li>
-      <li><b>Momentum:</b> Investiert, wenn der Kurs höher ist als vor N Tagen (Standard 126, etwa ein halbes Jahr).</li>
-      <li><b>Golden Cross:</b> Investiert, wenn der 50-Tage-Durchschnitt über dem 200-Tage-Durchschnitt liegt.</li>
-      <li><b>MACD:</b> Investiert, wenn die MACD-Linie (12/26) über ihrer Signallinie (9) liegt.</li>
-      <li><b>Bollinger:</b> Kauf, wenn der Kurs unter das untere Band fällt (20 Tage, 2 Standardabweichungen). Verkauf, sobald er wieder über dem 20-Tage-Durchschnitt liegt.</li>
-      <li><b>Donchian-Ausbruch:</b> Kauf bei einem neuen 55-Tage-Hoch, Verkauf bei einem neuen 20-Tage-Tief (Prinzip der „Turtle Traders“).</li>
-      <li><b>RSI-Rebound:</b> Kauf, wenn der RSI(14) unter 30 fällt, Verkauf, wenn er über 50 steigt.</li>
-      <li><b>RSI(2) Connors:</b> Kauf, wenn der RSI(2) unter 10 fällt und der Kurs über dem 200-Tage-Durchschnitt liegt. Verkauf, wenn der Kurs über dem 5-Tage-Durchschnitt schließt.</li>
-    </ul>
-  </details>
-</section>
-
-<section id="v-cmp" hidden>
-  <div class="card"><p class="ct">Märkte auswählen (bis zu 12)</p><div id="cmpchips"></div></div>
-  <section class="card">
-    <p class="ct">Entwicklung im Vergleich (Start = 100, logarithmisch)</p>
-    <canvas id="cv2"></canvas>
-    <div class="tip" id="tip2"></div>
-    <div class="legend" id="leg2"></div>
-  </section>
-  <section class="card">
-    <p class="ct">Rangliste im Zeitraum</p>
-    <div class="tw"><table id="tbl2"></table></div>
-  </section>
-</section>
-
-<section id="v-sig" hidden>
-  <section class="card">
-    <p class="ct">Aktuelle Signale aller Märkte</p>
-    <p class="hint" style="margin:0 0 8px">Ergebnis nach dem letzten Schlusskurs. Es gilt für den nächsten Handelstag.</p>
-    <div class="tw"><table id="tbl3"></table></div>
-    <p class="hint"><b class="pos">●</b> investiert &nbsp; <span>○</span> draußen &nbsp; <b class="pos">▲</b> neu kaufen &nbsp; <b class="neg">▼</b> neu verkaufen. Σ = Zahl der Strategien, die gerade investiert sind.</p>
-    <p class="hint">Trend = SMA, Mom = Momentum, GC = Golden Cross, BB = Bollinger, Don = Donchian. Einstellungen für SMA und Momentum stehen im Backtest.</p>
-  </section>
-</section>
-
-<section id="v-top" hidden>
-  <div class="card">
-    <label>Zeitraum</label><div class="pchips" id="tfchips"></div>
-    <label style="margin-top:10px">Aktien</label><div class="pchips" id="unichips"></div>
-    <p class="hint" id="topinfo"></p>
-  </div>
-  <div class="two">
-    <section class="card"><p class="ct pos">Top 20</p><ol class="rank" id="toplist"></ol></section>
-    <section class="card"><p class="ct neg">Flop 20</p><ol class="rank" id="flop"></ol></section>
-  </div>
-</section>
-
-<section class="note">
-  <p><b>Hinweis:</b> Steht oben „Demo-Daten“, sind die Kurse simuliert und nicht echt. Sonst kommen die Kurse montags bis freitags automatisch von Yahoo Finance. Rohstoffe sind Terminkontrakte, Krypto handelt auch am Wochenende.</p>
-  <p>Vergangene Ergebnisse sagen nichts über die Zukunft. Das ist ein Recherche-Werkzeug, keine Anlageberatung. Steuern, Spreads und Slippage sind nur grob über die Kosten abgebildet. Signale sind mechanische Regeln, keine Empfehlung.</p>
-</section>
+<header>
+  <h1><a href="#/start">JPeaK Markets</a></h1>
+  <span class="tag" id="datatag">Lade …</span>
+  <button type="button" class="ib" id="share" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
+</header>
+<nav id="nav" aria-label="Bereiche"></nav>
+<nav id="sub" aria-label="Unterseiten"></nav>
+<div class="alert" id="fatal" role="alert" hidden></div>
+<div class="warn" id="stale" role="note" hidden></div>
+<div id="view"></div>
+<footer>
+  <p><a href="#/wissen/rechtliches/haftung">Haftungsausschluss</a> · <a href="#/wissen/rechtliches/impressum">Impressum</a> · <a href="#/wissen/rechtliches/datenschutz">Datenschutz</a></p>
+</footer>
 </main>
-
+<dialog id="info" aria-labelledby="info-t"><div class="dlg"><h3 id="info-t"></h3><p id="info-p"></p><div class="row"><button type="button" class="btn p" data-close>Verstanden</button><a class="btn" href="#/wissen/lexikon" data-close>Zum Lexikon</a></div></div></dialog>
+<dialog id="pick" aria-label="Wert auswählen"><div class="top"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="pick-t"></b><button type="button" class="btn p" data-close>Fertig</button></div><input type="search" id="pick-q" placeholder="Name, Kürzel, ISIN oder WKN" aria-label="Suchen" autocomplete="off"></div><div class="list" id="pick-l"></div></dialog>
+<div id="toast" role="status" hidden></div>
 <script>
 'use strict';
+// ---------- Kleine Helfer ----------
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pct=(x,d=1)=>x==null?'–':(x>=0?'+':'')+(x*100).toFixed(d).replace('.',',')+' %';
-const num=(x,d=2)=>x==null?'–':x.toFixed(d).replace('.',',');
-const clsn=x=>x==null?'':x<0?'neg':'pos';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const minus=s=>s.replace('-','−');
+const num=(x,d=2)=>{if(x==null||!isFinite(x))return'–';const r=+x.toFixed(d);return minus((r===0?0:r).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}))};
+const pct=(x,d=1)=>x==null||!isFinite(x)?'–':(x>0&&+(x*100).toFixed(d)!==0?'+':'')+num(x*100,d)+' %';
+const pc0=(x,d=1)=>x==null||!isFinite(x)?'–':num(x*100,d)+' %';
+const cls=x=>x==null?'':x<0?'neg':'pos';
+const SYMB={EUR:'€',USD:'$',CHF:'CHF',GBP:'£',JPY:'¥',HKD:'HK$'};
+const geld=(x,cur='EUR',d=0)=>x==null||!isFinite(x)?'–':num(x,d)+' '+(SYMB[cur]||cur||'Punkte');
+const kurs=(x,cur)=>x==null?'–':num(x,x<1?4:x<10?3:x<10000?2:0)+(cur?' '+(SYMB[cur]||cur):'');
+const DAY=864e5,YEAR=365.25*DAY;
 const fmtDay=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
-const fmtShort=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
-const YEAR=365.25*864e5;
+const fmtMon=t=>new Date(t).toLocaleDateString('de-DE',{month:'short',year:'numeric',timeZone:'UTC'});
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const dauer=ms=>{const d=Math.round(ms/DAY);if(d<60)return d+(d===1?' Tag':' Tage');const m=Math.round(d/30.44);if(m<24)return m+' Monate';return num(d/365.25,1)+' Jahre'};
+const q=k=>`<button type="button" class="q" data-g="${k}" aria-label="Was heißt das?">?</button>`;
+const SEKT={TEC:'Technologie',KOM:'Kommunikation',ZYK:'Zyklischer Konsum',BAS:'Basiskonsum',GES:'Gesundheit',FIN:'Finanzen',IND:'Industrie',ENE:'Energie',GRU:'Grundstoffe',IMM:'Immobilien',VER:'Versorger',ETF:'ETF'};
+const LAND={EUR:'Euro',USD:'US-Dollar',CHF:'Schweizer Franken',GBP:'Britische Pfund',JPY:'Yen',HKD:'Hongkong-Dollar'};
 
+// ---------- Zustand ----------
+const KEY='jpeak3';
+const DEF=()=>({
+  tr:true,eur:true,period:'10J',watch:[],slots:{},
+  mk:'dax',cmp:['m:dax','m:spx','m:world'],crash:{m:'spx',min:20},sai:{m:'dax',from:2000},
+  kor:['m:dax','m:spx','m:n225','m:gold','m:tlt','m:btc'],rol:{m:'spx',y:10},
+  det:'1J',
+  list:{q:'',typ:'A',idx:'dax',sec:'',sort:'n'},top:{tf:'d1',idx:'',sec:''},div:{idx:'dax',sec:'',sort:'dy'},sek:{idx:'spx',tf:'ytd',sel:''},
+  ein:{refs:['m:world'],amt:10000,from:'2010',infl:2},
+  spar:{mode:'rueck',ref:'m:world',rate:100,start:0,from:'2010',dyn:0,fee:0,jahre:20,rend:6},
+  pf:{rows:[{r:'m:spx',w:60},{r:'m:tlt',w:30},{r:'m:gold',w:10}],from:'2010',reb:'j',amt:10000},
+  bt:{m:'dax',s:['bh','on','sma'],cost:2,sma:200,mom:126},
+  own:{on:false,ent:[{t:'sma',n:100,m:200,x:40,d:1},{t:'rsi',n:14,m:200,x:40,d:-1}],exit:'tage',tage:20,aus:[{t:'rsi',n:14,m:200,x:60,d:1}]}
+});
+let S=DEF();
+const okRef=r=>typeof r==='string'&&/^[ma]:[A-Za-z0-9.\-]{1,16}$/.test(r);
+const okId=r=>typeof r==='string'&&/^[a-z0-9]{1,12}$/.test(r);
+const clamp=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
+const oneOf=(v,l,d)=>l.includes(v)?v:d;
+const PERIODS=[['1M',{m:1},'1 Monat'],['3M',{m:3},'3 Monate'],['6M',{m:6},'6 Monate'],['YTD',{},'Seit Jahresanfang'],['1J',{y:1},'1 Jahr'],['3J',{y:3},'3 Jahre'],['5J',{y:5},'5 Jahre'],['10J',{y:10},'10 Jahre'],['20J',{y:20},'20 Jahre'],['Max',{},'Maximal']];
+const TFS=[['d1','Heute'],['w1','Woche'],['m1','Monat'],['m3','3 Monate'],['ytd','Seit Jahresanfang'],['y1','1 Jahr'],['y5','5 Jahre']];
+const CTYP={sma:'Kurs gegen Durchschnitt',xma:'Zwei Durchschnitte',rsi:'RSI',mom:'Kurs gegen früher',dd:'Abstand vom Jahreshoch'};
+function cond(c){c=c&&typeof c==='object'?c:{};return{t:oneOf(c.t,Object.keys(CTYP),'sma'),n:Math.round(clamp(c.n,2,400,100)),m:Math.round(clamp(c.m,2,400,200)),x:clamp(c.x,1,99,40),d:c.d<0?-1:1}}
+// Alles, was aus dem Link oder dem Speicher kommt, wird hier geprüft
+function sanitize(){
+  const D=DEF(),y=new Date().getFullYear(),pid=PERIODS.map(p=>p[0]),tf=TFS.map(t=>t[0]);
+  for(const k in D)if(typeof S[k]!==typeof D[k]||Array.isArray(S[k])!==Array.isArray(D[k])||S[k]===null)S[k]=D[k];
+  for(const k of ['crash','sai','rol','list','top','div','sek','ein','spar','pf','bt','own'])S[k]=Object.assign(D[k],S[k]);
+  const refs=(a,n,d)=>{a=(Array.isArray(a)?a:[]).filter(okRef).filter((v,i,l)=>l.indexOf(v)===i).slice(0,n);return a.length?a:d};
+  const yr=v=>v==='max'||(/^\d{4}$/.test(v)&&+v>1970&&+v<=y)?String(v):'2010';
+  S.period=oneOf(S.period,pid,'10J');S.det=oneOf(S.det,pid,'1J');S.mk=okId(S.mk)?S.mk:'dax';
+  S.watch=refs(S.watch,60,[]);S.cmp=refs(S.cmp,8,DEF().cmp);S.kor=refs(S.kor,8,DEF().kor);
+  for(const k of ['crash','sai','rol','bt'])if(!okId(S[k].m))S[k].m='dax';
+  S.crash.min=oneOf(+S.crash.min,[10,20,30],20);S.sai.from=oneOf(+S.sai.from,[1995,2000,2010,2015],2000);S.rol.y=oneOf(+S.rol.y,[1,3,5,10,15],10);
+  const ix=v=>typeof v==='string'&&/^[a-z0-9]{0,6}$/.test(v)?v:'',se=v=>typeof v==='string'&&Object.keys(SEKT).includes(v)?v:'';
+  S.list={q:String(S.list.q||'').slice(0,40),typ:oneOf(S.list.typ,['A','E'],'A'),idx:ix(S.list.idx),sec:se(S.list.sec),sort:oneOf(S.list.sort,['n','d1','ytd','y1','dy'],'n')};
+  S.top={tf:oneOf(S.top.tf,tf,'d1'),idx:ix(S.top.idx),sec:se(S.top.sec)};
+  S.div={idx:ix(S.div.idx),sec:se(S.div.sec),sort:oneOf(S.div.sort,['dy','n','dex','dn'],'dy')};
+  S.sek={idx:ix(S.sek.idx),tf:oneOf(S.sek.tf,tf,'ytd'),sel:se(S.sek.sel)};
+  S.ein={refs:refs(S.ein.refs,4,['m:world']),amt:clamp(S.ein.amt,1,1e9,10000),from:yr(S.ein.from),infl:clamp(S.ein.infl,0,15,2)};
+  const p=S.spar;S.spar={mode:oneOf(p.mode,['rueck','vor'],'rueck'),ref:okRef(p.ref)?p.ref:'m:world',rate:clamp(p.rate,0,1e6,100),start:clamp(p.start,0,1e8,0),from:yr(p.from),dyn:clamp(p.dyn,0,20,0),fee:clamp(p.fee,0,10,0),jahre:Math.round(clamp(p.jahre,1,60,20)),rend:clamp(p.rend,-10,20,6)};
+  let r=(Array.isArray(S.pf.rows)?S.pf.rows:[]).filter(x=>x&&okRef(x.r)).slice(0,6).map(x=>({r:x.r,w:clamp(x.w,0,100,0)}));
+  S.pf={rows:r.length?r:DEF().pf.rows,from:yr(S.pf.from),reb:oneOf(S.pf.reb,['j','q','n'],'j'),amt:clamp(S.pf.amt,1,1e9,10000)};
+  S.bt={m:S.bt.m,s:(Array.isArray(S.bt.s)?S.bt.s:[]).filter(i=>ALL.some(a=>a.id===i)).slice(0,8),cost:clamp(S.bt.cost,0,100,2),sma:Math.round(clamp(S.bt.sma,5,300,200)),mom:Math.round(clamp(S.bt.mom,10,300,126))};
+  if(!S.bt.s.length)S.bt.s=['bh','on','sma'];
+  const o=S.own,cs=(a,n,d)=>{a=(Array.isArray(a)?a:[]).slice(0,n).map(cond);return a.length?a:d.map(cond)};
+  S.own={on:!!o.on,ent:cs(o.ent,3,DEF().own.ent),exit:oneOf(o.exit,['bed','tage','regel'],'tage'),tage:Math.round(clamp(o.tage,1,500,20)),aus:cs(o.aus,2,DEF().own.aus)};
+}
+function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadS(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in S)if(k in o)S[k]=o[k]}catch(e){}}
+const getP=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+function setP(p,v){const a=p.split('.'),l=a.pop();let o=S;for(const k of a)o=o[k];o[l]=v}
+// Feste Farbe je Wert: ein Wert behält seine Farbe, auch wenn andere dazukommen oder verschwinden
+function colOf(list,ids,id){
+  const m=S.slots[list]&&typeof S.slots[list]==='object'?S.slots[list]:(S.slots[list]={});
+  for(const k in m)if(!ids.includes(k)||!(m[k]>=1&&m[k]<=8))delete m[k];
+  for(const k of ids)if(!m[k]){let n=1;while(Object.values(m).includes(n)&&n<8)n++;m[k]=n}
+  return'--s'+(m[id]||1);
+}
+
+// ---------- Daten laden ----------
+let META=[],IDX=null,ASOF=null;
+const cache={};
+function load(key,fn){return cache[key]||(cache[key]=fn().catch(e=>{delete cache[key];throw e}))}
+async function get(path,json){
+  const r=await fetch('data/'+path,{cache:'no-cache'});
+  if(!r.ok)throw new Error(r.status===404?'Diese Daten gibt es noch nicht.':'Daten nicht ladbar ('+r.status+')');
+  return json?r.json():r.text();
+}
+const metaOf=id=>META.find(m=>m.id===id);
+const getMarket=id=>load('m:'+id,async()=>{
+  const m=metaOf(id);if(!m)throw new Error('Diesen Markt gibt es hier nicht.');
+  const L=(await get(m.file)).split('\n'),adj=/,Adj/.test(L[0]),dates=[],open=[],close=[],tr=adj?[]:null;let trs=0;
+  for(let i=1;i<L.length;i++){
+    const p=L[i].split(',');if(p.length<3)continue;
+    const t=Date.parse(p[0]),o=+p[1],c=+p[2];
+    if(!isFinite(t)||!(o>0)||!(c>0))continue;
+    dates.push(t);open.push(o);close.push(c);
+    if(adj){const a=+p[3];if(!(a>0))trs=dates.length;tr.push(a>0?a:null)}
+  }
+  if(dates.length<30)throw new Error('Zu wenige Daten für '+m.name);
+  return{id,name:m.name,cur:m.cur,ret:m.ret,group:m.group,dates,open,close,tr:tr&&trs<tr.length-30?tr:null,trs};
+});
+const getCat=()=>load('cat',async()=>{const c=await get('aktien.json',true);c.by=Object.fromEntries(c.w.map(e=>[e.s,e]));return c});
+const getSec=s=>load('a:'+s,async()=>{
+  const c=await getCat(),e=c.by[s];if(!e)throw new Error('Diesen Wert gibt es hier nicht (mehr).');
+  const d=await get('aktien/'+encodeURIComponent(s)+'.json',true),cut=d.t[0][0],k=d.w[0].findIndex(x=>x>=cut),n=k<0?d.w[0].length:k;
+  const mix=j=>d.w[j].slice(0,n).concat(d.t[j]);
+  return{e,dates:mix(0).map(x=>x*DAY),close:mix(1),tr:mix(2),div:d.div.map(([a,b])=>[Date.parse(a),b])};
+});
+const getFx=()=>load('fx',async()=>{
+  const L=(await get('fx.csv')).split('\n'),h=L[0].trim().split(',').slice(1),t=[],o={};h.forEach(c=>o[c]=[]);
+  for(let i=1;i<L.length;i++){const p=L[i].trim().split(',');if(p.length<2)continue;const d=Date.parse(p[0]);if(!isFinite(d))continue;t.push(d);h.forEach((c,j)=>{const v=+p[j+1];o[c].push(v>0?v:(o[c][o[c].length-1]??null))})}
+  return{t,o};
+});
+function refName(r){if(r[0]==='m')return metaOf(r.slice(2))?.name||r.slice(2);const c=cache.cat&&CAT;return c?.by[r.slice(2)]?.n||r.slice(2)}
+let CAT=null;
+const needCat=async()=>CAT||(CAT=await getCat());
+
+// Kursreihe eines Wertes, auf Wunsch mit Dividenden und in Euro
+async function ser(ref,o={}){
+  const tr=o.tr??S.tr,eur=o.eur??S.eur;
+  let t,v,name,cur,inkl;
+  if(ref[0]==='m'){
+    const D=await getMarket(ref.slice(2));name=D.name;cur=D.cur;
+    if(tr&&D.tr){t=D.dates.slice(D.trs);v=D.tr.slice(D.trs);inkl=true}else{t=D.dates;v=D.close;inkl=D.ret==='tr'?true:D.ret==='pr'?false:null}
+  }else{
+    await needCat();const D=await getSec(ref.slice(2));name=D.e.n;cur=D.e.c;t=D.dates;v=tr?D.tr:D.close;
+    inkl=tr||D.e.ert==='T'?true:D.div.length?false:null;
+  }
+  let conv=false;
+  if(eur&&cur&&cur!=='EUR'){
+    let F=null;try{F=await getFx()}catch(e){}
+    const f=F&&F.o[cur];
+    if(f){
+      const T=[],V=[];let j=0;
+      for(let i=0;i<t.length;i++){
+        while(j+1<F.t.length&&F.t[j+1]<=t[i])j++;
+        if(F.t[j]>t[i]||!f[j])continue;
+        T.push(t[i]);V.push(v[i]/f[j]);
+      }
+      if(T.length>30){t=T;v=V;conv=true}
+    }
+  }
+  return{ref,name,t,v,cur:conv?'EUR':cur,inkl,conv};
+}
+function basis(list){
+  const a=list.map(s=>{const x=[];if(s.inkl===true)x.push('inkl. Dividenden');if(s.inkl===false)x.push('nur Kurs, ohne Dividenden');if(s.conv)x.push('in Euro umgerechnet');else if(s.cur&&s.cur!=='EUR')x.push('in '+(LAND[s.cur]||s.cur));return s.name+(x.length?': '+x.join(', '):'')});
+  return'Grundlage: '+a.join('; ')+'.';
+}
+
+// ---------- Rechnen ----------
+const lastLE=(t,x)=>{let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi)>>1;if(t[m]<=x)lo=m+1;else hi=m}return lo-1};
+const firstGE=(t,x)=>{let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi)>>1;if(t[m]<x)lo=m+1;else hi=m}return lo};
+function minusM(t,n){const d=new Date(t),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-n);const max=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,max));return d.getTime()}
+// Startpunkt: letzter Kurs am oder vor dem Stichtag
+function startIdx(t,key){
+  const last=t[t.length-1];if(key==='Max')return{s:0,short:false};
+  const p=PERIODS.find(x=>x[0]===key)[1];
+  const cut=key==='YTD'?Date.UTC(new Date(last).getUTCFullYear(),0,1)-1:minusM(last,p.m||p.y*12);
+  const i=lastLE(t,cut);return{s:Math.max(0,i),short:i<0};
+}
+function fromYear(t,y){return y==='max'?0:Math.min(firstGE(t,Date.UTC(+y,0,1)),t.length-1)}
+function cutSer(s,i){return{...s,t:s.t.slice(i),v:s.v.slice(i)}}
+const week=t=>Math.floor((t/DAY+3)/7);
+function weekly(t,v){const w=[],x=[];for(let i=0;i<t.length;i++){const k=week(t[i]);if(w[w.length-1]===k)x[x.length-1]=v[i];else{w.push(k);x.push(v[i])}}return{w,x}}
+function stats(t,v){
+  const n=v.length,years=(t[n-1]-t[0])/YEAR,total=v[n-1]/v[0]-1;let peak=v[0],mdd=0;
+  for(const x of v){if(x>peak)peak=x;const d=x/peak-1;if(d<mdd)mdd=d}
+  const {x}=weekly(t,v),r=[];for(let i=1;i<x.length;i++)r.push(x[i]/x[i-1]-1);
+  const m=r.reduce((a,b)=>a+b,0)/(r.length||1),sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length||1));
+  return{total,years,cagr:years>=.99?Math.pow(1+total,1/years)-1:null,mdd,vol:r.length>=20?sd*Math.sqrt(52):null,sharpe:r.length>=40&&sd?m/sd*Math.sqrt(52):null};
+}
+const ddSer=v=>{let p=-Infinity;return v.map(x=>{if(x>p)p=x;return x/p-1})};
+// Mehrere Reihen auf gemeinsame Tage bringen (fehlende Tage: letzter Kurs)
+function align(list,from=-Infinity){
+  const t0=Math.max(from,...list.map(s=>s.t[0]));
+  const days=[...new Set(list.flatMap(s=>s.t.slice(firstGE(s.t,t0))))].sort((a,b)=>a-b);
+  const vs=list.map(s=>{let j=Math.max(0,lastLE(s.t,t0));return days.map(d=>{while(j+1<s.t.length&&s.t[j+1]<=d)j++;return s.v[j]})});
+  return{t:days,vs};
+}
+function yearRet(t,v){
+  const o=[];let base=v[0],y=new Date(t[0]).getUTCFullYear();
+  for(let i=1;i<=t.length;i++){const yy=i<t.length?new Date(t[i]).getUTCFullYear():null;if(yy!==y){o.push([y,v[i-1]/base-1]);base=v[i-1];y=yy}}
+  return o;
+}
+function episodes(t,v,min){
+  const E=[];let p=0,lo=0;
+  const push=(end)=>{const d=v[lo]/v[p]-1;if(-d>=min)E.push({p:t[p],l:t[lo],e:end==null?null:t[end],d})};
+  for(let i=1;i<v.length;i++){
+    if(v[i]>=v[p]){if(lo>p)push(i);p=i;lo=i}
+    else if(v[i]<v[lo]||lo===p)lo=i;
+  }
+  if(lo>p)push(null);
+  return E;
+}
+function irr(fl,T,V){let a=-.95,b=5;const f=r=>fl.reduce((s,[t,c])=>s+c*Math.pow(1+r,(T-t)/YEAR),0)-V;if(f(a)>0||f(b)<0)return null;for(let i=0;i<80;i++){const m=(a+b)/2;f(m)>0?b=m:a=m}return(a+b)/2}
+function sparplan(t,v,p){
+  let units=0,paid=0,rate=p.rate,key=null,yr=new Date(t[0]).getUTCFullYear(),n=0;const val=[],inv=[],fl=[];
+  for(let i=0;i<t.length;i++){
+    const d=new Date(t[i]),k=d.getUTCFullYear()*12+d.getUTCMonth();
+    let c=i===0?p.start:0,f=i===0?p.start:0;
+    if(k!==key){key=k;if(d.getUTCFullYear()!==yr){rate*=Math.pow(1+p.dyn/100,d.getUTCFullYear()-yr);yr=d.getUTCFullYear()}c+=rate;f+=rate;n++}
+    if(c>0){units+=c*(1-p.fee/100)/v[i];paid+=c;fl.push([t[i],c])}
+    val.push(units*v[i]);inv.push(paid);
+  }
+  return{val,inv,paid,end:val[val.length-1],n,irr:irr(fl,t[t.length-1],val[val.length-1]),last:rate};
+}
+function portfolio(t,vs,w,reb){
+  let u=vs.map((v,k)=>w[k]*100/v[0]),key=null;const o=[];
+  for(let i=0;i<t.length;i++){
+    let tot=0;for(let k=0;k<u.length;k++)tot+=u[k]*vs[k][i];
+    const d=new Date(t[i]),kk=reb==='j'?d.getUTCFullYear():reb==='q'?d.getUTCFullYear()*4+Math.floor(d.getUTCMonth()/3):0;
+    if(key!==null&&kk!==key)u=vs.map((v,k)=>w[k]*tot/v[i]);
+    key=kk;o.push(tot);
+  }
+  return o;
+}
+function corr(a,b){
+  const m=new Map(b.w.map((w,i)=>[w,b.x[i]])),x=[],y=[];let pa=null,pb=null;
+  for(let i=0;i<a.w.length;i++){const vb=m.get(a.w[i]);if(vb==null)continue;if(pa!=null){x.push(a.x[i]/pa-1);y.push(vb/pb-1)}pa=a.x[i];pb=vb}
+  const n=x.length;if(n<20)return null;
+  const mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;let sx=0,sy=0,c=0;
+  for(let i=0;i<n;i++){sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2;c+=(x[i]-mx)*(y[i]-my)}
+  return sx&&sy?c/Math.sqrt(sx*sy):null;
+}
+
+// ---------- Strategien ----------
 const ALL=[
- {id:'bh',name:'Buy & Hold',col:'--c1'},
- {id:'on',name:'Overnight',col:'--c2'},
- {id:'id',name:'Intraday',col:'--c3'},
- {id:'mon',name:'Nur Montag',col:'--c7'},
- {id:'sma',name:'Trend (SMA)',col:'--c4'},
- {id:'mom',name:'Momentum',col:'--c5'},
- {id:'gc',name:'Golden Cross',col:'--c8'},
- {id:'macd',name:'MACD',col:'--c9'},
- {id:'bb',name:'Bollinger',col:'--c10'},
- {id:'don',name:'Donchian-Ausbruch',col:'--c11'},
- {id:'rsi',name:'RSI-Rebound',col:'--c6'},
- {id:'rsi2',name:'RSI(2) Connors',col:'--c12'}
-];
+ {id:'bh',name:'Buy & Hold'},{id:'on',name:'Overnight'},{id:'id',name:'Intraday'},{id:'mon',name:'Nur Montag'},
+ {id:'sma',name:'Trend (SMA)'},{id:'mom',name:'Momentum'},{id:'gc',name:'Golden Cross'},{id:'macd',name:'MACD'},
+ {id:'bb',name:'Bollinger'},{id:'don',name:'Donchian-Ausbruch'},{id:'rsi',name:'RSI-Rebound'},{id:'rsi2',name:'RSI(2) Connors'},{id:'own',name:'Eigene Regel'}];
 const SIGS=['sma','mom','gc','macd','bb','don','rsi','rsi2'];
-const SHORT={sma:'Trend',mom:'Mom',gc:'GC',macd:'MACD',bb:'BB',don:'Don',rsi:'RSI',rsi2:'RSI2'};
-const PERIODS=[['1M',{m:1}],['3M',{m:3}],['6M',{m:6}],['YTD',{}],['1J',{y:1}],['3J',{y:3}],['5J',{y:5}],['10J',{y:10}],['20J',{y:20}],['Max',{}]];
-const TFS=[['d1','Heute'],['w1','Woche'],['m1','Monat'],['m3','3 Monate'],['ytd','Seit Jahresbeginn'],['y1','1 Jahr']];
-const UNIS=[['all','Alle'],['US','USA (S&P 500)'],['DE','Deutschland (DAX 40)']];
-
-// ---------- Demo-Daten (nur falls keine echten Daten da sind) ----------
-function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function makeDemo(name,seed,start,mo,so,mi,si){
-  const r=rng(seed),n=12*252,dates=[],open=[],close=[];
-  let d=new Date(Date.UTC(2013,0,2)),c=start;
-  for(let i=0;i<n;i++){
-    while(d.getUTCDay()===0||d.getUTCDay()===6)d=new Date(d.getTime()+864e5);
-    const o=c*(1+mo+so*gauss(r)),cl=o*(1+mi+si*gauss(r));
-    dates.push(d.getTime());open.push(o);close.push(cl);c=cl;
-    d=new Date(d.getTime()+864e5);
-  }
-  return{name,dates,open,close};
-}
-const DEMO={
-  dax:makeDemo('DAX (Demo)',11,9000,0.00035,0.0050,0.00005,0.0085),
-  spx:makeDemo('S&P 500 (Demo)',22,2500,0.00040,0.0040,0.00010,0.0070),
-  ndx:makeDemo('Nasdaq (Demo)',33,3000,0.00050,0.0055,0.00015,0.0095)
-};
-
-// ---------- CSV ----------
-function parseCSV(text,label){
-  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim());
-  if(lines.length<30)throw new Error('Zu wenige Zeilen.');
-  const sep=lines[0].includes(';')?';':',';
-  const head=lines[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
-  const iD=head.findIndex(h=>/^(date|datum)/.test(h));
-  const iO=head.findIndex(h=>/^(open|er[oö]ffnung)/.test(h));
-  let iC=head.findIndex(h=>h==='close'||h==='schluss'||h==='schlusskurs');
-  if(iC<0)iC=head.findIndex(h=>/adj/.test(h));
-  if(iD<0||iO<0||iC<0)throw new Error('Spalten Date, Open und Close nicht gefunden.');
-  const dates=[],open=[],close=[];
-  for(let i=1;i<lines.length;i++){
-    const p=lines[i].split(sep),t=Date.parse(p[iD]),o=parseFloat(p[iO]),c=parseFloat(p[iC]);
-    if(isFinite(t)&&o>0&&c>0){dates.push(t);open.push(o);close.push(c)}
-  }
-  if(dates.length<30)throw new Error('Zu wenige gültige Zeilen.');
-  return{name:label,dates,open,close};
-}
-
-// ---------- Indikatoren ----------
+const SHORT={sma:'Trend',mom:'Mom',gc:'GC',macd:'MACD',bb:'BB',don:'Don',rsi:'RSI',rsi2:'RSI2',own:'Eig.'};
+const NOSIM_GROUPS=['Krypto','Währungen','Rohstoffe'],NOSIM_STRATS=['on','id','mon'];
+const naFor=(sid,mid)=>NOSIM_STRATS.includes(sid)&&NOSIM_GROUPS.includes(metaOf(mid)?.group);
 const memo=(D,k,f)=>(D._m||(D._m={}))[k]||(D._m[k]=f());
 function smaArr(c,n){const o=new Array(c.length).fill(null);let s=0;for(let i=0;i<c.length;i++){s+=c[i];if(i>=n)s-=c[i-n];if(i>=n-1)o[i]=s/n}return o}
 function stdArr(c,n){const o=new Array(c.length).fill(null);for(let i=n-1;i<c.length;i++){let m=0;for(let k=i-n+1;k<=i;k++)m+=c[k];m/=n;let v=0;for(let k=i-n+1;k<=i;k++)v+=(c[k]-m)**2;o[i]=Math.sqrt(v/n)}return o}
@@ -282,8 +456,27 @@ function rsiArr(c,n){
   }
   return out;
 }
-
-// Position (1 = investiert) nach dem Schlusskurs von Tag i, gilt für Tag i+1
+function condArr(D,k){
+  const c=D.close,N=c.length,o=new Array(N),S1=n=>memo(D,'sma'+n,()=>smaArr(c,n));let a,b;
+  if(k.t==='sma'){a=c;b=S1(k.n)}
+  else if(k.t==='xma'){a=S1(k.n);b=S1(k.m)}
+  else if(k.t==='rsi'){a=memo(D,'rsi'+k.n,()=>rsiArr(c,k.n));b=new Array(N).fill(k.x)}
+  else if(k.t==='mom'){a=c;b=c.map((_,i)=>i>=k.n?c[i-k.n]:null)}
+  else{a=memo(D,'ddy',()=>c.map((x,i)=>{if(i<251)return null;let h=0;for(let j=i-251;j<=i;j++)if(c[j]>h)h=c[j];return(1-x/h)*100}));b=new Array(N).fill(k.x)}
+  for(let i=0;i<N;i++)o[i]=a[i]==null||b[i]==null?null:k.d>0?a[i]>b[i]:a[i]<b[i];
+  return o;
+}
+function ownPos(D){
+  const E=S.own.ent.map(k=>condArr(D,k)),A=S.own.aus.map(k=>condArr(D,k)),N=D.close.length,p=new Array(N).fill(0);let on=0,d=0;
+  for(let i=0;i<N;i++){
+    const all=E.every(e=>e[i]===true);
+    if(!on){if(all){on=1;d=0}}
+    else{d++;if(S.own.exit==='bed'?!all:S.own.exit==='tage'?d>=S.own.tage:A.some(e=>e[i]===true))on=0}
+    p[i]=on;
+  }
+  return p;
+}
+// Position (1 = investiert) laut Regel nach dem Schlusskurs von Tag i. Im Backtest wird sie erst am Schlusskurs von Tag i+1 umgesetzt.
 function positions(D,P){
   const c=D.close,N=c.length;
   const A=memo(D,'sma'+P.sma,()=>smaArr(c,P.sma)),g50=memo(D,'sma50',()=>smaArr(c,50)),g200=memo(D,'sma200',()=>smaArr(c,200));
@@ -293,7 +486,7 @@ function positions(D,P){
   const sg=memo(D,'macds',()=>emaArr(macd,9));
   const mk=()=>new Array(N).fill(0);
   const p={sma:mk(),mom:mk(),gc:mk(),macd:mk(),bb:mk(),don:mk(),rsi:mk(),rsi2:mk()};
-  let b=0,d=0,r=0,q=0;
+  let b=0,d=0,r=0,q2=0;
   for(let i=0;i<N;i++){
     p.sma[i]=A[i]!=null&&c[i]>A[i]?1:0;
     p.mom[i]=i>=P.mom&&c[i]>c[i-P.mom]?1:0;
@@ -306,333 +499,778 @@ function positions(D,P){
     p.don[i]=d;
     if(r14[i]!=null){if(!r){if(r14[i]<30)r=1}else if(r14[i]>50)r=0}
     p.rsi[i]=r;
-    if(!q){if(r2[i]!=null&&g200[i]!=null&&r2[i]<10&&c[i]>g200[i])q=1}else if(s5[i]!=null&&c[i]>s5[i])q=0;
-    p.rsi2[i]=q;
+    if(!q2){if(r2[i]!=null&&g200[i]!=null&&r2[i]<10&&c[i]>g200[i])q2=1}else if(s5[i]!=null&&c[i]>s5[i])q2=0;
+    p.rsi2[i]=q2;
   }
+  if(S.own.on)p.own=ownPos(D);
   return p;
 }
-
-function metrics(r,years){
+function btMetrics(r,years){
   let e=100,peak=100,mdd=0,wins=0,tr=0;const eq=[100];
   for(const x of r){e*=1+x;eq.push(e);if(e>peak)peak=e;const dd=e/peak-1;if(dd<mdd)mdd=dd;if(x>0)wins++;if(x!==0)tr++}
   const n=r.length,m=r.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/n),ppy=n/Math.max(years,1e-6);
-  return{eq,total:e/100-1,cagr:years>=1?Math.pow(e/100,1/years)-1:null,vol:sd*Math.sqrt(ppy),mdd,sharpe:n>=40&&sd?m/sd*Math.sqrt(ppy):null,hit:tr?wins/tr:0};
+  return{eq,total:e/100-1,cagr:years>=.99?Math.pow(e/100,1/years)-1:null,vol:sd*Math.sqrt(ppy),mdd,sharpe:n>=40&&sd?m/sd*Math.sqrt(ppy):null,hit:tr?wins/tr:0};
 }
-
-function backtest(D,s,costBps,P){
-  const c=D.close,o=D.open,dt=D.dates,N=c.length,cost=costBps/1e4,pos=positions(D,P);
+function backtest(D,s,costBps,P,useTr,ids){
+  const c=D.close,o=D.open,dt=D.dates,N=c.length,cost=costBps/1e4,pos=positions(D,P),T=useTr?D.tr:c;
   const years=(dt[N-1]-dt[s])/YEAR,res={};
-  for(const st of ALL){
-    const r=new Array(N-1-s);
+  for(const id of ids){
+    const r=new Array(N-1-s),Q=pos[id];
     for(let j=s+1,k=0;j<N;j++,k++){
-      const rc=c[j]/c[j-1]-1;let x;
-      if(st.id==='bh')x=rc-(k===0?cost:0);
-      else if(st.id==='on')x=o[j]/c[j-1]-1-2*cost;
-      else if(st.id==='id')x=c[j]/o[j]-1-2*cost;
-      else if(st.id==='mon')x=new Date(dt[j]).getUTCDay()===1?rc-2*cost:0;
-      else{const Q=pos[st.id],a=Q[j-1],b=k===0?0:Q[j-2];x=(a?rc:0)-(a!==b?cost:0)}
+      const rc=T[j]/T[j-1]-1;let x;
+      if(id==='bh')x=rc-(k===0?cost:0);
+      else if(id==='on')x=(1+rc)/(c[j]/o[j])-1-2*cost;
+      else if(id==='id')x=c[j]/o[j]-1-2*cost;
+      else if(id==='mon')x=new Date(dt[j]).getUTCDay()===1?rc-2*cost:0;
+      else{const a=j>=2?Q[j-2]:0,b=(k===0||j<3)?0:Q[j-3];x=(a?rc:0)-(a!==b?cost:0)}
       r[k]=x;
     }
-    res[st.id]=metrics(r,years);
+    res[id]=btMetrics(r,years);
   }
   return{res,dates:dt.slice(s),pos};
 }
-
 function todaySig(D,pos,id){
   const N=D.close.length;
   if(id==='bh')return{t:'Dauerhaft',k:'on'};
   if(id==='on'||id==='id')return{t:'Täglich',k:'on'};
-  if(id==='mon'){const wd=new Date(D.dates[N-1]).getUTCDay();return wd===5?{t:'Kaufen',k:'buy'}:wd===1?{t:'Verkaufen',k:'sell'}:{t:'Abwarten',k:'off'}}
+  if(id==='mon'){const wd=new Date(D.dates[N-1]).getUTCDay();return wd===5?{t:'Einstieg',k:'buy'}:wd===1?{t:'Ausstieg',k:'sell'}:{t:'Kein Signal',k:'off'}}
   const a=pos[id][N-1],b=N>1?pos[id][N-2]:0;
-  if(a&&!b)return{t:'Neu kaufen',k:'buy'};
-  if(!a&&b)return{t:'Verkaufen',k:'sell'};
-  return a?{t:'Investiert',k:'on'}:{t:'Draußen',k:'off'};
+  if(a&&!b)return{t:'Einstieg',k:'buy'};
+  if(!a&&b)return{t:'Ausstieg',k:'sell'};
+  return a?{t:'Im Markt',k:'on'}:{t:'Außerhalb',k:'off'};
 }
 
-function startIndex(D,key){
-  const d=D.dates,N=d.length;
-  if(key==='Max')return{s:0,short:false};
-  const last=new Date(d[N-1]);
-  if(key==='YTD'){
-    const j=Date.UTC(last.getUTCFullYear(),0,1);let i=0;
-    for(let k=N-1;k>=0;k--)if(d[k]<j){i=k;break}
-    return{s:i,short:d[0]>=j};
+// ---------- Diagramme ----------
+function linTicks(a,b,n=5){const r=(b-a)||1,p=10**Math.floor(Math.log10(r/n)),s=[1,2,2.5,5,10].map(x=>x*p).find(x=>r/x<=n)||10*p,o=[];for(let v=Math.ceil(a/s)*s;v<=b+s*1e-9;v+=s)o.push(Math.abs(v)<s*1e-9?0:v);return o}
+function logTicks(a,b){
+  for(const set of [[1],[1,3],[1,2,5],[1,1.5,2,3,5,7]]){
+    const o=[];for(let k=Math.floor(Math.log10(a));k<=Math.ceil(Math.log10(b));k++)for(const m of set){const v=m*10**k;if(v>=a&&v<=b)o.push(v)}
+    if(o.length>=3&&o.length<=7)return o;
   }
-  const p=PERIODS.find(x=>x[0]===key)[1],c=new Date(d[N-1]);
-  if(p.m)c.setUTCMonth(c.getUTCMonth()-p.m);else c.setUTCFullYear(c.getUTCFullYear()-p.y);
-  const cut=c.getTime();let lo=0,hi=N-1;
-  while(lo<hi){const m=(lo+hi)>>1;if(d[m]>=cut)hi=m;else lo=m+1}
-  return{s:lo,short:d[0]>cut};
+  return linTicks(a,b);
 }
-
-// ---------- Diagramm ----------
-function niceTicks(a,b){
-  for(const set of [[1,2,5],[1],[1,1.5,2,3,5,7]]){
-    const out=[];
-    for(let k=Math.floor(Math.log10(a));k<=Math.ceil(Math.log10(b));k++)for(const m of set){const v=m*10**k;if(v>=a&&v<=b)out.push(v)}
-    if(out.length>=3&&out.length<=8)return out;
+const n0=v=>num(v,v!==0&&Math.abs(v)<10?1:0);
+// o: {s:[{name,col,t,v,w}], log, zero, fmt, axis}
+function chart(id,o){
+  const box=typeof id==='string'?$(id):id;if(!box)return;
+  if(!box._cv){
+    box.innerHTML='<canvas role="img"></canvas><div class="tip"></div><div class="legend"></div>';
+    const cv=box._cv=box.querySelector('canvas');
+    const f=e=>{const g=box._g;if(!g)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;draw(box,Math.max(g.t0,Math.min(g.t1,g.t0+(x-g.L)/(r.width-g.L-g.R)*(g.t1-g.t0))))};
+    cv.addEventListener('pointerdown',f);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')f(e)});cv.addEventListener('pointerleave',()=>draw(box));
   }
-  return [0,1,2,3,4].map(i=>a*Math.pow(b/a,i/4));
+  box._o=o;
+  box.querySelector('.legend').innerHTML=o.s.length>1?o.s.map(s=>`<span><i style="background:var(${s.col})"></i>${esc(s.name)}</span>`).join(''):'';
+  box._cv.setAttribute('aria-label','Liniendiagramm: '+o.s.map(s=>s.name+' von '+fmtMon(s.t[0])+' bis '+fmtMon(s.t[s.t.length-1])).join(', '));
+  draw(box);
 }
-function nearest(t,x){
-  if(x<t[0])return -1;
-  let lo=0,hi=t.length-1;
-  while(lo<hi){const m=(lo+hi+1)>>1;if(t[m]<=x)lo=m;else hi=m-1}
-  return lo;
-}
-function lineChart(cv,series,tipEl,hoverT){
-  cv._a=[series,tipEl];
-  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
-  if(!W)return;
+function draw(box,hover){
+  const o=box._o,cv=box._cv,tip=box.querySelector('.tip'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!o)return;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  if(hoverT==null)tipEl.textContent='Tippe oder fahre in das Diagramm, um Werte zu sehen.';
-  if(!series.length)return;
-  const L=40,R=8,T=8,B=20;
+  if(hover==null)tip.textContent=o.s.length?'Tippe in das Diagramm, um Werte zu sehen.':'';
+  if(!o.s.length)return;
+  const fmt=o.fmt||n0,ax=o.axis||fmt;
   let t0=Infinity,t1=-Infinity,lo=Infinity,hi=-Infinity;
-  for(const s of series){t0=Math.min(t0,s.t[0]);t1=Math.max(t1,s.t[s.t.length-1]);for(const v of s.v){if(v<lo)lo=v;if(v>hi)hi=v}}
-  lo=Math.max(0.01,lo);
-  const ya=Math.log(lo*0.95),yb=Math.log(hi*1.05);
-  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0||1),Y=v=>T+(H-T-B)*(1-(Math.log(v)-ya)/((yb-ya)||1));
-  cv._g={L,R,t0,t1};
-  g.font='11px system-ui';g.lineWidth=1;
-  for(const v of niceTicks(lo*0.95,hi*1.05)){
-    const y=Y(v);if(y<T-1||y>H-B+1)continue;
-    g.strokeStyle=css('--bd');g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();
-    g.fillStyle=css('--mu');g.textAlign='right';g.fillText(v>=10?String(Math.round(v)):v.toFixed(1),L-6,y+4);
+  for(const s of o.s){t0=Math.min(t0,s.t[0]);t1=Math.max(t1,s.t[s.t.length-1]);for(const v of s.v){if(v<lo)lo=v;if(v>hi)hi=v}}
+  if(o.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+  let a,b,Y0;
+  if(o.log){lo=Math.max(1e-6,lo)*.96;hi*=1.04;a=Math.log(lo);b=Math.log(hi);Y0=Math.log}else{const p=(hi-lo||1)*.04;if(!(o.zero&&lo===0))lo-=p;if(!(o.zero&&hi===0))hi+=p;a=lo;b=hi;Y0=x=>x}
+  g.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';
+  const tk=o.log?logTicks(lo,hi):linTicks(lo,hi),L=Math.ceil(Math.max(...tk.map(v=>g.measureText(ax(v)).width),20))+9,R=6,T=10,B=22;
+  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0||1),Y=v=>T+(H-T-B)*(1-(Y0(v)-a)/((b-a)||1));
+  box._g={L,R,t0,t1};g.lineWidth=1;
+  const mu=css('--mu'),bd=css('--bd');
+  for(const v of tk){const y=Math.round(Y(v))+.5;if(y<T-2||y>H-B+2)continue;g.strokeStyle=v===0&&!o.log?mu:bd;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillStyle=mu;g.textAlign='right';g.fillText(ax(v),L-6,y+4)}
+  const span=(t1-t0)/DAY,lab=t=>new Date(t).toLocaleDateString('de-DE',span<400?{day:'2-digit',month:'2-digit',timeZone:'UTC'}:{month:'short',year:'2-digit',timeZone:'UTC'});
+  g.fillStyle=mu;for(let k=0;k<=3;k++){g.textAlign=k===0?'left':k===3?'right':'center';g.fillText(lab(t0+(t1-t0)*k/3),L+(W-L-R)*k/3,H-5)}
+  for(const s of o.s){
+    g.strokeStyle=css(s.col);g.lineWidth=s.w||2;g.lineJoin='round';g.beginPath();
+    const n=s.t.length,bk=Math.max(1,Math.floor(n/(W*1.2)));
+    if(o.area){g.fillStyle=css(s.col);}
+    let first=true;const pt=i=>{const x=X(s.t[i]),y=Y(s.v[i]);first?g.moveTo(x,y):g.lineTo(x,y);first=false};
+    pt(0);
+    for(let i=1;i<n;i+=bk){let mi=i,ma=i;for(let k=i;k<Math.min(n,i+bk);k++){if(s.v[k]<s.v[mi])mi=k;if(s.v[k]>s.v[ma])ma=k}pt(Math.min(mi,ma));if(mi!==ma)pt(Math.max(mi,ma))}
+    pt(n-1);g.stroke();
+    if(o.area){g.lineTo(X(s.t[n-1]),Y(0));g.lineTo(X(s.t[0]),Y(0));g.closePath();g.globalAlpha=.16;g.fill();g.globalAlpha=1}
   }
-  const span=(t1-t0)/864e5;
-  const lab=t=>new Date(t).toLocaleDateString('de-DE',span<400?{day:'2-digit',month:'2-digit',timeZone:'UTC'}:{month:'short',year:'2-digit',timeZone:'UTC'});
-  g.fillStyle=css('--mu');
-  for(let k=0;k<=3;k++){g.textAlign=k===0?'left':k===3?'right':'center';g.fillText(lab(t0+(t1-t0)*k/3),L+(W-L-R)*k/3,H-5)}
-  for(const s of series){
-    g.strokeStyle=css(s.col);g.lineWidth=1.8;g.beginPath();
-    const n=s.t.length,st=Math.max(1,Math.floor(n/700));
-    for(let i=0;i<n;i+=st){const x=X(s.t[i]),y=Y(s.v[i]);i===0?g.moveTo(x,y):g.lineTo(x,y)}
-    g.lineTo(X(s.t[n-1]),Y(s.v[n-1]));g.stroke();
-  }
-  if(hoverT!=null){
-    const x=X(hoverT);
-    g.strokeStyle=css('--mu');g.setLineDash([4,3]);g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.setLineDash([]);
-    const parts=[fmtDay(hoverT)];
-    for(const s of series){
-      const i=nearest(s.t,hoverT);if(i<0)continue;
-      g.fillStyle=css(s.col);g.beginPath();g.arc(X(s.t[i]),Y(s.v[i]),3.5,0,7);g.fill();
-      parts.push(s.name+' '+s.v[i].toFixed(0));
+  if(hover!=null){
+    const x=X(hover);g.strokeStyle=mu;g.setLineDash([4,3]);g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.setLineDash([]);
+    const parts=[];let td=null;
+    for(const s of o.s){
+      const i=lastLE(s.t,hover);if(i<0)continue;td=Math.max(td||0,s.t[i]);
+      g.fillStyle=css(s.col);g.strokeStyle=css('--card');g.lineWidth=2;g.beginPath();g.arc(X(s.t[i]),Y(s.v[i]),5,0,7);g.fill();g.stroke();
+      parts.push(`<span><i class="dot" style="background:var(${s.col});margin-right:4px"></i>${esc(s.name)} <b>${esc(fmt(s.v[i]))}</b></span>`);
     }
-    tipEl.textContent=parts.join(' · ');
+    tip.innerHTML=(td?fmtDay(td):'')+' &nbsp; '+parts.join(' &nbsp; ');
   }
 }
-function bindHover(cv){
-  const f=e=>{
-    const g=cv._g;if(!g||!cv._a)return;
-    const r=cv.getBoundingClientRect(),x=e.clientX-r.left;
-    const t=g.t0+(x-g.L)/(r.width-g.L-g.R)*(g.t1-g.t0);
-    lineChart(cv,cv._a[0],cv._a[1],Math.max(g.t0,Math.min(g.t1,t)));
-  };
-  cv.addEventListener('pointerdown',f);
-  cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')f(e)});
+const redraw=()=>document.querySelectorAll('.chart').forEach(b=>b._o&&draw(b));
+// Waagerechte Balken: [{l,v,sub,act,href,on}]
+function bars(rows,fmt=pct){
+  const lo=Math.min(0,...rows.map(r=>r.v)),hi=Math.max(0,...rows.map(r=>r.v)),sp=hi-lo||1,z=-lo/sp*100;
+  return'<div class="bars">'+rows.map(r=>{const w=Math.abs(r.v)/sp*100,x=r.v<0?z-w:z,t=r.act?'button':r.href?'a':'div';
+    return`<${t} class="bar" ${r.act?`type="button" data-act="${esc(r.act)}" aria-pressed="${!!r.on}"`:''} ${r.href?`href="${esc(r.href)}"`:''}><span>${esc(r.l)}${r.sub?`<small class="mut" style="display:block">${esc(r.sub)}</small>`:''}</span><span class="t" style="--z:${z}%"><i style="left:${x}%;width:${Math.max(w,.6)}%;background:var(${r.v<0?'--s8':'--s1'})"></i></span><span class="v">${fmt(r.v)}</span></${t}>`}).join('')+'</div>';
+}
+// Senkrechte Balken: [{l,v,t}]
+function cols(rows,fmt,lab=true){
+  const hi=Math.max(0,...rows.map(r=>r.v)),lo=Math.min(0,...rows.map(r=>r.v)),sp=hi-lo||1,up=hi/sp,dn=-lo/sp;
+  return`<div class="cols" style="--up:minmax(0,${Math.max(up,.02)}fr);--dn:minmax(0,${lo<0?Math.max(dn,.12):0}fr)">`+rows.map(r=>`<div title="${esc(r.t||r.l+': '+fmt(r.v))}"><div class="u">${lab&&r.v>=0?`<em>${fmt(r.v)}</em>`:''}<i style="height:${r.v>0?r.v/(hi||1)*(lab?82:100):0}%;background:var(--s1)"></i></div><div class="d"><i style="height:${r.v<0?r.v/(lo||1)*(lab?76:100):0}%;background:var(--s8)"></i>${lab&&r.v<0?`<em>${fmt(r.v)}</em>`:''}</div><span>${esc(r.l)}</span></div>`).join('')+'</div>';
+}
+const heat=(v,max)=>v==null?'':`background:rgba(var(${v<0?'--rot':'--blau'}),${(Math.min(1,Math.abs(v)/max)*.62).toFixed(3)})`;
+function spark(a,w=72,h=26){
+  if(!a||a.length<3)return'<span class="sp"></span>';
+  const lo=Math.min(...a),hi=Math.max(...a);
+  return`<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+','+(h-2-(v-lo)/((hi-lo)||1)*(h-4)).toFixed(1)).join(' ')}"/></svg>`;
 }
 
-// ---------- Zustand ----------
-const S={tab:'bt',period:'10J',mkt:null,cmp:[],strats:['bh','on','sma'],cost:2,sma:200,mom:126,tf:'d1',uni:'all'};
-let META=[],MOVERS=null,liveInfo=null;const cache={};
-function saveS(){try{localStorage.setItem('tdv2',JSON.stringify(S))}catch(e){}}
-function loadS(){try{const o=JSON.parse(localStorage.getItem('tdv2')||'null');if(o&&typeof o==='object')Object.assign(S,o)}catch(e){}}
-function sanitize(){
-  const ids=META.map(m=>m.id);
-  if(!ids.includes(S.mkt))S.mkt=ids.includes('dax')?'dax':ids[0];
-  S.cmp=(Array.isArray(S.cmp)?S.cmp:[]).filter(i=>ids.includes(i)).slice(0,12);
-  if(!S.cmp.length)S.cmp=['dax','spx','ndx'].filter(i=>ids.includes(i)).concat(ids).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);
-  S.strats=(Array.isArray(S.strats)?S.strats:[]).filter(i=>ALL.some(a=>a.id===i));
-  if(!S.strats.length)S.strats=['bh','on','sma'];
-  if(!PERIODS.some(p=>p[0]===S.period))S.period='10J';
-  if(!TFS.some(t=>t[0]===S.tf))S.tf='d1';
-  if(!UNIS.some(u=>u[0]===S.uni))S.uni='all';
-  S.cost=Math.max(0,+S.cost||0);S.sma=Math.max(5,Math.min(300,+S.sma||200));S.mom=Math.max(10,Math.min(300,+S.mom||126));
+// ---------- Bedienelemente ----------
+const chips=(path,opts)=>`<div class="chips" role="group">${opts.map(([v,l])=>`<button type="button" class="chip" data-set="${path}" data-v="${esc(v)}" aria-pressed="${String(getP(path))===String(v)}">${esc(l)}</button>`).join('')}</div>`;
+const periodChips=(path='period',min=0)=>chips(path,PERIODS.slice(min).map(p=>[p[0],p[2]]));
+const toggles=(...a)=>`<div class="chips" role="group">${a.map(k=>`<button type="button" class="chip" data-tog="${k}" aria-pressed="${!!S[k]}">${k==='tr'?'Dividenden einrechnen':'In Euro umrechnen'}</button>`).join('')}</div>`;
+const field=(path,label,min,max,step,g='')=>`<div><label class="lb" for="f-${path}">${label}${g?q(g):''}</label><input type="number" inputmode="decimal" id="f-${path}" data-num="${path}" min="${min}" max="${max}" step="${step}" value="${esc(getP(path))}"></div>`;
+const select=(path,label,opts,g='')=>`<div><label class="lb" for="f-${path}">${label}${g?q(g):''}</label><select id="f-${path}" data-sel="${path}">${opts}</select></div>`;
+const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`;
+const groups=()=>[...new Set(META.map(m=>m.group))];
+const mktOpts=(cur,skip=[])=>groups().filter(g=>!skip.includes(g)).map(g=>`<optgroup label="${esc(g)}">${META.filter(m=>m.group===g).map(m=>opt(m.id,m.name,cur)).join('')}</optgroup>`).join('');
+const refBtn=(path,label)=>`<div><span class="lb">${label}</span><button type="button" class="btn" style="width:100%;justify-content:space-between;text-align:left" data-pick="${path}"><span id="r-${path}">${esc(refName(getP(path)))}</span><span class="mut">ändern</span></button></div>`;
+function refList(path,max){
+  const a=getP(path);
+  return`<div class="chips">${a.map((r,i)=>`<span class="chip x"><i style="background:var(${colOf(path,a,r)})"></i>${esc(refName(r))}${a.length>1?`<button type="button" data-del="${path}" data-i="${i}" aria-label="${esc(refName(r))} entfernen">×</button>`:''}</span>`).join('')}${a.length<max?`<button type="button" class="chip add" data-pick="${path}" data-max="${max}">+ Wert hinzufügen</button>`:''}</div>`;
 }
-function getData(id){
-  if(!cache[id]){
-    const m=META.find(x=>x.id===id);
-    cache[id]=m.data?Promise.resolve(m.data):fetch('data/'+m.file,{cache:'no-cache'})
-      .then(r=>{if(!r.ok)throw new Error('Datei '+m.file+' nicht ladbar');return r.text()})
-      .then(t=>parseCSV(t,m.name))
-      .catch(e=>{delete cache[id];throw e});
+const star=r=>`<button type="button" class="star" data-star="${esc(r)}" aria-pressed="${S.watch.includes(r)}" aria-label="Auf die Beobachtungsliste"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/></svg></button>`;
+const secOpts=cur=>opt('','Alle Sektoren',cur)+Object.entries(SEKT).filter(([k])=>k!=='ETF').map(([k,v])=>opt(k,v,cur)).join('');
+const idxOpts=cur=>opt('','Alle Indizes',cur)+(CAT?.idx||[]).map(([k,v])=>opt(k,v,cur)).join('');
+const yearOpts=(t0,cur)=>{const y0=new Date(t0),a=y0.getUTCMonth()===0&&y0.getUTCDate()<8?y0.getUTCFullYear():y0.getUTCFullYear()+1,y=new Date().getFullYear();let o=opt('max','Ganz von Anfang ('+fmtMon(t0)+')',cur);for(let i=a;i<=y;i++)o+=opt(i,'Januar '+i,cur);return o};
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+const filt=(w,f)=>w.filter(e=>(!f.idx||(e.x||[]).includes(f.idx))&&(!f.sec||e.sec===f.sec));
+const DISC='<p class="disc">Nur Information, keine Anlageberatung. Vergangene Ergebnisse sagen nichts über die Zukunft. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>';
+// ---------- Lexikon ----------
+// [Schlüssel, Kapitel, Begriff, Erklärung]
+const GLOSS=[
+['aktie','Grundlagen','Aktie','Ein kleiner Anteil an einem Unternehmen. Wer eine Aktie besitzt, ist Miteigentümer. Der Wert steigt und fällt damit, was andere für diesen Anteil zahlen wollen.'],
+['etf','Grundlagen','ETF','Ein börsengehandelter Fonds, der meist einen Index nachbildet. Mit einem Anteil steckt man in vielen Unternehmen gleichzeitig. Auch ein ETF kann stark fallen.'],
+['index','Grundlagen','Index','Eine Messlatte für einen Markt. Der DAX zeigt zum Beispiel, wie sich 40 große deutsche Unternehmen zusammen entwickeln. Ein Index selbst ist nicht kaufbar, aber es gibt ETFs darauf.'],
+['anleihe','Grundlagen','Anleihe','Ein Kredit an einen Staat oder ein Unternehmen. Dafür gibt es Zinsen und am Ende das Geld zurück, sofern der Schuldner zahlen kann. Steigen die Zinsen am Markt, fällt der Kurs bestehender Anleihen.'],
+['kurs','Grundlagen','Kurs und Schlusskurs','Der Kurs ist der Preis, zu dem zuletzt gehandelt wurde. Der Schlusskurs ist der letzte Preis eines Handelstags. Diese Seite rechnet mit Schlusskursen, nicht mit Kursen in Echtzeit.'],
+['boerse','Grundlagen','Börse','Ein Marktplatz für Wertpapiere. In Deutschland ist Xetra in Frankfurt der wichtigste Handelsplatz, in den USA sind es die New York Stock Exchange und die Nasdaq.'],
+['rohstoff','Grundlagen','Rohstoffe und Terminkontrakte','Gold, Öl oder Weizen werden an der Börse über Verträge mit festem Liefertermin gehandelt. Die Kurse hier stammen von solchen Kontrakten. Beim Wechsel auf den nächsten Vertrag kann der Verlauf springen.'],
+['krypto','Grundlagen','Kryptowährung','Digitale Werte wie Bitcoin. Sie werden rund um die Uhr gehandelt, schwanken sehr stark und haben keinen Gewinn und keine Dividende im Rücken. Ein Totalverlust ist möglich.'],
+['depot','Grundlagen','Depot','Das Konto, auf dem Wertpapiere liegen. Es wird von einer Bank oder einem Broker geführt.'],
+['broker','Grundlagen','Broker','Ein Anbieter, über den man Wertpapiere kaufen und verkaufen kann. Diese Seite ist kein Broker, hier kann nichts gekauft werden.'],
+['isin','Grundlagen','ISIN','Die internationale Kennnummer eines Wertpapiers mit 12 Zeichen, zum Beispiel DE0007164600 für SAP. Die ersten beiden Buchstaben stehen meist für das Land.'],
+['wkn','Grundlagen','WKN','Die Wertpapierkennnummer, eine deutsche Kennung mit 6 Zeichen. Sie meint dasselbe Papier wie die ISIN, ist aber kürzer.'],
+['kuerzel','Grundlagen','Kürzel (Ticker)','Die Abkürzung, unter der ein Wert gehandelt wird, zum Beispiel AAPL für Apple oder SAP.DE für SAP an Xetra.'],
+['sektor','Grundlagen','Sektor','Eine Gruppe von Unternehmen mit ähnlichem Geschäft, zum Beispiel Technologie, Gesundheit oder Energie. Sektoren entwickeln sich oft sehr unterschiedlich.'],
+['rendite','Kennzahlen','Rendite','Der Gewinn oder Verlust im Verhältnis zum eingesetzten Geld. Aus 100 Euro werden 110 Euro, das sind 10 % Rendite.'],
+['pa','Kennzahlen','p. a. (pro Jahr)','Die durchschnittliche Rendite je Jahr, Zinseszins eingerechnet. Sie macht verschieden lange Zeiträume vergleichbar. In einzelnen Jahren lag das Ergebnis meist deutlich darüber oder darunter.'],
+['drawdown','Kennzahlen','Drawdown (Max. DD)','Der Rückgang vom bisherigen Höchststand. Der maximale Drawdown ist der schlimmste Einbruch im Zeitraum. Bei −50 % braucht es danach +100 %, um wieder bei null zu stehen.'],
+['vola','Kennzahlen','Schwankung (Volatilität)','Wie stark ein Kurs auf und ab geht, auf ein Jahr gerechnet. Je höher die Zahl, desto unruhiger der Verlauf. Sie unterscheidet nicht zwischen Ausschlägen nach oben und nach unten.'],
+['sharpe','Kennzahlen','Sharpe-Quotient','Rendite im Verhältnis zur Schwankung. Ein höherer Wert heißt: mehr Rendite je Einheit Risiko. Hier ist er vereinfacht und ohne Abzug eines sicheren Zinses berechnet.'],
+['hit','Kennzahlen','Trefferquote','Der Anteil der Fälle mit positivem Ergebnis. Eine hohe Quote allein sagt wenig, denn wenige große Verluste können viele kleine Gewinne auffressen.'],
+['log','Kennzahlen','Logarithmische Skala','Im Diagramm sieht eine Verdopplung überall gleich hoch aus, egal ob von 100 auf 200 oder von 1.000 auf 2.000. So lassen sich lange Zeiträume fair vergleichen.'],
+['norm','Kennzahlen','Start = 100','Alle Werte werden am Anfang auf 100 gesetzt. So sieht man die prozentuale Entwicklung, auch wenn die Kurse ganz verschieden hoch sind.'],
+['korrelation','Kennzahlen','Korrelation','Zeigt, wie ähnlich sich zwei Werte bewegen. +1 heißt im Gleichschritt, 0 kein Zusammenhang, −1 genau entgegengesetzt. In Krisen steigen viele Korrelationen plötzlich an.'],
+['ytd','Kennzahlen','Seit Jahresanfang (YTD)','Die Entwicklung seit dem letzten Schlusskurs des Vorjahres. YTD steht für „year to date“.'],
+['hoch52','Kennzahlen','52-Wochen-Hoch und -Tief','Der höchste und der niedrigste Schlusskurs der letzten zwölf Monate. Das zeigt, wo der Kurs gerade innerhalb seiner Spanne steht.'],
+['rollierend','Kennzahlen','Rollierende Rendite','Hier wird nicht ein Zeitraum betrachtet, sondern jeder mögliche. Zum Beispiel alle 10-Jahres-Zeiträume mit jedem Starttag. So sieht man, wie sehr der Einstiegszeitpunkt zählt.'],
+['median','Kennzahlen','Median','Der mittlere Wert, wenn man alle der Größe nach sortiert. Anders als der Durchschnitt wird er von einzelnen Ausreißern kaum verzerrt.'],
+['ir','Kennzahlen','Rendite p. a. beim Sparplan','Beim Sparplan ist jede Rate unterschiedlich lange angelegt. Die Zahl zeigt, welcher gleichbleibende Jahreszins zum selben Endwert geführt hätte (interner Zinsfuß).'],
+['dividende','Dividenden','Dividende','Der Teil des Gewinns, den ein Unternehmen an seine Aktionäre auszahlt. Sie ist freiwillig und kann jederzeit gekürzt oder gestrichen werden.'],
+['dy','Dividenden','Dividendenrendite','Die Dividende eines Jahres geteilt durch den aktuellen Kurs. Eine sehr hohe Rendite ist oft ein Warnzeichen: Häufig ist der Kurs gefallen, weil der Markt eine Kürzung erwartet.'],
+['extag','Dividenden','Ex-Tag','Der erste Handelstag, an dem die Aktie ohne Anspruch auf die nächste Dividende gehandelt wird. An diesem Tag fällt der Kurs rechnerisch etwa um die Dividende. Sie ist also kein geschenktes Geld.'],
+['brutto','Dividenden','Brutto und Netto','Alle Dividenden hier sind brutto. In Deutschland gehen in der Regel 25 % Abgeltungsteuer plus Solidaritätszuschlag und eventuell Kirchensteuer ab, dazu kommt bei ausländischen Aktien oft Quellensteuer. Der Sparerpauschbetrag kann das mindern.'],
+['tr','Dividenden','Mit oder ohne Dividenden','Ein Performance-Index wie der DAX rechnet Dividenden ein, so als würden sie sofort wieder angelegt. Ein Kursindex wie der S&P 500 zeigt nur die Kurse. Der Schalter „Dividenden einrechnen“ macht beides vergleichbar, soweit Daten vorliegen.'],
+['thes','Dividenden','Thesaurierend und ausschüttend','Thesaurierende Fonds legen Erträge automatisch wieder an. Ausschüttende Fonds zahlen sie aus. Das ändert den Weg des Geldes, nicht die Qualität des Fonds.'],
+['sparplan','Anlegen','Sparplan','Regelmäßig einen festen Betrag anlegen, zum Beispiel monatlich. Bei niedrigen Kursen bekommt man mehr Anteile, bei hohen weniger. Vor Verlusten schützt das nicht.'],
+['diversifikation','Anlegen','Streuung (Diversifikation)','Das Geld auf viele Werte verteilen, damit ein einzelner Ausfall weniger wehtut. Streuung senkt das Einzelrisiko, nicht das Risiko, dass der ganze Markt fällt.'],
+['rebal','Anlegen','Umschichten (Rebalancing)','Mit der Zeit verschieben sich die Anteile, weil manche Werte stärker steigen. Beim Umschichten stellt man das ursprüngliche Verhältnis wieder her. In der Praxis können dabei Gebühren und Steuern anfallen.'],
+['zinseszins','Anlegen','Zinseszins','Erträge werden wieder angelegt und bringen selbst Erträge. Über lange Zeit macht das einen großen Unterschied: 100 Euro mit 6 % im Jahr sind nach 30 Jahren rund 574 Euro.'],
+['inflation','Anlegen','Inflation und Kaufkraft','Wenn Preise steigen, kann man sich vom selben Betrag weniger kaufen. Bei 2 % Inflation sind 100 Euro in 20 Jahren nur noch rund 67 Euro von heute wert.'],
+['horizont','Anlegen','Anlagehorizont','Wie lange man auf das Geld verzichten kann. Je kürzer die Zeit, desto größer das Risiko, ausgerechnet nach einem Einbruch verkaufen zu müssen.'],
+['waehrung','Anlegen','Währungsrisiko','Wer in Euro denkt und Werte in Dollar besitzt, hängt auch am Wechselkurs. Fällt der Dollar, sinkt der Wert in Euro, selbst wenn der Kurs gleich bleibt.'],
+['ter','Anlegen','Laufende Kosten (TER)','Der Anteil, den ein Fonds pro Jahr für Verwaltung abzieht. Er steckt schon im Kurs. Die aktuelle Zahl steht im Informationsblatt des Anbieters.'],
+['steuer','Anlegen','Steuern','Auf Kursgewinne, Zinsen und Dividenden fällt in Deutschland in der Regel Abgeltungsteuer an. Alle Berechnungen auf dieser Seite sind vor Steuern.'],
+['risiko','Risiko','Risiko','Die Möglichkeit, dass es anders kommt als erhofft, bis hin zum Totalverlust. Eine höhere erwartete Rendite gibt es fast nie ohne höheres Risiko.'],
+['crash','Risiko','Crash und Bärenmarkt','Ein Crash ist ein schneller, heftiger Kurseinbruch. Von einem Bärenmarkt spricht man meist, wenn ein Index mindestens 20 % unter seinem Hoch liegt. Steigende Märkte nennt man Bullenmarkt.'],
+['erholung','Risiko','Erholungsdauer','Die Zeit vom Tiefpunkt, bis der alte Höchststand wieder erreicht ist. Es gab Fälle, in denen das weit über zehn Jahre gedauert hat.'],
+['spread','Risiko','Spread und Slippage','Der Spread ist der Unterschied zwischen Kauf- und Verkaufskurs. Slippage heißt, dass man zu einem schlechteren Kurs zum Zug kommt als geplant. Beides macht häufiges Handeln teurer.'],
+['klumpen','Risiko','Klumpenrisiko','Wenn viel Geld in einem Wert, einem Land oder einer Branche steckt. Auch ein Welt-ETF hat Schwerpunkte, zum Beispiel US-Technologiewerte.'],
+['backtest','Strategien','Backtest','Eine Regel wird auf alte Kurse angewendet, um zu sehen, was herausgekommen wäre. Das ist eine Simulation. Was gestern funktioniert hat, kann morgen scheitern.'],
+['overfit','Strategien','Überanpassung','Wer viele Regeln und Zahlen durchprobiert, findet immer eine, die in der Vergangenheit glänzt. Oft ist das Zufall. Je mehr man testet, desto vorsichtiger sollte man das beste Ergebnis lesen.'],
+['bp','Strategien','Basispunkt','Ein Hundertstel Prozent. 10 Basispunkte sind 0,1 %. Hier werden Handelskosten je Kauf oder Verkauf so angegeben.'],
+['bh','Strategien','Buy & Hold','Einmal kaufen und einfach halten. Der Vergleichsmaßstab, den viele aktive Strategien über lange Zeit nicht schlagen.'],
+['sma','Strategien','Gleitender Durchschnitt (SMA)','Der Mittelwert der letzten Schlusskurse, zum Beispiel über 200 Tage. Liegt der Kurs darüber, gilt der Trend als aufwärts gerichtet.'],
+['gc','Strategien','Golden Cross','Der 50-Tage-Durchschnitt steigt über den 200-Tage-Durchschnitt. Der umgekehrte Fall heißt Death Cross.'],
+['mom','Strategien','Momentum','Die Beobachtung, dass Werte, die zuletzt gestiegen sind, oft noch eine Weile weiter steigen. Der Effekt kann abrupt drehen.'],
+['rsi','Strategien','RSI','Eine Zahl von 0 bis 100, die zeigt, wie stark die letzten Kursbewegungen nach oben oder unten gingen. Unter 30 gilt als „überverkauft“, über 70 als „überkauft“. Ein sicheres Signal ist das nicht.'],
+['macd','Strategien','MACD','Vergleicht einen schnellen mit einem langsamen Durchschnitt. Kreuzt die Linie ihre Signallinie, gilt das als Trendwechsel.'],
+['bb','Strategien','Bollinger-Bänder','Ein Band um den 20-Tage-Durchschnitt, das bei starken Schwankungen breiter wird. Kurse außerhalb des Bandes sind ungewöhnlich weit vom Mittel entfernt.'],
+['don','Strategien','Donchian-Kanal','Das höchste Hoch und das tiefste Tief der letzten Tage. Ein Ausbruch nach oben gilt als Start eines Trends. Bekannt wurde die Idee durch die „Turtle Traders“.'],
+['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
+['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
+];
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Regel-Status“. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz, Gründungsjahr) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt), ISIN von US-Werten aus Wikidata. ISIN und WKN werden mit OpenFIGI abgeglichen, soweit möglich.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Inhalte von Drittanbietern ein. Auch Schriftarten und Kursdaten werden von derselben Seite geladen.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+// ---------- Seiten ----------
+const V={};
+const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
+const put=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
+const txt=(id,h)=>{const e=$(id);if(e)e.textContent=h};
+const tile=(t,b,x='',g='',c='')=>`<div class="tile"><small>${t}${g?q(g):''}</small><b class="${c}">${b}</b><span>${x}</span></div>`;
+const hrefOf=r=>r[0]==='m'?'#/maerkte/markt/'+r.slice(2):'#/aktien/wert/'+encodeURIComponent(r.slice(2));
+const sekName=e=>e.k==='E'?'ETF · '+(e.ind||''):(SEKT[e.sec]||'Ohne Sektor')+(e.ind?' · '+e.ind:'');
+
+// ----- Start -----
+V['start']={
+ html:()=>`<div class="warn" role="note"><b>Keine Anlageberatung.</b> Hier kannst du nachschlagen, vergleichen und durchrechnen, wie sich Märkte in der Vergangenheit entwickelt haben. Es gibt keine Empfehlung zum Kauf oder Verkauf. Verluste bis zum Totalverlust sind möglich, du entscheidest auf eigenes Risiko. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></div>
+ <div id="w-watch"></div>
+ <section class="card"><p class="ct">Märkte im Überblick</p><div id="w-mkt"></div><p class="hint" id="w-date"></p><a class="btn" style="margin-top:10px" href="#/maerkte/uebersicht">Alle Märkte ansehen</a></section>
+ <h2 style="margin-top:18px">Neu an der Börse?</h2>
+ <div class="start">
+  <a href="#/rechner/einmal"><b>Was wäre aus 10.000 € geworden?</b><span>Betrag, Markt und Startjahr wählen</span></a>
+  <a href="#/rechner/sparplan"><b>Sparplan ausrechnen</b><span>Zum Beispiel 100 € im Monat seit 2010</span></a>
+  <a href="#/maerkte/crashs"><b>Wie schlimm waren die Crashs?</b><span>Tiefe und Dauer bis zur Erholung</span></a>
+  <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Aktie bis Volatilität</span></a>
+ </div>
+ <h2>Für Erfahrene</h2>
+ <div class="start">
+  <a href="#/strategien/backtest"><b>Strategien testen</b><span>12 bekannte Regeln und deine eigene</span></a>
+  <a href="#/rechner/portfolio"><b>Portfolio mischen</b><span>Mit Umschichten, Rückgang und Jahresrenditen</span></a>
+  <a href="#/maerkte/korrelation"><b>Korrelationen</b><span>Was läuft gleich, was gegeneinander?</span></a>
+  <a href="#/aktien/dividenden"><b>Dividenden vergleichen</b><span>DAX, S&amp;P 500 und weitere Indizes</span></a>
+ </div>`,
+ async upd(st){
+  const top=['dax','spx','ndx','world','sx5e','gold','btc','eurusd'].map(metaOf).filter(Boolean);
+  put('w-mkt','<ul class="li">'+top.map(mktLi).join('')+'</ul>');
+  txt('w-date','Schlusskurse vom '+fmtDay(ASOF)+'. Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr.');
+  if(!S.watch.length){put('w-watch','<section class="card"><p class="ct">Deine Beobachtungsliste</p><p class="hint" style="margin:0">Tippe bei einem Markt oder einer Aktie auf den Stern. Die Liste bleibt nur auf deinem Gerät gespeichert.</p></section>');return}
+  let c=null;if(S.watch.some(r=>r[0]==='a'))try{c=await needCat()}catch(e){}
+  if(st())return;
+  put('w-watch','<section class="card"><p class="ct">Deine Beobachtungsliste</p><ul class="li">'+S.watch.map(r=>r[0]==='m'?(metaOf(r.slice(2))?mktLi(metaOf(r.slice(2))):''):(c?.by[r.slice(2)]?secLi(c.by[r.slice(2)]):`<li>${star(r)}<span>${esc(r.slice(2))}<small>Zurzeit keine Daten</small></span><span></span></li>`)).join('')+'</ul></section>');
+ }
+};
+const mktLi=m=>`<li>${star('m:'+m.id)}<a href="#/maerkte/markt/${m.id}">${esc(m.name)}<small>${kurs(m.p,m.group==='Indizes'||m.group==='Währungen'?'':m.cur)}</small></a><span class="row" style="gap:10px;flex-wrap:nowrap">${spark(m.spark)}<b class="r ${cls(m.d1)}" style="min-width:62px">${pct(m.d1,2)}</b></span></li>`;
+const secLi=(e,k='d1',rk)=>`<li>${rk?`<span class="rk">${rk}</span>`:star('a:'+e.s)}<a href="${hrefOf('a:'+e.s)}">${esc(e.n)}<small>${esc(sekName(e))}</small></a><span class="r"><b class="${cls(e[k])}">${pct(e[k],k==='d1'?2:1)}</b><small class="mut">${kurs(e.p,e.c)}</small></span></li>`;
+
+// ----- Märkte: Übersicht -----
+V['maerkte/uebersicht']={
+ html:()=>head('Alle Märkte','Indizes, ETFs, Rohstoffe, Krypto und Währungen auf einen Blick. Tippe auf einen Namen für Details.')+`<section class="card"><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>`,
+ async upd(){
+  put('t1','<tr><th>Markt</th><th>Tag</th><th class="hide-m">Monat</th><th>Seit Jan. '+q('ytd')+'</th><th>1 Jahr</th><th class="hide-m">5 Jahre</th></tr>'+groups().map(g=>`<tr class="gr"><td colspan="6">${esc(g)}</td></tr>`+META.filter(m=>m.group===g).map(m=>`<tr><td><a href="#/maerkte/markt/${m.id}">${esc(m.name)}</a><small>${kurs(m.p,g==='Indizes'||g==='Währungen'?'':m.cur)}</small></td>${['d1','m1','ytd','y1'].map(k=>`<td class="${k==='m1'?'hide-m ':''}${cls(m[k])}">${pct(m[k])}</td>`).join('')}<td class="hide-m ${cls(m.y5)}">${pct(m.y5)}</td></tr>`).join('')).join(''));
+  const alt=META.filter(m=>ASOF-Date.parse(m.d)>4*DAY).map(m=>m.name+' ('+fmtDay(Date.parse(m.d))+')'),ers=META.filter(m=>['FRED','Coinbase','EZB'].includes(m.src)).map(m=>m.name+' ('+m.src+')');
+  txt('h1','Stand '+fmtDay(ASOF)+'. Reine Kursveränderung in der jeweiligen Währung, ohne zusätzliche Dividenden.'+(ers.length?' Heute aus der Ersatzquelle: '+ers.join(', ')+'.':'')+(alt.length?' Älterer Stand: '+alt.join(', ')+'.':''));
+ }
+};
+
+// ----- Detailseite Markt / Aktie / ETF -----
+async function detail(ref,st){
+  const isM=ref[0]==='m',s=await ser(ref,{eur:false});if(st())return;
+  const {s:i,short}=startIdx(s.t,S.det),c=cutSer(s,i),m=stats(c.t,c.v);
+  chart('c1',{s:[{name:s.name,col:'--s1',t:c.t,v:c.v}],log:m.years>6,fmt:v=>kurs(v,isM&&['Indizes','Währungen'].includes(metaOf(ref.slice(2)).group)?'':s.cur),axis:v=>num(v,v<10?2:0)});
+  put('d-t',tile('Im Zeitraum',pct(m.total),fmtDay(c.t[0])+' bis '+fmtDay(c.t[c.t.length-1]),'rendite',cls(m.total))+(m.cagr!=null&&m.years>1.5?tile('Pro Jahr',pct(m.cagr),'im Durchschnitt','pa',cls(m.cagr)):'')+tile('Größter Rückgang',pct(m.mdd,0),'vom Hoch zum Tief','drawdown')+(m.vol?tile('Schwankung',pc0(m.vol,0),'pro Jahr','vola'):''));
+  txt('d-m',(short?'Für den ganzen Zeitraum gibt es keine Daten. Gezeigt wird ab '+fmtDay(s.t[0])+'. ':'')+basis([s]));
+}
+V['maerkte/markt']={
+ sub:'maerkte/uebersicht',share:['det','tr'],
+ html(id){const m=metaOf(id);if(!m)return'<p class="msg">Diesen Markt gibt es hier nicht. <a href="#/maerkte/uebersicht">Zur Übersicht</a></p>';const c=m.group==='Indizes'||m.group==='Währungen'?'':m.cur;
+  return`<div class="row" style="flex-wrap:nowrap"><h2 style="flex:1">${esc(m.name)}</h2>${star('m:'+id)}</div>
+  <p class="lead">${esc(m.group)} · Stand ${fmtDay(Date.parse(m.d))} · <b style="color:var(--tx)">${kurs(m.p,c)}</b> <span class="${cls(m.d1)}">${pct(m.d1,2)}</span></p>
+  <section class="card">${periodChips('det')}<div class="block">${m.ret==='pr'&&m.adj?toggles('tr'):''}</div><div class="chart block" id="c1"></div><p class="hint" id="d-m"></p></section>
+  <section class="tiles" id="d-t"></section>
+  <section class="card"><p class="ct">Letzte 12 Monate ${q('hoch52')}</p>${range(m)}<table class="kv block">${kv('Woche',m.w1)}${kv('Monat',m.m1)}${kv('3 Monate',m.m3)}${kv('Seit Jahresanfang',m.ytd)}${kv('1 Jahr',m.y1)}${kv('5 Jahre',m.y5)}</table><p class="hint">Reine Kursveränderung. Quelle: ${esc(m.src)}.</p></section>
+  <section class="card"><p class="ct">Damit weiterrechnen</p><div class="row"><button type="button" class="btn" data-go="ein" data-r="m:${id}">Was wäre wenn?</button><button type="button" class="btn" data-go="spar" data-r="m:${id}">Sparplan</button><button type="button" class="btn" data-go="crash" data-r="m:${id}">Crashs</button><button type="button" class="btn" data-go="bt" data-r="m:${id}">Strategien</button></div></section>`+DISC},
+ upd:(st,id)=>metaOf(id)?detail('m:'+id,st):null
+};
+const kv=(l,v)=>`<tr><th>${l}</th><td class="${cls(v)}">${pct(v)}</td></tr>`;
+const range=e=>e.hi>e.lo?`<div class="range"><i style="left:${Math.max(0,Math.min(100,(e.p-e.lo)/(e.hi-e.lo)*100)).toFixed(1)}%"></i></div><div class="row mut" style="justify-content:space-between;font-size:13px"><span>Tief ${kurs(e.lo)}</span><span>Hoch ${kurs(e.hi)}</span></div>`:'';
+
+V['aktien/wert']={
+ sub:'aktien/suche',share:['det','tr'],cat:true,
+ html(id){const e=CAT?.by[id];if(!e)return'<p class="msg">Diesen Wert gibt es hier nicht (mehr). <a href="#/aktien/suche">Zur Suche</a></p>';
+  const idx=(e.x||[]).map(x=>(CAT.idx.find(i=>i[0]===x)||[])[1]).filter(Boolean),E=e.k==='E';
+  const satz=E?`${e.n}. Inhalt: ${e.info}. ${e.ert==='T'?'Erträge bleiben im Produkt (thesaurierend).':'Erträge werden ausgezahlt (ausschüttend).'}`
+   :`${e.n} ${SEKT[e.sec]?'gehört zum Sektor '+SEKT[e.sec]+(e.ind?' ('+e.ind+')':''):'ist ein börsennotiertes Unternehmen'}${e.hq?', Sitz: '+e.hq:''}${e.f?', gegründet '+e.f:''}.`;
+  const id2=(l,v,g)=>`<tr><th>${l} ${q(g)}</th><td>${v?`${esc(v)} <button type="button" class="chip" style="min-height:28px;padding:2px 9px;margin-left:6px" data-copy="${esc(v)}">kopieren</button>`:'<span class="mut">nicht hinterlegt</span>'}</td></tr>`;
+  return`<div class="row" style="flex-wrap:nowrap"><h2 style="flex:1">${esc(e.n)}</h2>${star('a:'+id)}</div>
+  <p class="lead">${esc(e.s)} · Stand ${fmtDay(Date.parse(e.d))} · <b style="color:var(--tx)">${kurs(e.p,e.c)}</b> <span class="${cls(e.d1)}">${pct(e.d1,2)}</span></p>
+  <section class="card"><p class="ct">Steckbrief</p><p style="margin:0 0 8px;font-size:15px">${esc(satz)}</p>
+   <table class="kv">${id2('ISIN',e.i,'isin')}${id2('WKN',e.w,'wkn')}${E?`<tr><th>Themenfeld</th><td>${esc(e.ind)}</td></tr><tr><th>Erträge ${q('thes')}</th><td>${e.ert==='T'?'thesaurierend':'ausschüttend'}</td></tr>`:`<tr><th>Sektor ${q('sektor')}</th><td>${esc(SEKT[e.sec]||'–')}</td></tr><tr><th>Branche</th><td>${esc(e.ind||'–')}</td></tr><tr><th>Im Index</th><td>${esc(idx.join(', ')||'–')}</td></tr>`}<tr><th>Kurswährung</th><td>${esc(LAND[e.c]||e.c)}</td></tr></table>
+   <p class="hint"><a href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(e.n.replace(/\(.*\)/,'').trim())}" target="_blank" rel="noopener noreferrer">Bei Wikipedia nachlesen</a>. Prüfe ISIN und WKN immer noch einmal bei deiner Bank.</p></section>
+  <section class="card">${periodChips('det').replace(/<button[^>]*data-v="20J".*?<\/button>/,'').replace(/<button[^>]*data-v="Max".*?<\/button>/,'')}<div class="block">${toggles('tr')}</div><div class="chart block" id="c1"></div><p class="hint" id="d-m"></p></section>
+  <section class="tiles" id="d-t"></section>
+  <section class="card" id="d-div"></section>
+  <section class="card"><p class="ct">Letzte 12 Monate ${q('hoch52')}</p>${range(e)}<table class="kv block">${kv('Woche',e.w1)}${kv('Monat',e.m1)}${kv('3 Monate',e.m3)}${kv('Seit Jahresanfang',e.ytd)}${kv('1 Jahr',e.y1)}${kv('5 Jahre',e.y5)}</table><p class="hint">Reine Kursveränderung ohne Dividenden.</p></section>
+  <section class="card"><p class="ct">Damit weiterrechnen</p><div class="row"><button type="button" class="btn" data-go="ein" data-r="a:${esc(id)}">Was wäre wenn?</button><button type="button" class="btn" data-go="spar" data-r="a:${esc(id)}">Sparplan</button><button type="button" class="btn" data-go="cmp" data-r="a:${esc(id)}">Zum Vergleich</button></div></section>`+DISC},
+ async upd(st,id){
+  const e=CAT?.by[id];if(!e)return;await detail('a:'+id,st);const D=await getSec(id);if(st())return;
+  const y=new Date(D.dates[D.dates.length-1]).getUTCFullYear(),J={};for(const[t,a]of D.div){const k=new Date(t).getUTCFullYear();J[k]=(J[k]||0)+a}
+  const first=new Date(D.dates[0]).getUTCFullYear()+1,rows=[];for(let k=Math.max(first,y-9);k<=y;k++)rows.push({l:"'"+String(k).slice(2),v:J[k]||0,t:k+': '+geld(J[k]||0,e.c,2)});
+  const F={12:'monatlich',4:'vierteljährlich',2:'halbjährlich',1:'jährlich'};
+  put('d-div',`<p class="ct">Dividende ${q('dividende')}</p>`+(!D.div.length?`<p class="hint" style="margin:0">${e.ert==='T'?'Der Fonds legt Erträge selbst wieder an und zahlt nichts aus.':'In den letzten 10 Jahren sind keine Dividenden verzeichnet.'}</p>`:
+   `<table class="kv"><tr><th>Dividendenrendite ${q('dy')}</th><td>${e.dy?`<b>${pc0(e.dy,2)}</b>`:'zurzeit keine laufende Zahlung'}</td></tr>${e.dps?`<tr><th>Je Anteil und Jahr</th><td>${geld(e.dps,e.c,2)}</td></tr>`:''}<tr><th>Zahlung</th><td>${F[e.df]||'–'}</td></tr><tr><th>Letzter Ex-Tag ${q('extag')}</th><td>${fmtDay(Date.parse(e.dex))}</td></tr>${e.dn?`<tr><th>Nicht gesenkt seit</th><td>${e.dn} ${e.dn===1?'Jahr':'Jahren'}${e.dn>=8?' oder länger':''}</td></tr>`:''}</table>
+   <p class="lb" style="margin-top:14px">Summe je Kalenderjahr in ${esc(LAND[e.c]||e.c)}${J[y]!=null||rows.length?' ('+y+' läuft noch)':''}</p>${cols(rows,v=>num(v,v>=10?1:2))}
+   <details style="margin-top:12px"><summary>Alle Zahlungen</summary><table class="block"><tr><th>Ex-Tag</th><th>Brutto je Anteil</th></tr>${[...D.div].reverse().slice(0,48).map(([t,a])=>`<tr><td>${fmtDay(t)}</td><td>${geld(a,e.c,a<1?3:2)}</td></tr>`).join('')}</table></details>
+   <p class="hint">Alle Beträge brutto ${q('brutto')}, laut Yahoo Finance und um Aktiensplits bereinigt. Sonderdividenden sind enthalten und können die Rendite verzerren. Dividenden können jederzeit gekürzt werden.</p>`));
+ }
+};
+
+// ----- Vergleich -----
+V['maerkte/vergleich']={
+ share:['cmp','period','tr','eur'],cat:'refs:cmp',
+ html:()=>head('Märkte und Aktien vergleichen','Bis zu 8 Werte in einem Diagramm. Alle starten bei 100, so siehst du direkt, was besser lief.')+`<section class="card"><div id="rl"></div><div class="block"><span class="lb">Zeitraum</span>${periodChips()}</div><div class="block">${toggles('tr','eur')}</div></section><p class="msg" id="msg"></p>
+ <section class="card"><p class="ct">Entwicklung (Start = 100) ${q('norm')}</p><div class="chart" id="c1"></div></section>
+ <section class="card"><p class="ct">Rangliste</p><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Rückgang vom Höchststand ${q('drawdown')}</p><div class="chart s" id="c2"></div></section>`+DISC,
+ async upd(st){
+  put('rl',refList('cmp',8));
+  const L=await Promise.all(S.cmp.map(r=>ser(r)));if(st())return;
+  const spaet=[],R=L.map(s=>{const {s:i,short}=startIdx(s.t,S.period),c=cutSer(s,i);if(short)spaet.push(s.name+' (ab '+fmtMon(s.t[0])+')');return{...c,col:colOf('cmp',S.cmp,s.ref),m:stats(c.t,c.v)}}).filter(s=>s.t.length>2);
+  txt('msg',spaet.length?'Kürzerer Zeitraum, weil es nicht mehr Daten gibt: '+spaet.join(', ')+'. Diese Werte sind nicht direkt vergleichbar.':'');
+  chart('c1',{log:true,s:R.map(s=>({name:s.name,col:s.col,t:s.t,v:s.v.map(x=>100*x/s.v[0])}))});
+  chart('c2',{zero:true,s:R.map(s=>({name:s.name,col:s.col,t:s.t,v:ddSer(s.v)})),fmt:v=>pct(v,0),axis:v=>pct(v,0)});
+  put('t1',`<tr><th>Wert</th><th>Rendite${q('rendite')}</th><th>Schwankung${q('vola')}</th><th>Max. DD${q('drawdown')}</th></tr>`+[...R].sort((a,b)=>b.m.total-a.m.total).map(s=>`<tr><td><i class="dot" style="background:var(${s.col})"></i><a href="${hrefOf(s.ref)}">${esc(s.name)}</a></td><td class="${cls(s.m.total)}">${pct(s.m.total)}${s.m.cagr!=null?`<small>${pct(s.m.cagr)} p. a.</small>`:''}</td><td>${pc0(s.m.vol,0)}</td><td class="neg">${pct(s.m.mdd,0)}</td></tr>`).join(''));
+  const a=new Set(R.map(s=>s.inkl));
+  txt('h1',(a.has(true)&&a.has(false)?'Vorsicht: Hier stehen Werte mit und ohne Dividenden nebeneinander. Die ohne Dividenden sehen schlechter aus, als sie waren. ':'')+basis(R));
+ }
+};
+
+// ----- Crashs -----
+const KRISEN=[['Dotcom-Blase','2000-01-01','2003-06-30','Viele Internet-Firmen waren hoch bewertet, verdienten aber kaum Geld. Als das Vertrauen kippte, fielen vor allem Technologiewerte drei Jahre lang.'],
+['Finanzkrise','2007-07-01','2009-06-30','Faule Hauskredite in den USA brachten Banken weltweit ins Wanken. Im September 2008 ging Lehman Brothers pleite.'],
+['Euro-Schuldenkrise','2011-04-01','2011-12-31','Zweifel an der Zahlungsfähigkeit einzelner Euro-Staaten belasteten vor allem europäische Aktien.'],
+['Corona-Crash','2020-02-01','2020-04-30','Die Pandemie legte in wenigen Wochen die Wirtschaft lahm. Der Einbruch war einer der schnellsten überhaupt, die Erholung ebenso.'],
+['Inflation und Zinswende','2021-11-01','2022-12-31','Preise stiegen stark, die Notenbanken erhöhten die Zinsen. Aktien und Anleihen fielen gleichzeitig.'],
+['Zollstreit','2025-02-01','2025-05-31','Neue US-Zölle lösten im April 2025 einen schnellen Rutsch an den Aktienmärkten aus.']];
+V['maerkte/crashs']={
+ share:['crash','tr','eur'],
+ html:()=>head('Crashs und Erholungen','Einbrüche gehören zur Börse. Hier siehst du, wie tief es ging und wie lange es bis zum alten Hoch gedauert hat.')+`<section class="card"><div class="grid">${select('crash.m','Markt',mktOpts(S.crash.m))}<div><span class="lb">Rückgang von mindestens</span>${chips('crash.min',[[10,'10 %'],[20,'20 %'],[30,'30 %']])}</div></div><div class="block">${toggles('tr','eur')}</div></section>
+ <section class="tiles" id="k1"></section>
+ <section class="card"><p class="ct">Abstand vom Höchststand ${q('drawdown')}</p><div class="chart" id="c1"></div></section>
+ <section class="card"><p class="ct">Alle Einbrüche in dieser Größe</p><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Bekannte Krisen</p><div id="k2"></div></section>`+DISC,
+ async upd(st){
+  const s=await ser('m:'+S.crash.m);if(st())return;
+  const E=episodes(s.t,s.v,S.crash.min/100),dd=ddSer(s.v),now=dd[dd.length-1],worst=[...E].sort((a,b)=>a.d-b.d)[0],ok=E.filter(e=>e.e).map(e=>e.e-e.p).sort((a,b)=>a-b);
+  put('k1',tile('Schlimmster Einbruch',worst?pct(worst.d,0):'–',worst?fmtMon(worst.p)+' bis '+fmtMon(worst.l):'')+tile('Anzahl seit '+fmtMon(s.t[0]),E.length,'Einbrüche ab '+S.crash.min+' %')+tile('Vom Hoch zurück zum Hoch',ok.length?dauer(ok[Math.floor((ok.length-1)/2)]):'–',ok.length?'mittlerer Fall, längster: '+dauer(ok[ok.length-1]):'noch keine volle Erholung','erholung')+tile('Zurzeit',now>-.0005?'am Hoch':pct(now),'gegenüber dem höchsten Schlusskurs'));
+  chart('c1',{zero:true,area:true,s:[{name:s.name,col:'--s1',t:s.t,v:dd}],fmt:v=>pct(v,1),axis:v=>pct(v,0)});
+  put('t1',E.length?`<tr><th>Hoch und Tief</th><th>Rückgang</th><th>Abstieg</th><th>Erholung${q('erholung')}</th></tr>`+[...E].reverse().map(e=>`<tr><td>${fmtMon(e.p)}<small>Tief: ${fmtMon(e.l)}</small></td><td class="neg">${pct(e.d,0)}</td><td>${dauer(e.l-e.p)}</td><td>${e.e?dauer(e.e-e.l):'noch offen'}</td></tr>`).join(''):`<tr><td>In diesem Zeitraum gab es keinen Einbruch von ${S.crash.min} % oder mehr.</td></tr>`);
+  txt('h1',basis([s])+' Gemessen an Schlusskursen. „Erholung“ ist die Zeit vom Tief bis zum alten Höchststand. Dass sich ein Markt früher erholt hat, garantiert keine Erholung beim nächsten Mal. Einzelne Aktien erholen sich oft nie.');
+  put('k2',KRISEN.map(([n,a,b,t])=>{const i=firstGE(s.t,Date.parse(a)),j=lastLE(s.t,Date.parse(b));const da=s.t[0]<=Date.parse(a)&&j-i>10;const m=da?stats(s.t.slice(i,j+1),s.v.slice(i,j+1)).mdd:null;return`<div class="gl"><div class="row" style="justify-content:space-between"><b>${n} <span class="mut" style="font-weight:400">${a.slice(0,4)}${b.slice(0,4)!==a.slice(0,4)?' bis '+b.slice(0,4):''}</span></b><b class="${da?'neg':'mut'}">${da?pct(m,0):'keine Daten'}</b></div><p>${t}</p></div>`}).join('')+`<p class="hint">Die Zahl ist der größte Rückgang von ${esc(s.name)} in diesem Zeitraum.</p>`);
+ }
+};
+
+// ----- Saisonalität -----
+V['maerkte/saison']={
+ share:['sai','tr','eur'],
+ html:()=>head('Saisonalität','Gibt es gute und schlechte Monate? Hier siehst du den Durchschnitt und jedes einzelne Jahr.')+`<section class="card"><div class="grid">${select('sai.m','Markt',mktOpts(S.sai.m))}<div><span class="lb">Jahre ab</span>${chips('sai.from',[[1995,'1995'],[2000,'2000'],[2010,'2010'],[2015,'2015']])}</div></div><div class="block">${toggles('tr','eur')}</div></section>
+ <section class="card"><p class="ct">Durchschnitt je Monat ${q('saison')}</p><div id="b1"></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Jeder Monat, jedes Jahr</p><div class="tw"><table class="heat mo" id="t1"></table></div><p class="hint">Angaben in Prozent. Blau heißt gestiegen, rot gefallen. Je kräftiger die Farbe, desto größer die Bewegung.</p></section>`+DISC,
+ async upd(st){
+  const s=await ser('m:'+S.sai.m);if(st())return;
+  const me=[];for(let i=0;i<s.t.length;i++){const d=new Date(s.t[i]),k=d.getUTCFullYear()*12+d.getUTCMonth();if(me.length&&me[me.length-1][0]===k)me[me.length-1][1]=s.v[i];else me.push([k,s.v[i]])}
+  const G={},A=Array.from({length:12},()=>[]),lastK=me[me.length-1][0];
+  for(let i=1;i<me.length;i++){const[k,v]=me[i],y=Math.floor(k/12),m=k%12;if(y<S.sai.from||me[i-1][0]!==k-1)continue;const r=v/me[i-1][1]-1;(G[y]||(G[y]=Array(12).fill(null)))[m]=r;if(k!==lastK)A[m].push(r)}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,ok=A.map((a,i)=>({i,a:avg(a),n:a.length,h:a.filter(x=>x>0).length})).filter(x=>x.n);
+  put('b1',cols(A.map((a,i)=>({l:MON[i],v:avg(a),t:MON[i]+': '+pct(avg(a),1)+', '+a.filter(x=>x>0).length+' von '+a.length+' Jahren im Plus'})),v=>num(v*100,1)));
+  const b=[...ok].sort((x,y)=>y.a-x.a);
+  txt('h1',b.length?`Stärkster Monat im Schnitt: ${MON[b[0].i]} (${b[0].h} von ${b[0].n} Jahren im Plus). Schwächster: ${MON[b[b.length-1].i]} (${b[b.length-1].h} von ${b[b.length-1].n}). Der laufende Monat zählt im Durchschnitt noch nicht mit. Solche Muster sind oft Zufall. ${basis([s])}`:'Zu wenige Daten.');
+  const Y=Object.keys(G).reverse();
+  put('t1','<tr><th>Jahr</th>'+MON.map(m=>`<th>${m}</th>`).join('')+'<th>Jahr</th></tr>'+Y.map(y=>{const r=G[y],j=r.filter(x=>x!=null).reduce((p,x)=>p*(1+x),1)-1;return`<tr><td>${y}</td>${r.map(x=>`<td style="${heat(x,.1)}">${x==null?'':num(x*100,0)}</td>`).join('')}<td style="${heat(j,.35)}"><b>${num(j*100,0)}</b></td></tr>`}).join(''));
+ }
+};
+
+// ----- Korrelation -----
+V['maerkte/korrelation']={
+ share:['kor','period','eur'],cat:'refs:kor',
+ html:()=>head('Korrelation','Welche Werte laufen im Gleichschritt und welche gegeneinander? Das hilft zu verstehen, wie breit etwas wirklich gestreut ist.')+`<section class="card"><div id="rl"></div><div class="block"><span class="lb">Zeitraum</span>${periodChips('period',4)}</div><div class="block">${toggles('eur')}</div></section><p class="msg" id="msg"></p>
+ <section class="card"><p class="ct">Von −1 bis +1 ${q('korrelation')}</p><div class="tw"><table class="heat ko" id="t1" style="font-size:13px"></table></div><p class="hint" id="h1"></p></section>`+DISC,
+ async upd(st){
+  put('rl',refList('kor',8));const per=PERIODS.slice(4).some(p=>p[0]===S.period)?S.period:'5J';
+  if(per!==S.period){S.period=per;document.querySelectorAll('[data-set=period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===per)))}
+  const L=await Promise.all(S.kor.map(r=>ser(r,{tr:false})));if(st())return;
+  const spaet=[],W=L.map(s=>{const {s:i,short}=startIdx(s.t,per);if(short)spaet.push(s.name+' (ab '+fmtMon(s.t[0])+')');const c=cutSer(s,i);return weekly(c.t,c.v)}),P=[];
+  const M=L.map((_,i)=>L.map((_,j)=>{if(i===j)return 1;const c=corr(W[i],W[j]);if(i<j&&c!=null)P.push([c,i,j]);return c}));
+  txt('msg',spaet.length?'Weniger Daten als gewählt: '+spaet.join(', ')+'.':'');
+  put('t1','<tr><th></th>'+L.map((_,i)=>`<th>${i+1}</th>`).join('')+'</tr>'+L.map((s,i)=>`<tr><td><b>${i+1}</b> ${esc(s.name)}</td>${M[i].map((c,j)=>`<td style="${i===j?'color:var(--mu)':heat(c,1)}">${c==null?'–':num(c,i===j?0:2)}</td>`).join('')}</tr>`).join(''));
+  P.sort((a,b)=>b[0]-a[0]);const f=p=>`${L[p[1]].name} und ${L[p[2]].name} (${num(p[0],2)})`;
+  txt('h1',P.length?`Am ähnlichsten: ${f(P[0])}. ${P.length>1?'Am wenigsten ähnlich: '+f(P[P.length-1])+'. ':''}Gerechnet mit Wochenrenditen${S.eur?' in Euro':' in Landeswährung'}. Blau heißt gleich gerichtet, rot gegenläufig. Zusammenhänge ändern sich, in Krisen oft plötzlich.`:'Wähle mindestens zwei Werte.');
+ }
+};
+
+// ----- Haltedauer (rollierende Renditen) -----
+V['maerkte/haltedauer']={
+ share:['rol','tr','eur'],
+ html:()=>head('Wie sehr zählt der Einstieg?','Diese Seite rechnet jeden möglichen Zeitraum durch, nicht nur einen. So siehst du die ganze Spanne von Glück und Pech beim Startzeitpunkt.')+`<section class="card"><div class="grid">${select('rol.m','Markt',mktOpts(S.rol.m))}<div><span class="lb">Haltedauer</span>${chips('rol.y',[[1,'1 Jahr'],[3,'3 Jahre'],[5,'5 Jahre'],[10,'10 Jahre'],[15,'15 Jahre']])}</div></div><div class="block">${toggles('tr','eur')}</div></section>
+ <section class="tiles" id="k1"></section>
+ <section class="card"><p class="ct">Rendite pro Jahr, je nach Ende des Zeitraums ${q('rollierend')}</p><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Alle Haltedauern im Vergleich</p><div class="tw"><table id="t1"></table></div></section>`+DISC,
+ async upd(st){
+  const s=await ser('m:'+S.rol.m);if(st())return;
+  const roll=y=>{const t=[],v=[];let j=0;for(let i=0;i<s.t.length;i++){const c=s.t[i]-y*YEAR;if(c<s.t[0])continue;while(j+1<s.t.length&&s.t[j+1]<=c)j++;t.push(s.t[i]);v.push(Math.pow(s.v[i]/s.v[j],1/y)-1)}const o=[...v].sort((a,b)=>a-b);return{t,v,n:v.length,lo:o[0],me:o[Math.floor(o.length/2)],hi:o[o.length-1],p:v.filter(x=>x>0).length/(v.length||1)}};
+  const r=roll(S.rol.y);
+  if(r.n<100){put('k1','');chart('c1',{s:[]});txt('h1','Für '+S.rol.y+' Jahre Haltedauer gibt es bei '+s.name+' noch zu wenige Daten.')}
+  else{
+   put('k1',tile('Schlechtester Fall',pct(r.lo),'pro Jahr','',cls(r.lo))+tile('Mittlerer Fall',pct(r.me),'pro Jahr','median',cls(r.me))+tile('Bester Fall',pct(r.hi),'pro Jahr','',cls(r.hi))+tile('Im Plus',pc0(r.p,0),'aller Zeiträume','hit'));
+   chart('c1',{zero:true,s:[{name:S.rol.y+(S.rol.y===1?' Jahr':' Jahre')+' bis dahin',col:'--s1',t:r.t,v:r.v}],fmt:v=>pct(v),axis:v=>pct(v,0)});
+   txt('h1',num(r.n,0)+' Startzeitpunkte ab '+fmtMon(s.t[0])+'. Die Zeiträume überschneiden sich stark, es sind also viel weniger unabhängige Fälle, als die Zahl vermuten lässt. '+basis([s]));
   }
-  return cache[id];
-}
-const nameOf=id=>(META.find(m=>m.id===id)||{}).name||id;
+  put('t1','<tr><th>Haltedauer</th><th>Schlechtester</th><th>Mitte</th><th>Bester</th><th>Im Plus</th></tr>'+[1,3,5,10,15].map(y=>{const x=roll(y);return`<tr><td>${y} ${y===1?'Jahr':'Jahre'}</td>`+(x.n<100?'<td colspan="4" class="mut">zu wenige Daten</td>':`<td class="${cls(x.lo)}">${pct(x.lo)}</td><td class="${cls(x.me)}">${pct(x.me)}</td><td class="${cls(x.hi)}">${pct(x.hi)}</td><td>${pc0(x.p,0)}</td>`)+'</tr>'}).join(''));
+ }
+};
 
-// ---------- Backtest-Ansicht ----------
-async function renderBT(){
-  const id=S.mkt;$('msg').textContent='Lade Daten …';
-  const D=await getData(id);
-  if(S.tab!=='bt'||S.mkt!==id)return;
-  const{s,short}=startIndex(D,S.period);
-  $('msg').textContent=short?'Hinweis: Für diesen Markt gibt es erst Daten ab '+fmtDay(D.dates[0])+'.':'';
-  if(D.close.length-s<3){$('msg').textContent='Für diesen Zeitraum gibt es zu wenige Daten.';return}
-  const P={sma:S.sma,mom:S.mom},bt=backtest(D,s,S.cost,P),R=bt.res;
-  const act=ALL.filter(x=>S.strats.includes(x.id));
-  const best=[...act].sort((a,b)=>R[b.id].total-R[a.id].total)[0];
-  const safe=[...act].sort((a,b)=>R[b.id].mdd-R[a.id].mdd)[0];
-  const T=(t,b,x)=>`<div class="tile"><small>${t}</small><b>${b}</b><span>${x}</span></div>`;
-  $('tiles').innerHTML=
-    T('Beste Rendite',esc(best.name),pct(R[best.id].total)+(R[best.id].cagr!=null?' · '+pct(R[best.id].cagr)+' p. a.':''))+
-    T('Kleinster Drawdown',esc(safe.name),pct(R[safe.id].mdd))+
-    T('Markt (Buy &amp; Hold)',pct(R.bh.total),'Verlauf im Zeitraum')+
-    T('Datenbasis',esc(D.name),fmtDay(bt.dates[0])+' – '+fmtDay(bt.dates[bt.dates.length-1]));
-  lineChart($('cv'),act.map(st=>({name:st.name,col:st.col,t:bt.dates,v:R[st.id].eq})),$('tip'));
-  $('leg').innerHTML=act.map(s=>`<span><i style="background:var(${s.col})"></i>${esc(s.name)}</span>`).join('');
-  const rows=[...act].sort((a,b)=>R[b.id].total-R[a.id].total);
-  $('tbl').innerHTML='<tr><th>Strategie</th><th>Gesamt</th><th>p. a.</th><th>Max. DD</th><th>Sharpe</th><th>Heute</th></tr>'+
-    rows.map(st=>{const r=R[st.id],sg=todaySig(D,bt.pos,st.id);
-      return`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(${st.col})"></i>${esc(st.name)}</td><td class="${clsn(r.total)}">${pct(r.total)}</td><td class="${clsn(r.cagr)}">${pct(r.cagr)}</td><td class="neg">${pct(r.mdd,0)}</td><td>${num(r.sharpe)}</td><td><span class="sig ${sg.k}">${sg.t}</span></td></tr>`}).join('');
-  $('sigdate').textContent='„Heute“ bezieht sich auf den Schlusskurs vom '+fmtDay(D.dates[D.dates.length-1])+' und gilt für den nächsten Handelstag. p. a. und Sharpe gibt es erst ab einem Jahr bzw. 40 Handelstagen.';
-}
+// ----- Aktien: Suche -----
+let listN=40;
+V['aktien/suche']={
+ share:['list'],cat:true,
+ html:()=>head('Aktien und ETFs nachschlagen','Sektor, ISIN, WKN, Kursverlauf und Dividende. Suche nach Name, Kürzel, ISIN oder WKN.')+`<section class="card"><input type="search" data-txt="list.q" value="${esc(S.list.q)}" placeholder="z. B. Allianz, AAPL oder 840400" aria-label="Aktie oder ETF suchen" autocomplete="off"><div class="block">${chips('list.typ',[['A','Aktien'],['E','ETFs']])}</div><div class="grid" id="fl">${select('list.idx','Index',idxOpts(S.list.idx),'index')}${select('list.sec','Sektor',secOpts(S.list.sec),'sektor')}${select('list.sort','Sortieren nach',opt('n','Name',S.list.sort)+opt('d1','Veränderung heute',S.list.sort)+opt('ytd','Seit Jahresanfang',S.list.sort)+opt('y1','1 Jahr',S.list.sort)+opt('dy','Dividendenrendite',S.list.sort))}</div></section>
+ <section class="card"><p class="hint" id="h1" style="margin:0 0 4px"></p><ul class="li" id="l1"></ul><button type="button" class="btn" id="more" data-act="more" style="margin-top:10px">Mehr anzeigen</button></section>`,
+ async upd(){
+  const f=S.list,s=f.q.trim().toLowerCase();$('fl').hidden=f.typ==='E'&&!s;
+  let a=s?CAT.w.filter(e=>hit(e,s)):filt(CAT.w.filter(e=>e.k===f.typ),f.typ==='E'?{}:f);
+  if(!s||f.sort!=='n')a=[...a].sort(f.sort==='n'?(x,y)=>x.n.localeCompare(y.n,'de'):(x,y)=>(y[f.sort]??-9)-(x[f.sort]??-9));
+  const k=['ytd','y1'].includes(f.sort)?f.sort:'d1';
+  put('l1',a.slice(0,listN).map(e=>f.sort==='dy'?`<li>${star('a:'+e.s)}<a href="${hrefOf('a:'+e.s)}">${esc(e.n)}<small>${esc(sekName(e))}</small></a><span class="r"><b>${pc0(e.dy,2)}</b><small class="mut">Dividende</small></span></li>`:secLi(e,k)).join('')||'<li><span></span><span class="mut">Nichts gefunden. Diese Seite kennt die Werte aus DAX, MDAX, Euro Stoxx 50, SMI, S&amp;P 500, Nasdaq 100 und Dow Jones sowie einige bekannte ETFs.</span><span></span></li>');
+  txt('h1',(s?a.length+' Treffer in allen Aktien und ETFs. ':a.length+(f.typ==='E'?' bekannte ETFs. ':' Aktien. '))+'Prozent: '+({d1:'Veränderung zum Vortag',ytd:'seit Jahresanfang',y1:'letztes Jahr',dy:'Dividendenrendite'}[f.sort==='dy'?'dy':k])+'.');$('more').hidden=a.length<=listN;
+ }
+};
+function hit(e,s){return e.n.toLowerCase().includes(s)||e.s.toLowerCase().startsWith(s)||(e.i||'').toLowerCase().startsWith(s)||(e.w||'').toLowerCase().startsWith(s)}
 
-// ---------- Vergleich ----------
-async function renderCMP(){
-  const ids=[...S.cmp];
-  if(!ids.length){$('tbl2').innerHTML='';lineChart($('cv2'),[],$('tip2'));$('leg2').innerHTML='';$('msg').textContent='Wähle mindestens einen Markt aus.';return}
-  $('msg').textContent='Lade Daten …';
-  const Ds=await Promise.all(ids.map(getData));
-  if(S.tab!=='cmp'||ids.join()!==S.cmp.join())return;
-  $('msg').textContent='';
-  const rows=[];
-  ids.forEach((id,i)=>{
-    const D=Ds[i],{s}=startIndex(D,S.period);
-    if(D.close.length-s<3)return;
-    const t=D.dates.slice(s),c=D.close.slice(s),r=[];
-    for(let k=1;k<c.length;k++)r.push(c[k]/c[k-1]-1);
-    rows.push({name:D.name,col:'--c'+(i+1),t,v:c.map(x=>100*x/c[0]),m:metrics(r,(t[t.length-1]-t[0])/YEAR)});
-  });
-  lineChart($('cv2'),rows.map(r=>({name:r.name,col:r.col,t:r.t,v:r.v})),$('tip2'));
-  $('leg2').innerHTML=rows.map(r=>`<span><i style="background:var(${r.col})"></i>${esc(r.name)}</span>`).join('');
-  $('tbl2').innerHTML='<tr><th>Markt</th><th>Gesamt</th><th>p. a.</th><th>Schwankung</th><th>Max. DD</th></tr>'+
-    [...rows].sort((a,b)=>b.m.total-a.m.total).map(r=>`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(${r.col})"></i>${esc(r.name)}</td><td class="${clsn(r.m.total)}">${pct(r.m.total)}</td><td class="${clsn(r.m.cagr)}">${pct(r.m.cagr)}</td><td>${pct(r.m.vol,0).replace('+','')}</td><td class="neg">${pct(r.m.mdd,0)}</td></tr>`).join('');
-}
+// ----- Top & Flop -----
+V['aktien/topflop']={
+ share:['top'],cat:true,
+ html:()=>head('Top und Flop 20','Die größten Gewinner und Verlierer unter allen Aktien auf dieser Seite, auf Wunsch je Index oder Sektor.')+`<section class="card"><span class="lb">Zeitraum</span>${chips('top.tf',TFS)}<div class="grid">${select('top.idx','Index',idxOpts(S.top.idx))}${select('top.sec','Sektor',secOpts(S.top.sec))}</div><p class="hint" id="h1"></p></section>
+ <div class="two"><section class="card"><p class="ct pos">Top 20</p><ul class="li" id="l1"></ul></section><section class="card"><p class="ct neg">Flop 20</p><ul class="li" id="l2"></ul></section></div>`+DISC,
+ async upd(){
+  const k=S.top.tf,a=filt(CAT.w.filter(e=>e.k==='A'),S.top).filter(e=>e[k]!=null&&(k!=='d1'||e.d===CAT.asof)).sort((x,y)=>y[k]-x[k]),n=Math.min(20,Math.floor(a.length/2));
+  txt('h1',a.length+' Aktien im Vergleich, Stand '+fmtDay(Date.parse(CAT.asof))+'. Reine Kursveränderung ohne Dividenden, in der jeweiligen Währung.');
+  put('l1',a.slice(0,n).map((e,i)=>secLi(e,k,i+1)).join('')||'<li><span></span><span class="mut">Zu wenige Werte in dieser Auswahl.</span><span></span></li>');
+  put('l2',n?a.slice(-n).reverse().map((e,i)=>secLi(e,k,i+1)).join(''):'');
+ }
+};
 
-// ---------- Signale ----------
-async function renderSIG(){
-  let done=0;$('msg').textContent='Lade alle Märkte …';
-  const P={sma:S.sma,mom:S.mom};
-  const Ds=await Promise.all(META.map(m=>getData(m.id).then(d=>{done++;if(S.tab==='sig')$('msg').textContent=`Lade alle Märkte … ${done}/${META.length}`;return d}).catch(()=>null)));
-  if(S.tab!=='sig')return;
-  $('msg').textContent='';
-  const sym={buy:'▲',sell:'▼',on:'●',off:'○'};
-  let html='<tr><th>Markt</th><th class="hide-m">Stand</th><th>Σ</th>'+SIGS.map(s=>`<th>${SHORT[s]}</th>`).join('')+'</tr>',grp=null;
-  META.forEach((m,i)=>{
-    const D=Ds[i];if(!D)return;
-    if(m.group!==grp){grp=m.group;html+=`<tr class="gr"><td colspan="${SIGS.length+3}">${esc(grp)}</td></tr>`}
-    const pos=positions(D,P),N=D.close.length;let sum=0,cells='';
-    for(const id of SIGS){
-      const sg=todaySig(D,pos,id);if(pos[id][N-1])sum++;
-      cells+=`<td class="sg ${sg.k}" title="${esc(ALL.find(a=>a.id===id).name)}: ${sg.t}">${sym[sg.k]}</td>`;
-    }
-    html+=`<tr><td>${esc(m.name)}</td><td class="mut hide-m">${fmtShort(D.dates[N-1])}</td><td><b>${sum}</b></td>${cells}</tr>`;
-  });
-  $('tbl3').innerHTML=html;
-}
+// ----- Dividenden -----
+let divN=40;
+V['aktien/dividenden']={
+ share:['div'],cat:true,
+ html:()=>head('Dividenden','Was schütten die Unternehmen in den großen Indizes aus? Tippe auf einen Namen für alle Zahlungen der letzten 10 Jahre.')+`<section class="card"><span class="lb">Index</span>${chips('div.idx',[...CAT.idx,['','Alle']])}<div class="grid">${select('div.sec','Sektor',secOpts(S.div.sec))}${select('div.sort','Sortieren nach',opt('dy','Höchste Rendite',S.div.sort)+opt('dn','Am längsten nicht gesenkt',S.div.sort)+opt('dex','Letzter Ex-Tag',S.div.sort)+opt('n','Name',S.div.sort))}</div></section>
+ <section class="tiles" id="k1"></section>
+ <div class="warn"><b>Eine hohe Rendite ist kein Gütesiegel.</b> Oft ist sie hoch, weil der Kurs gefallen ist und der Markt mit einer Kürzung rechnet. Oder es steckt eine einmalige Sonderdividende darin.</div>
+ <section class="card"><div class="tw"><table id="t1"></table></div><button type="button" class="btn" id="more" data-act="dmore" style="margin-top:10px">Mehr anzeigen</button><p class="hint">Alle Angaben brutto ${q('brutto')}. Die Rendite rechnet mit den Zahlungen eines Jahres und dem aktuellen Kurs. „Nicht gesenkt“ zählt volle Kalenderjahre in Folge, höchstens so weit die Daten reichen (rund 9 Jahre). Quelle: Yahoo Finance.</p></section>`+DISC,
+ async upd(){
+  const all=filt(CAT.w.filter(e=>e.k==='A'),S.div),a=all.filter(e=>e.dy>0),k=S.div.sort,ys=a.map(e=>e.dy).sort((x,y)=>x-y);
+  a.sort(k==='n'?(x,y)=>x.n.localeCompare(y.n,'de'):k==='dex'?(x,y)=>y.dex.localeCompare(x.dex):(x,y)=>(y[k]||0)-(x[k]||0)||y.dy-x.dy);
+  put('k1',tile('Zahlen Dividende',a.length+' von '+all.length,'Unternehmen')+tile('Mittlere Rendite',ys.length?pc0(ys[Math.floor(ys.length/2)],2):'–','der Zahler (Median)','dy')+tile('Mindestens 5 Jahre nicht gesenkt',a.filter(e=>e.dn>=5).length,'Unternehmen')+tile('Zuletzt Ex-Tag',a.length?esc([...a].sort((x,y)=>y.dex.localeCompare(x.dex))[0].n):'–',a.length?fmtDay(Date.parse([...a].sort((x,y)=>y.dex.localeCompare(x.dex))[0].dex)):'','extag'));
+  put('t1',`<tr><th>Unternehmen</th><th>Rendite${q('dy')}</th><th>Je Aktie</th><th>Ex-Tag${q('extag')}</th><th class="hide-m">Nicht gesenkt</th></tr>`+a.slice(0,divN).map(e=>`<tr><td><a href="${hrefOf('a:'+e.s)}">${esc(e.n)}</a><small>${esc(SEKT[e.sec]||'')}${e.dn>=5?` · ${e.dn} J. nicht gesenkt`:''}</small></td><td><b>${pc0(e.dy,2)}</b>${e.dy>.12?'<small>prüfen</small>':''}</td><td>${geld(e.dps,e.c,2)}<small>${{12:'monatlich',4:'4 × im Jahr',2:'2 × im Jahr',1:'1 × im Jahr'}[e.df]}</small></td><td>${fmtDay(Date.parse(e.dex))}</td><td class="hide-m">${e.dn?e.dn+(e.dn===1?' Jahr':' Jahre'):'–'}</td></tr>`).join(''));
+  $('more').hidden=a.length<=divN;
+ }
+};
 
-// ---------- Top & Flop ----------
-async function renderTOP(){
-  $('msg').textContent='';
-  if(MOVERS===null){
-    $('msg').textContent='Lade Aktien …';
-    try{const r=await fetch('data/movers.json',{cache:'no-cache'});MOVERS=r.ok?await r.json():false}catch(e){MOVERS=false}
-    $('msg').textContent='';
+// ----- Sektoren -----
+V['aktien/sektoren']={
+ share:['sek'],cat:true,
+ html:()=>head('Sektoren','Welche Branchen laufen gerade, welche nicht? Tippe auf einen Balken für die Aktien dahinter.')+`<section class="card"><span class="lb">Index</span>${chips('sek.idx',[...CAT.idx,['','Alle']])}<div class="block"><span class="lb">Zeitraum</span>${chips('sek.tf',TFS)}</div></section>
+ <section class="card"><p class="ct">Durchschnitt je Sektor ${q('sektor')}</p><div id="b1"></div><p class="hint">Einfacher Durchschnitt aller Aktien im Sektor, jede zählt gleich viel. Der Index selbst gewichtet große Unternehmen stärker.</p></section><div id="s1"></div>`+DISC,
+ async upd(){
+  const k=S.sek.tf,a=filt(CAT.w.filter(e=>e.k==='A'&&e[k]!=null),{idx:S.sek.idx}),G={};for(const e of a)if(SEKT[e.sec])(G[e.sec]||(G[e.sec]=[])).push(e);
+  const R=Object.entries(G).map(([s,w])=>({l:SEKT[s],sub:w.length+(w.length===1?' Aktie':' Aktien'),v:w.reduce((x,e)=>x+e[k],0)/w.length,act:'sek:'+s,on:S.sek.sel===s})).sort((x,y)=>y.v-x.v);
+  put('b1',R.length?bars(R):'<p class="hint">Keine Daten.</p>');
+  const w=G[S.sek.sel];
+  put('s1',w?`<section class="card"><p class="ct">${SEKT[S.sek.sel]}</p><ul class="li">${w.sort((x,y)=>y[k]-x[k]).slice(0,60).map(e=>secLi(e,k)).join('')}</ul></section>`:'');
+ }
+};
+// ----- Rechner: Einmalanlage -----
+V['rechner/einmal']={
+ share:['ein','tr','eur'],cat:'refs:ein.refs',
+ html:()=>head('Was wäre daraus geworden?','Wähle einen Betrag, ein Startjahr und bis zu 4 Werte. Gerechnet wird mit echten Schlusskursen.')+`<section class="card"><div class="grid">${field('ein.amt','Betrag',1,1000000000,100)}<div><label class="lb" for="f-ein.from">Angelegt im</label><select id="f-ein.from" data-sel="ein.from"></select></div>${field('ein.infl','Inflation pro Jahr in % (Annahme)',0,15,.1,'inflation')}</div><div class="block"><span class="lb">Werte</span><div id="rl"></div></div><div class="block">${toggles('tr','eur')}</div></section><p class="msg" id="msg"></p>
+ <section class="card" id="big"></section>
+ <section class="card"><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Im Einzelnen</p><div class="tw"><table id="t1"></table></div></section>`+DISC,
+ async upd(st){
+  put('rl',refList('ein.refs',4));const L=await Promise.all(S.ein.refs.map(r=>ser(r)));if(st())return;
+  const t0=Math.max(...L.map(s=>s.t[0]));put('f-ein.from',yearOpts(Math.min(...L.map(s=>s.t[0])),S.ein.from));
+  const from=S.ein.from==='max'?t0:Date.UTC(+S.ein.from,0,1),spaet=L.filter(s=>s.t[0]>from+20*DAY),b=Math.max(from,t0),A=S.ein.amt;
+  txt('msg',spaet.length?'Daten gibt es erst ab '+fmtMon(t0)+' ('+spaet.map(s=>s.name).join(', ')+'). Damit der Vergleich fair ist, starten alle an diesem Tag.':'');
+  const R=L.map(s=>{const c=cutSer(s,Math.min(firstGE(s.t,b),s.t.length-2));return{...c,col:colOf('ein.refs',S.ein.refs,s.ref),m:stats(c.t,c.v),val:c.v.map(x=>A*x/c.v[0])}});
+  const f=R[0],E=f.val[f.val.length-1],lo=Math.min(...f.val),infl=E/Math.pow(1+S.ein.infl/100,f.m.years);
+  put('big',`<p style="margin:0;font-size:15px">Aus <b>${geld(A,f.cur||'EUR')}</b> in ${esc(f.name)} seit ${fmtDay(f.t[0])} wären bis ${fmtDay(f.t[f.t.length-1])} geworden:</p><p style="font-size:34px;font-weight:720;margin:4px 0;letter-spacing:-.02em" class="${cls(f.m.total)}">${geld(E,f.cur||'EUR')}</p><p class="hint" style="margin:0">Das sind ${pct(f.m.total)}${f.m.cagr!=null?' oder '+pct(f.m.cagr)+' pro Jahr '+q('pa'):''}. Zwischendurch stand das Geld einmal bei nur ${geld(lo,f.cur||'EUR')}. ${S.ein.infl>0?`Bei ${num(S.ein.infl,1)} % Inflation im Jahr entspricht der Endwert einer Kaufkraft von rund ${geld(infl,f.cur||'EUR')} ${q('inflation')}.`:''}</p>`);
+  chart('c1',{s:R.map(s=>({name:s.name,col:s.col,t:s.t,v:s.val})),fmt:v=>num(v,0),axis:v=>num(v,0)});
+  put('t1',`<tr><th>Wert</th><th>Heute</th><th>p. a.${q('pa')}</th><th>Max. DD${q('drawdown')}</th></tr>`+[...R].sort((a,b)=>b.m.total-a.m.total).map(s=>`<tr><td><i class="dot" style="background:var(${s.col})"></i>${esc(s.name)}</td><td><b>${geld(s.val[s.val.length-1],s.cur||'EUR')}</b></td><td class="${cls(s.m.cagr)}">${pct(s.m.cagr)}</td><td class="neg">${pct(s.m.mdd,0)}</td></tr>`).join(''));
+  txt('h1',basis(R)+' Vor Steuern und ohne Gebühren.'+(R.some(s=>s.cur!=='EUR'&&s.cur)?' Achtung: Ohne Umrechnung wird der Betrag so behandelt, als wäre er in der jeweiligen Währung angelegt. Der Wechselkurs fehlt dann im Ergebnis.':'')+' Einen Index kann man nicht direkt kaufen, ein Fonds darauf hat zusätzlich laufende Kosten.');
+ }
+};
+
+// ----- Rechner: Sparplan -----
+V['rechner/sparplan']={
+ share:['spar','tr','eur'],cat:'refs:spar.ref',
+ html(){const v=S.spar.mode==='vor';return head('Sparplan-Rechner',v?'Ein Rechenbeispiel mit einer festen Rendite, die du selbst annimmst. In Wirklichkeit schwankt sie stark.':'Jeden Monat ein fester Betrag: Was wäre in der Vergangenheit daraus geworden?')+`<section class="card">${chips('spar.mode',[['rueck','Rückblick mit echten Kursen'],['vor','Rechenbeispiel für später']])}<div class="grid">${field('spar.rate','Rate im Monat',0,1000000,10)}${field('spar.start','Startbetrag',0,100000000,100)}${v?field('spar.jahre','Dauer in Jahren',1,60,1)+field('spar.rend','Angenommene Rendite in % p. a.',-10,20,.5,'pa'):`<div><label class="lb" for="f-spar.from">Beginn</label><select id="f-spar.from" data-sel="spar.from"></select></div>${refBtn('spar.ref','Angelegt in')}`}${field('spar.dyn','Rate jedes Jahr erhöhen um %',0,20,.5)}${field('spar.fee','Kosten je Ausführung in %',0,10,.1)}</div>${v?'':`<div class="block">${toggles('tr','eur')}</div>`}</section><p class="msg" id="msg"></p>
+ <section class="tiles" id="k1"></section><section class="card"><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>${v?'':'<section class="card"><p class="ct">Wert am Jahresende</p><div class="tw"><table id="t1"></table></div></section>'}`+DISC},
+ async upd(st){
+  const p=S.spar;
+  if(p.mode==='vor'){
+   const run=r=>{const m=Math.pow(1+r/100,1/12)-1,t=[],v=[],inv=[];let x=p.start*(1-p.fee/100),paid=p.start,rate=p.rate;const d0=new Date(),y=d0.getUTCFullYear(),mo=d0.getUTCMonth();t.push(Date.UTC(y,mo,1));v.push(x);inv.push(paid);
+    for(let i=1;i<=p.jahre*12;i++){x+=rate*(1-p.fee/100);paid+=rate;x*=1+m;t.push(Date.UTC(y,mo+i,1));v.push(x);inv.push(paid);if(i%12===0)rate*=1+p.dyn/100}return{t,v,inv}};
+   const a=run(p.rend),b=run(p.rend-2),e=x=>x.v[x.v.length-1],I=a.inv[a.inv.length-1];
+   put('k1',tile('Eingezahlt',geld(I))+tile('Endwert bei '+num(p.rend,1)+' %',geld(e(a)),'Rechenbeispiel')+tile('Davon Ertrag',geld(e(a)-I),'vor Steuern','zinseszins',cls(e(a)-I))+tile('Bei 2 Punkten weniger',geld(e(b)),num(p.rend-2,1)+' % pro Jahr'));
+   chart('c1',{zero:true,s:[{name:num(p.rend,1)+' % pro Jahr',col:'--s1',t:a.t,v:a.v},{name:num(p.rend-2,1)+' % pro Jahr',col:'--s2',t:b.t,v:b.v},{name:'Eingezahlt',col:'--s3',t:a.t,v:a.inv}],fmt:v=>geld(v),axis:v=>num(v,0)});
+   txt('h1','Das ist reine Mathematik, keine Prognose. Eine gleichmäßige Rendite gibt es an der Börse nicht, auch lange Zeiträume können mit Verlust enden. Ohne Steuern und Inflation.');return;
   }
-  if(S.tab!=='top')return;
-  if(!MOVERS){$('topinfo').textContent='Aktien-Daten gibt es nur mit Live-Daten. Starte die Automatik im Reiter Actions bei GitHub einmal von Hand.';$('toplist').innerHTML='';$('flop').innerHTML='';return}
-  const k=S.tf;
-  const arr=MOVERS.stocks.filter(x=>x[k]!=null&&(S.uni==='all'||x.r===S.uni)).sort((a,b)=>b[k]-a[k]);
-  const n=Math.min(20,Math.floor(arr.length/2));
-  $('topinfo').textContent=arr.length+' Aktien im Vergleich, Stand '+fmtDay(Date.parse(MOVERS.asof))+'. Enthalten sind die Werte des S&P 500 und DAX 40.';
-  const li=(x,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(x.n)}<small>${esc(x.s.replace('.DE',''))}</small></span><b class="${clsn(x[k])}">${pct(x[k])}</b></li>`;
-  $('toplist').innerHTML=arr.slice(0,n).map(li).join('');
-  $('flop').innerHTML=arr.slice(-n).reverse().map(li).join('');
-}
+  txt('r-spar.ref',refName(p.ref));const s=await ser(p.ref);if(st())return;
+  put('f-spar.from',yearOpts(s.t[0],p.from));const i=fromYear(s.t,p.from),c=cutSer(s,Math.min(i,s.t.length-2)),spaet=p.from!=='max'&&s.t[0]>Date.UTC(+p.from,0,1)+20*DAY,cu=s.cur||'EUR';
+  txt('msg',spaet?s.name+' hat erst Daten ab '+fmtMon(s.t[0])+'. Der Sparplan startet deshalb dort.':'');
+  const r=sparplan(c.t,c.v,p),g=r.end-r.paid;if(!r.paid){put('k1','');chart('c1',{s:[]});txt('h1','Gib eine Rate oder einen Startbetrag ein.');put('t1','');return}
+  let worst=0;for(let k=0;k<r.val.length;k++)worst=Math.min(worst,r.val[k]/r.inv[k]-1);
+  put('k1',tile('Eingezahlt',geld(r.paid,cu),r.n+' Raten')+tile('Wert heute',geld(r.end,cu),fmtDay(c.t[c.t.length-1]))+tile(g>=0?'Gewinn':'Verlust',geld(g,cu),pct(g/r.paid)+' auf die Einzahlungen','',cls(g))+tile('Pro Jahr',pct(r.irr),'geldgewichtet','ir',cls(r.irr))+tile('Schlechtester Moment',pct(worst,0),'gegenüber den Einzahlungen'));
+  chart('c1',{zero:true,s:[{name:'Wert',col:'--s1',t:c.t,v:r.val},{name:'Eingezahlt',col:'--s2',t:c.t,v:r.inv}],fmt:v=>geld(v,cu),axis:v=>num(v,0)});
+  txt('h1',basis([s])+' Gekauft wird am ersten Handelstag jedes Monats zum Schlusskurs. Vor Steuern.'+(p.dyn?' Die letzte Rate lag bei '+geld(r.last,cu)+'.':''));
+  const J=[];for(let k=0;k<c.t.length;k++)if(k===c.t.length-1||new Date(c.t[k+1]).getUTCFullYear()!==new Date(c.t[k]).getUTCFullYear())J.push(k);
+  put('t1','<tr><th>Jahr</th><th>Eingezahlt</th><th>Wert</th><th>Unterschied</th></tr>'+J.reverse().map(k=>`<tr><td>${new Date(c.t[k]).getUTCFullYear()}</td><td>${geld(r.inv[k],cu)}</td><td>${geld(r.val[k],cu)}</td><td class="${cls(r.val[k]-r.inv[k])}">${pct(r.val[k]/r.inv[k]-1)}</td></tr>`).join(''));
+ }
+};
 
-// ---------- Bedienung ----------
-function run(fn){fn().catch(e=>{$('msg').textContent='Fehler: '+(e&&e.message||e)})}
-function show(t){
-  S.tab=t;
-  for(const k of ['bt','cmp','sig','top'])$('v-'+k).hidden=k!==t;
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
-  $('pbar').hidden=!(t==='bt'||t==='cmp');
-  $('msg').textContent='';
-  run({bt:renderBT,cmp:renderCMP,sig:renderSIG,top:renderTOP}[t]);
-}
-const rerender=()=>{saveS();show(S.tab)};
+// ----- Rechner: Portfolio -----
+const PF_BSP=[['Aktien, Anleihen, Gold (60/30/10)',[['m:spx',60],['m:tlt',30],['m:gold',10]]],['Welt und Schwellenländer (70/30)',[['m:world',70],['m:eem',30]]],['Vier gleiche Teile',[['m:spx',25],['m:sx5e',25],['m:tlt',25],['m:gold',25]]]];
+V['rechner/portfolio']={
+ share:['pf','tr','eur'],cat:'refs:pf',
+ html:()=>head('Portfolio-Mix','Mische bis zu 6 Werte und sieh, wie sich die Mischung in der Vergangenheit verhalten hätte.')+`<section class="card"><span class="lb">Beispiele zum Ausprobieren (keine Empfehlung)</span><div class="chips">${PF_BSP.map((b,i)=>`<button type="button" class="chip" data-act="pf:${i}">${b[0]}</button>`).join('')}</div><div id="pfr" class="block"></div><p class="msg" id="sum" style="margin-top:8px"></p>
+ <div class="grid">${field('pf.amt','Betrag',1,1000000000,100)}<div><label class="lb" for="f-pf.from">Beginn</label><select id="f-pf.from" data-sel="pf.from"></select></div>${select('pf.reb','Umschichten',opt('j','einmal im Jahr',S.pf.reb)+opt('q','einmal im Quartal',S.pf.reb)+opt('n','nie',S.pf.reb),'rebal')}</div><div class="block">${toggles('tr','eur')}</div></section><p class="msg" id="msg"></p>
+ <section class="tiles" id="k1"></section>
+ <section class="card"><p class="ct">Entwicklung (Start = 100) ${q('norm')}</p><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Mischung und Einzelwerte</p><div class="tw"><table id="t1"></table></div></section>
+ <section class="card"><p class="ct">Rückgang vom Höchststand ${q('drawdown')}</p><div class="chart s" id="c2"></div></section>
+ <section class="card"><p class="ct">Rendite der Mischung je Jahr</p><div id="b1"></div></section>`+DISC,
+ rows(){
+  const f=document.activeElement;if(!(f&&f.closest&&f.closest('#pfr')&&f.dataset.num))
+  put('pfr',S.pf.rows.map((r,i)=>`<div class="pfr"><button type="button" class="n" data-pick="pf.rows.${i}.r"><i class="dot" style="background:var(--s${i+2})"></i>${esc(refName(r.r))}</button><input type="number" inputmode="decimal" min="0" max="100" step="5" data-num="pf.rows.${i}.w" value="${r.w}" aria-label="Anteil in Prozent"><button type="button" class="del" data-act="pfdel:${i}" aria-label="Entfernen"${S.pf.rows.length<2?' disabled':''}>×</button></div>`).join('')+(S.pf.rows.length<6?'<button type="button" class="chip add" style="margin-top:8px" data-act="pfadd">+ Wert hinzufügen</button>':''));
+ },
+ async upd(st){
+  V['rechner/portfolio'].rows();const R=S.pf.rows.filter(r=>r.w>0),sum=S.pf.rows.reduce((a,r)=>a+r.w,0);
+  txt('sum',Math.abs(sum-100)<.01?'Summe: 100 %':`Summe: ${num(sum,1)} %. Gerechnet wird mit den Verhältnissen, also auf 100 % umgelegt.`);
+  if(!R.length){put('k1','');chart('c1',{s:[]});chart('c2',{s:[]});put('t1','');put('b1','');return}
+  const L=await Promise.all(R.map(r=>ser(r.r)));if(st())return;
+  const t0=Math.max(...L.map(s=>s.t[0]));put('f-pf.from',yearOpts(t0,S.pf.from));
+  const from=S.pf.from==='max'?t0:Date.UTC(+S.pf.from,0,1);txt('msg',from<t0-20*DAY?'Gemeinsame Daten gibt es erst ab '+fmtMon(t0)+' ('+L.filter(s=>s.t[0]===t0).map(s=>s.name).join(', ')+').':'');
+  const{t,vs}=align(L,from),v=portfolio(t,vs,R.map(r=>r.w/sum),S.pf.reb),m=stats(t,v),E=S.pf.amt*v[v.length-1]/100,rein=L.every(s=>(s.cur||'EUR')==='EUR'),G=x=>rein?geld(x):num(x,0);
+  const N=vs.map(x=>x.map(y=>100*y/x[0])),col=R.map(r=>'--s'+(S.pf.rows.indexOf(r)+2));
+  put('k1',tile('Aus '+G(S.pf.amt),G(E),fmtDay(t[0])+' bis heute')+tile('Pro Jahr',pct(m.cagr),'im Durchschnitt','pa',cls(m.cagr))+tile('Größter Rückgang',pct(m.mdd,0),'','drawdown')+tile('Schwankung',pc0(m.vol,0),'pro Jahr','vola')+tile('Sharpe',num(m.sharpe),'','sharpe'));
+  chart('c1',{log:true,s:[...N.map((x,i)=>({name:L[i].name,col:col[i],t,v:x,w:1.4})),{name:'Mischung',col:'--s1',t,v,w:3}]});
+  chart('c2',{zero:true,s:[...(L.length<4?N.map((x,i)=>({name:L[i].name,col:col[i],t,v:ddSer(x),w:1.2})):[]),{name:'Mischung',col:'--s1',t,v:ddSer(v),w:2.6}],fmt:x=>pct(x,0),axis:x=>pct(x,0)});
+  put('t1',`<tr><th>Wert</th><th>Rendite</th><th>Schwankung${q('vola')}</th><th>Max. DD${q('drawdown')}</th></tr>`+[{n:'Mischung',c:'--s1',m,b:1},...N.map((x,i)=>({n:L[i].name,c:col[i],m:stats(t,x)}))].map(x=>`<tr><td><i class="dot" style="background:var(${x.c})"></i>${x.b?'<b>':''}${esc(x.n)}${x.b?'</b>':''}</td><td class="${cls(x.m.total)}">${pct(x.m.total)}${x.m.cagr!=null?`<small>${pct(x.m.cagr)} p. a.</small>`:''}</td><td>${pc0(x.m.vol,0)}</td><td class="neg">${pct(x.m.mdd,0)}</td></tr>`).join(''));
+  const Y=yearRet(t,v).slice(-16);put('b1',cols(Y.map(([y,r])=>({l:"'"+String(y).slice(2),v:r,t:y+': '+pct(r)})),x=>num(x*100,0))+'<p class="hint">In Prozent. Das erste und das laufende Jahr können unvollständig sein.</p>');
+  txt('h1',basis(L)+' Umschichten ohne Gebühren und Steuern gerechnet.'+(rein?'':' Ohne Euro-Umrechnung bleiben Wechselkurse unberücksichtigt.'));
+ }
+};
 
-function pchips(el,list,get,set){
-  el.innerHTML='';
-  list.forEach(([k,label])=>{
-    const b=document.createElement('button');b.type='button';b.className='pc';b.textContent=label;
-    b.setAttribute('aria-pressed',String(get()===k));
-    b.onclick=()=>{set(k);el.querySelectorAll('.pc').forEach((x,i)=>x.setAttribute('aria-pressed',String(list[i][0]===k)));rerender()};
-    el.appendChild(b);
-  });
+// ----- Strategien: Backtest -----
+const ERKL=[['bh','Einmal kaufen, nie verkaufen. Der Vergleichsmaßstab.'],['on','Kauf zum Börsenschluss, Verkauf zur nächsten Eröffnung. Man ist nur über Nacht investiert.'],['id','Kauf zur Eröffnung, Verkauf zum Schluss. Man ist nur tagsüber investiert.'],['mon','Kauf am Freitagsschluss, Verkauf am Montagsschluss.'],['sma','Investiert, solange der Kurs über seinem Durchschnitt der letzten N Tage liegt (Standard 200).'],['mom','Investiert, wenn der Kurs höher ist als vor N Tagen (Standard 126, etwa ein halbes Jahr).'],['gc','Investiert, wenn der 50-Tage-Durchschnitt über dem 200-Tage-Durchschnitt liegt.'],['macd','Investiert, wenn die MACD-Linie (12/26) über ihrer Signallinie (9) liegt.'],['bb','Kauf, wenn der Kurs unter das untere Band fällt (20 Tage, 2 Standardabweichungen). Verkauf, sobald er wieder über dem 20-Tage-Durchschnitt liegt.'],['don','Kauf bei einem neuen 55-Tage-Hoch, Verkauf bei einem neuen 20-Tage-Tief.'],['rsi','Kauf, wenn der RSI(14) unter 30 fällt, Verkauf, wenn er über 50 steigt.'],['rsi2','Kauf, wenn der RSI(2) unter 10 fällt und der Kurs über dem 200-Tage-Durchschnitt liegt. Verkauf, wenn der Kurs über dem 5-Tage-Durchschnitt schließt.'],['own','Deine selbst gebaute Regel. Sie bleibt auf deinem Gerät gespeichert.']];
+function condRow(k,p,i,max){
+  const s=(f,o)=>`<select data-sel="${p}.${i}.${f}" data-re="1" aria-label="Auswahl">${o.map(([v,l])=>opt(v,l,k[f])).join('')}</select>`,n=(f,a,b)=>`<input type="number" inputmode="numeric" data-num="${p}.${i}.${f}" min="${a}" max="${b}" value="${k[f]}" aria-label="Zahl">`;
+  const ud=(a,b)=>s('d',[[1,a],[-1,b]]);
+  const B={sma:`Kurs ${ud('über','unter')} dem Durchschnitt der letzten ${n('n',2,400)} Tage`,xma:`Durchschnitt ${n('n',2,400)} Tage ${ud('über','unter')} Durchschnitt ${n('m',2,400)} Tage`,rsi:`RSI über ${n('n',2,400)} Tage ist ${ud('größer als','kleiner als')} ${n('x',1,99)}`,mom:`Kurs ${ud('höher','niedriger')} als vor ${n('n',2,400)} Tagen`,dd:`Abstand vom Jahreshoch ${ud('mehr als','weniger als')} ${n('x',1,99)} %`};
+  return`<div class="cond"><div class="f">${s('t',Object.entries(CTYP))}<span class="f">${B[k.t]}</span></div><button type="button" data-act="cdel:${p}:${i}" aria-label="Bedingung entfernen"${max<2?' hidden':''}>×</button></div>`;
 }
-function buildStrategyChips(){
-  $('chips').innerHTML='';
-  ALL.forEach(s=>{
-    const b=document.createElement('button');b.type='button';b.className='chip';b.style.setProperty('--k','var('+s.col+')');
-    b.innerHTML='<i></i>'+esc(s.name);b.setAttribute('aria-pressed',String(S.strats.includes(s.id)));
-    b.onclick=()=>{
-      const on=S.strats.includes(s.id);if(on&&S.strats.length===1)return;
-      S.strats=ALL.filter(x=>x.id===s.id?!on:S.strats.includes(x.id)).map(x=>x.id);
-      b.setAttribute('aria-pressed',String(!on));rerender();
-    };
-    $('chips').appendChild(b);
-  });
-}
-function groups(){const g=[];META.forEach(m=>{if(!g.includes(m.group))g.push(m.group)});return g}
-function buildMarketUI(){
-  $('mkt').innerHTML=groups().map(g=>`<optgroup label="${esc(g)}">${META.filter(m=>m.group===g).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
-  $('mkt').value=S.mkt;
-  const box=$('cmpchips');box.innerHTML='';
-  groups().forEach(g=>{
-    const h=document.createElement('p');h.className='grp';h.textContent=g;box.appendChild(h);
-    const w=document.createElement('div');w.className='chips';w.style.marginTop='4px';
-    META.filter(m=>m.group===g).forEach(m=>{
-      const b=document.createElement('button');b.type='button';b.className='pc';b.textContent=m.name;b.dataset.id=m.id;
-      b.setAttribute('aria-pressed',String(S.cmp.includes(m.id)));
-      b.onclick=()=>{
-        const on=S.cmp.includes(m.id);
-        if(!on&&S.cmp.length>=12){$('msg').textContent='Es sind höchstens 12 Märkte gleichzeitig möglich.';return}
-        S.cmp=on?S.cmp.filter(x=>x!==m.id):[...S.cmp,m.id];
-        b.setAttribute('aria-pressed',String(!on));rerender();
-      };
-      w.appendChild(b);
-    });
-    box.appendChild(w);
-  });
-}
-function redrawCharts(){for(const id of ['cv','cv2']){const c=$(id);if(c._a&&c.clientWidth)lineChart(c,c._a[0],c._a[1])}}
+const ownHtml=()=>`<p class="ct">Eigene Regel</p><p class="hint" style="margin:0 0 4px"><b>Einstieg</b>, wenn alle Bedingungen gleichzeitig gelten:</p>${S.own.ent.map((k,i)=>condRow(k,'own.ent',i,S.own.ent.length)).join('')}${S.own.ent.length<3?'<button type="button" class="chip add" style="margin-top:8px" data-act="cadd:own.ent">+ Bedingung</button>':''}
+ <p class="hint"><b>Ausstieg:</b></p>${chips('own.exit',[['tage','nach festen Tagen'],['bed','sobald eine Einstiegsbedingung nicht mehr gilt'],['regel','nach eigener Bedingung']])}
+ ${S.own.exit==='tage'?`<div class="cond"><div class="f">Nach <input type="number" inputmode="numeric" data-num="own.tage" min="1" max="500" value="${S.own.tage}" aria-label="Tage"> Handelstagen verkaufen</div></div>`:S.own.exit==='regel'?`<p class="hint">Verkauf, sobald eine davon gilt:</p>${S.own.aus.map((k,i)=>condRow(k,'own.aus',i,S.own.aus.length)).join('')}${S.own.aus.length<2?'<button type="button" class="chip add" style="margin-top:8px" data-act="cadd:own.aus">+ Bedingung</button>':''}`:''}`;
+V['strategien/backtest']={
+ share:['bt','period','tr','own'],
+ html:()=>head('Strategien testen','Wie hätten bekannte Handelsregeln in der Vergangenheit abgeschnitten, verglichen mit einfachem Halten?')+`<section class="card"><div class="grid">${select('bt.m','Markt',mktOpts(S.bt.m))}</div><div class="block"><span class="lb">Zeitraum</span>${periodChips()}</div><div class="block"><span class="lb">Strategien (bis zu 8)</span><div class="chips" id="sc"></div></div><div class="block" id="trt">${toggles('tr')}</div>
+ <details class="block"><summary>Einstellungen</summary><div class="grid">${field('bt.cost','Kosten je Order (Basispunkte)',0,100,.5,'bp')}${field('bt.sma','Trend: Durchschnitt über Tage',5,300,5,'sma')}${field('bt.mom','Momentum: Rückblick in Tagen',10,300,5,'mom')}</div></details></section>
+ <section class="card" id="own" hidden></section><p class="msg" id="msg"></p>
+ <section class="tiles" id="k1"></section>
+ <section class="card"><p class="ct">Kapitalverlauf (Start = 100) ${q('norm')}</p><div class="chart" id="c1"></div></section>
+ <section class="card"><p class="ct">Kennzahlen</p><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>
+ <section class="card"><p class="ct">Rückgang vom Höchststand ${q('drawdown')}</p><div class="chart s" id="c2"></div></section>`+DISC,
+ own(){const o=S.bt.s.includes('own'),b=$('own');b.hidden=!o;if(o&&!(b.contains(document.activeElement)&&document.activeElement.matches('input')))b.innerHTML=ownHtml()},
+ async upd(st){
+  const id=S.bt.m;S.own.on=S.bt.s.includes('own');
+  put('sc',ALL.map(x=>{const na=naFor(x.id,id),on=S.bt.s.includes(x.id);return`<button type="button" class="chip k" style="--k:var(${on?colOf('bt',S.bt.s,x.id):'--bd'})" data-strat="${x.id}" aria-pressed="${on}"${na?' disabled title="Für diesen Markt nicht sinnvoll"':''}><i></i>${esc(x.name)}</button>`}).join(''));
+  V['strategien/backtest'].own();
+  const D=await getMarket(id);if(st())return;const useTr=S.tr&&!!D.tr;$('trt').hidden=!D.tr;
+  let{s,short}=startIdx(D.dates,S.period);if(useTr&&s<D.trs){s=D.trs;short=S.period!=='Max'}
+  const act=ALL.filter(x=>S.bt.s.includes(x.id)&&!naFor(x.id,id)),weg=ALL.filter(x=>S.bt.s.includes(x.id)&&naFor(x.id,id));if(!act.length)act.push(ALL[0]);
+  txt('msg',(short?'Für diesen Markt gibt es erst Daten ab '+fmtDay(D.dates[s])+'. ':'')+(weg.length?weg.map(x=>x.name).join(', ')+(weg.length>1?' sind':' ist')+' hier ausgeblendet, weil Eröffnung und Schluss in diesem Markt kaum Bedeutung haben.':''));
+  if(D.close.length-s<3){txt('msg','Für diesen Zeitraum gibt es zu wenige Daten.');return}
+  const B=backtest(D,s,S.bt.cost,{sma:S.bt.sma,mom:S.bt.mom},useTr,[...new Set(['bh',...act.map(x=>x.id)])]),R=B.res,C=i=>colOf('bt',S.bt.s,i);
+  const best=[...act].sort((a,b)=>R[b.id].total-R[a.id].total)[0],safe=[...act].sort((a,b)=>R[b.id].mdd-R[a.id].mdd)[0];
+  put('k1',tile('Höchste Rendite im Rückblick',esc(best.name),pct(R[best.id].total),'overfit')+tile('Kleinster Rückgang',esc(safe.name),pct(R[safe.id].mdd,0),'drawdown')+tile('Einfach halten',pct(R.bh.total),'Buy &amp; Hold','bh',cls(R.bh.total)));
+  chart('c1',{log:true,s:act.map(x=>({name:x.name,col:C(x.id),t:B.dates,v:R[x.id].eq}))});
+  chart('c2',{zero:true,s:act.map(x=>({name:x.name,col:C(x.id),t:B.dates,v:ddSer(R[x.id].eq),w:1.6})),fmt:v=>pct(v,0),axis:v=>pct(v,0)});
+  put('t1',`<tr><th>Strategie</th><th>Rendite${q('rendite')}</th><th>Max. DD${q('drawdown')}</th><th>Sharpe${q('sharpe')}</th><th>Regel heute</th></tr>`+[...act].sort((a,b)=>R[b.id].total-R[a.id].total).map(x=>{const r=R[x.id],g=todaySig(D,B.pos,x.id);return`<tr><td><i class="dot" style="background:var(${C(x.id)})"></i>${esc(x.name)}</td><td class="${cls(r.total)}">${pct(r.total)}${r.cagr!=null?`<small>${pct(r.cagr)} p. a.</small>`:''}</td><td class="neg">${pct(r.mdd,0)}</td><td>${num(r.sharpe)}</td><td><span class="sig ${g.k}">${g.t}</span></td></tr>`}).join(''));
+  txt('h1','„Regel heute“ ist der Zustand der Regel nach dem Schlusskurs vom '+fmtDay(D.dates[D.dates.length-1])+', keine Empfehlung. Im Backtest wird ein Signal erst zum Schlusskurs des nächsten Handelstags umgesetzt. Zeiten außerhalb des Markts bringen keine Zinsen. Je mehr Regeln man vergleicht, desto eher gewinnt der Zufall. '+(useTr?'Renditen inkl. Dividenden':D.ret==='tr'?'Der Index enthält Dividenden':D.ret==='pr'?'Nur Kurs, ohne Dividenden':'Kursentwicklung')+(D.cur&&D.cur!=='EUR'?', in '+(LAND[D.cur]||D.cur):'')+'.');
+ }
+};
 
-async function init(){
-  loadS();S.tab='bt';
-  let ok=false;
-  try{
-    const r=await fetch('data/index.json',{cache:'no-cache'});
-    if(r.ok){const idx=await r.json();META=idx.series.map(s=>({id:s.id,name:s.name,group:s.group||'Märkte',file:s.file}));liveInfo=idx.updated||null;ok=META.length>0}
-  }catch(e){}
-  if(!ok)META=Object.entries(DEMO).map(([k,v])=>({id:k,name:v.name,group:'Demo',data:v}));
+// ----- Strategien: Regel-Status -----
+V['strategien/status']={
+ share:[],
+ html:()=>head('Regel-Status aller Märkte','In welchem Zustand sind die Regeln nach dem letzten Schlusskurs? Das ist keine Empfehlung und keine Prognose.')+`<p class="msg" id="msg"></p><section class="card"><div class="tw"><table class="st" id="t1"></table></div>
+ <p class="hint"><b class="pos">●</b> Regel im Markt &nbsp; ○ außerhalb &nbsp; <b class="pos">▲</b> Regel-Einstieg &nbsp; <b class="neg">▼</b> Regel-Ausstieg. Σ ist die Zahl der Regeln, die gerade im Markt sind.</p><p class="hint">Trend = Durchschnitt (SMA), Mom = Momentum, GC = Golden Cross, BB = Bollinger, Don = Donchian. Wenn du im Backtest eine eigene Regel gebaut hast, steht sie in der Spalte „Eig.“.</p></section>`+DISC,
+ async upd(st){
+  let n=0;txt('msg','Lade alle Märkte …');S.own.on=S.bt.s.includes('own');const ids=S.own.on?[...SIGS,'own']:SIGS,P={sma:S.bt.sma,mom:S.bt.mom};
+  const Ds=await Promise.all(META.map(m=>getMarket(m.id).then(d=>{n++;if(!st())txt('msg',`Lade alle Märkte … ${n} von ${META.length}`);return d}).catch(()=>null)));if(st())return;txt('msg','');
+  const sy={buy:'▲',sell:'▼',on:'●',off:'○'};let g=null,h='<tr><th>Markt</th><th>Σ</th>'+ids.map(s=>`<th>${SHORT[s]}</th>`).join('')+'</tr>';
+  META.forEach((m,i)=>{const D=Ds[i];if(!D)return;if(m.group!==g){g=m.group;h+=`<tr class="gr"><td colspan="${ids.length+2}">${esc(g)}</td></tr>`}
+   const pos=positions(D,P),N=D.close.length;let sum=0,c='';for(const id of ids){const x=todaySig(D,pos,id);if(pos[id][N-1])sum++;c+=`<td class="sg ${x.k}" title="${esc(ALL.find(a=>a.id===id).name)}: ${x.t}">${sy[x.k]}</td>`}
+   h+=`<tr><td><a href="#/maerkte/markt/${m.id}">${esc(m.name)}</a></td><td><b>${sum}</b></td>${c}</tr>`});
+  put('t1',h);
+ }
+};
+V['strategien/erklaert']={share:[],html:()=>head('Strategien erklärt','Was steckt hinter den Regeln?')+`<section class="card"><ul class="expl" style="margin:0">${ERKL.map(([i,t])=>`<li><b>${esc(ALL.find(a=>a.id===i).name)}:</b> ${t}</li>`).join('')}</ul><p class="hint">Die Regeln beschreiben, wann eine Strategie in der Simulation im Markt gewesen wäre. Ein Signal entsteht nach dem Schlusskurs und wird im Backtest erst zum Schlusskurs des nächsten Handelstags umgesetzt. Overnight, Intraday und Nur Montag sind bei Krypto, Währungen und Rohstoffen gesperrt, weil Eröffnung und Schluss dort kaum Bedeutung haben. Overnight, Intraday und Nur Montag rechnen so, als könnte man genau zum Schluss- oder Eröffnungskurs handeln, das ist in der Praxis schwer.</p></section>`,upd:async()=>{}};
+
+// ----- Wissen -----
+let glq='';
+V['wissen/lexikon']={
+ share:[],
+ html:()=>head('Lexikon','Die wichtigsten Begriffe, kurz und ohne Fachchinesisch.')+`<section class="card"><input type="search" id="gq" value="${esc(glq)}" placeholder="Begriff suchen" aria-label="Begriff suchen" autocomplete="off"></section><div id="gl"></div>`,
+ async upd(){
+  const s=glq.trim().toLowerCase(),a=GLOSS.filter(g=>!s||g[2].toLowerCase().includes(s)||g[3].toLowerCase().includes(s));
+  put('gl',a.length?[...new Set(a.map(g=>g[1]))].map(k=>`<section class="card"><p class="ct">${esc(k)}</p>${a.filter(g=>g[1]===k).map(g=>`<details class="gl"${s&&a.length<6?' open':''}><summary>${esc(g[2])}</summary><p>${esc(g[3])}</p></details>`).join('')}</section>`).join(''):'<p class="msg">Dazu gibt es noch keinen Eintrag.</p>');
+ }
+};
+V['wissen/rechtliches']={share:[],html:()=>head('Rechtliches','Haftungsausschluss, Datenquellen, Impressum und Datenschutz.')+LAW,async upd(st,arg){const e=arg&&$('law-'+arg);if(e)e.scrollIntoView({block:'start'})}};
+// ---------- Navigation ----------
+const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',maerkte:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',aktien:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',strategien:'<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="14" cy="18" r="1.800"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
+const NAV=[['start','Start',[]],
+['maerkte','Märkte',[['uebersicht','Übersicht'],['vergleich','Vergleich'],['crashs','Crashs'],['haltedauer','Haltedauer'],['saison','Saisonalität'],['korrelation','Korrelation']]],
+['aktien','Aktien',[['suche','Suche'],['topflop','Top & Flop'],['dividenden','Dividenden'],['sektoren','Sektoren']]],
+['rechner','Rechner',[['einmal','Was wäre wenn?'],['sparplan','Sparplan'],['portfolio','Portfolio-Mix']]],
+['strategien','Strategien',[['backtest','Backtest'],['status','Regel-Status'],['erklaert','Erklärt']]],
+['wissen','Wissen',[['lexikon','Lexikon'],['rechtliches','Rechtliches']]]];
+let cur={key:'start',arg:null},tok=0,fatal=false;
+function parseHash(){
+  const [path,qs]=(location.hash.replace(/^#\/?/,'')||'start').split('?'),a=path.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return''}}),n=NAV.find(x=>x[0]===a[0]);
+  let key=V[a.slice(0,2).join('/')]?a.slice(0,2).join('/'):V[a[0]]?a[0]:n&&n[2].length?a[0]+'/'+n[2][0][0]:'start';
+  return{key,arg:a[2]||null,qs,path:path||'start'};
+}
+function applyParams(key,qs){
+  try{const p=new URLSearchParams(qs);for(const k of V[key].share||[])if(p.has(k)){const v=JSON.parse(p.get(k)),d=DEF()[k];if(d!==undefined&&typeof v===typeof d)S[k]=v}}catch(e){}
   sanitize();
-  $('datatag').textContent=liveInfo?'Live-Daten · Stand '+new Date(liveInfo).toLocaleDateString('de-DE'):'Demo-Daten';
-  $('cost').value=S.cost;$('sma').value=S.sma;$('mom').value=S.mom;
-  buildMarketUI();buildStrategyChips();
-  pchips($('pchips'),PERIODS.map(p=>[p[0],p[0]==='YTD'?'Seit Jahresanfang':p[0]==='Max'?'Maximal':p[0]]),()=>S.period,k=>S.period=k);
-  pchips($('tfchips'),TFS,()=>S.tf,k=>S.tf=k);
-  pchips($('unichips'),UNIS,()=>S.uni,k=>S.uni=k);
-  $('mkt').onchange=()=>{S.mkt=$('mkt').value;rerender()};
-  for(const[k,lo,hi]of [['cost',0,50],['sma',5,300],['mom',10,300]])
-    $(k).oninput=()=>{const v=+$(k).value;if(isFinite(v)&&v>=lo&&v<=hi){S[k]=v;rerender()}};
-  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-  bindHover($('cv'));bindHover($('cv2'));
-  addEventListener('resize',redrawCharts);
-  show('bt');
+}
+const wantCat=v=>v.cat===true||typeof v.cat==='string'&&[].concat(getP(v.cat.slice(5)).rows||getP(v.cat.slice(5))).some(r=>(r.r||r)[0]==='a');
+async function route(){
+  const h=parseHash(),v=V[h.key],my=++tok;
+  if(h.qs){applyParams(h.key,h.qs);saveS();history.replaceState(null,'','#/'+h.path)}
+  cur={key:h.key,arg:h.arg,path:h.path};
+  const [a]=h.key.split('/'),act=v.sub||h.key,n=NAV.find(x=>x[0]===a);
+  $('nav').innerHTML=NAV.map(([k,l,s])=>`<a href="#/${k}${s.length?'/'+s[0][0]:''}"${k===a?' aria-current="page"':''}${fatal&&k!=='wissen'?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${l}</span></a>`).join('');
+  $('sub').hidden=!n[2].length;$('sub').innerHTML=n[2].map(([k,l])=>`<a href="#/${a}/${k}"${a+'/'+k===act?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  const on=$('sub').querySelector('[aria-current]');if(on)$('sub').scrollLeft=on.offsetLeft-60;
+  $('share').hidden=fatal;
+  listN=divN=40;window.scrollTo(0,0);
+  if(fatal&&a!=='wissen'){$('view').innerHTML='';return}
+  if(wantCat(v)&&!CAT){
+    $('view').innerHTML='<p class="msg">Lade Aktien …</p>';
+    try{await needCat()}catch(e){if(my!==tok)return;if(v.cat===true){$('view').innerHTML='<div class="alert"><b>Die Aktiendaten sind gerade nicht verfügbar.</b><br>Entweder läuft die tägliche Aktualisierung zum ersten Mal, oder es gibt eine kurze Störung. Bitte versuche es später noch einmal.</div>';return}}
+    if(my!==tok)return;
+  }
+  $('view').innerHTML=v.html(h.arg);await run();
+}
+async function run(){
+  const my=++tok,v=V[cur.key];document.querySelectorAll('.err').forEach(e=>e.remove());
+  try{await v.upd(()=>my!==tok,cur.arg);saveS()}
+  catch(e){if(my!==tok)return;console.error(e);$('view').insertAdjacentHTML('afterbegin',`<div class="alert err"><b>Das hat nicht geklappt.</b><br>${esc(e&&e.message||e)}</div>`)}
+}
+const change=()=>{sanitize();saveS();return run()};
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+
+// ---------- Auswahl-Fenster ----------
+let PK=null;
+async function openPick(path,max){
+  PK={path,max:+max||0,fx:/^(cmp|kor)$/.test(path)};$('pick-t').textContent=PK.max?'Bis zu '+PK.max+' Werte auswählen':'Wert auswählen';$('pick-q').value='';
+  $('pick-l').innerHTML='<p class="msg">Lade …</p>';$('pick').showModal();try{await needCat()}catch(e){}listPick();
+}
+function listPick(){
+  const s=$('pick-q').value.trim().toLowerCase(),c=getP(PK.path),on=r=>PK.max?c.includes(r):c===r;
+  const row=(r,n,x)=>`<button type="button" class="pk" data-ref="${esc(r)}" aria-pressed="${on(r)}"><span>${esc(n)}<small>${esc(x)}</small></span><span class="ok">${on(r)?'✓':''}</span></button>`;
+  const M=META.filter(m=>(PK.fx||m.group!=='Währungen')&&(!s||m.name.toLowerCase().includes(s))),W=CAT?CAT.w:[];
+  let h=s?'':groups().filter(g=>M.some(m=>m.group===g)).map(g=>`<p class="grp">${esc(g)}</p>`+M.filter(m=>m.group===g).map(m=>row('m:'+m.id,m.name,g)).join('')).join('');
+  if(s)h=M.map(m=>row('m:'+m.id,m.name,m.group)).join('')+W.filter(e=>hit(e,s)).slice(0,40).map(e=>row('a:'+e.s,e.n,e.s+' · '+sekName(e)+' · 10 Jahre Daten')).join('')||'<p class="msg" style="margin-top:12px">Nichts gefunden.</p>';
+  else if(W.length)h+='<p class="grp">Weitere ETFs (10 Jahre Daten)</p>'+W.filter(e=>e.k==='E').map(e=>row('a:'+e.s,e.n,e.ind||'')).join('')+'<p class="hint">Einzelne Aktien findest du über die Suche oben.</p>';
+  $('pick-l').innerHTML=h;
+}
+$('pick-q').oninput=listPick;
+$('pick-l').onclick=e=>{
+  const b=e.target.closest('[data-ref]');if(!b)return;const r=b.dataset.ref;
+  if(PK.max){
+    const a=[...getP(PK.path)],i=a.indexOf(r);
+    if(i>=0){if(a.length===1)return toast('Mindestens ein Wert muss bleiben.');a.splice(i,1)}else{if(a.length>=PK.max)return toast('Höchstens '+PK.max+' Werte. Nimm zuerst einen heraus.');a.push(r)}
+    setP(PK.path,a);const y=$('pick-l').scrollTop;listPick();$('pick-l').scrollTop=y;change();
+  }else{setP(PK.path,r);$('pick').close();change()}
+};
+
+// ---------- Klicks und Eingaben ----------
+const ACT={
+  more(){listN+=80;run()},dmore(){divN+=100;run()},
+  sek(k){S.sek.sel=S.sek.sel===k?'':k;change().then(()=>{if(S.sek.sel)$('s1').scrollIntoView({block:'nearest',behavior:'smooth'})})},
+  pf(i){S.pf.rows=PF_BSP[i][1].map(([r,w])=>({r,w}));change()},
+  pfdel(i){S.pf.rows.splice(+i,1);change()},
+  pfadd(){const f=META.find(m=>m.group!=='Währungen'&&!S.pf.rows.some(r=>r.r==='m:'+m.id));S.pf.rows.push({r:'m:'+f.id,w:0});change();openPick('pf.rows.'+(S.pf.rows.length-1)+'.r')},
+  cadd(p){getP(p).push(cond({}));change()},
+  cdel(p,i){getP(p).splice(+i,1);change()}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a[data-close]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.close!==undefined){b.closest('dialog').close();return}
+  if(d.g!==undefined){e.preventDefault();const g=GLOSS.find(x=>x[0]===d.g);if(g){$('info-t').textContent=g[2];$('info-p').textContent=g[3];$('info').showModal()}return}
+  if(d.set){setP(d.set,d.v);if(d.set==='spar.mode'){sanitize();saveS();route();return}if(d.set==='list.typ')listN=40;b.parentNode.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change();return}
+  if(d.tog){S[d.tog]=!S[d.tog];b.setAttribute('aria-pressed',String(S[d.tog]));change();return}
+  if(d.star){const i=S.watch.indexOf(d.star);if(i>=0)S.watch.splice(i,1);else if(S.watch.length>=60)return toast('Die Liste ist voll (60 Werte).');else S.watch.push(d.star);saveS();document.querySelectorAll('[data-star]').forEach(x=>x.setAttribute('aria-pressed',String(S.watch.includes(x.dataset.star))));toast(i>=0?'Von der Beobachtungsliste entfernt':'Auf der Beobachtungsliste');if(cur.key==='start')run();return}
+  if(d.pick){openPick(d.pick,d.max);return}
+  if(d.del){const a=[...getP(d.del)];a.splice(+d.i,1);setP(d.del,a);change();return}
+  if(d.strat){const a=S.bt.s,i=a.indexOf(d.strat);if(i>=0){if(a.length===1)return toast('Mindestens eine Strategie muss bleiben.');a.splice(i,1)}else{if(a.length>=8)return toast('Höchstens 8 Strategien gleichzeitig.');a.push(d.strat)}change();return}
+  if(d.act){const[k,...r]=d.act.split(':');ACT[k](...r);return}
+  if(d.copy){(navigator.clipboard?navigator.clipboard.writeText(d.copy):Promise.reject()).then(()=>toast(d.copy+' kopiert'),()=>toast('Kopieren geht hier nicht. Bitte markieren und kopieren.'));return}
+  if(d.go){const r=d.r,id=r.slice(2);
+    if(d.go==='ein'){S.ein.refs=[r];go('#/rechner/einmal')}
+    if(d.go==='spar'){S.spar.ref=r;S.spar.mode='rueck';go('#/rechner/sparplan')}
+    if(d.go==='crash'){S.crash.m=id;go('#/maerkte/crashs')}
+    if(d.go==='bt'){S.bt.m=id;go('#/strategien/backtest')}
+    if(d.go==='cmp'){if(!S.cmp.includes(r))S.cmp=[...S.cmp.slice(0,7),r];go('#/maerkte/vergleich')}
+    saveS();
+  }
+});
+let inT;
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==='gq'){glq=t.value;run();return}
+  if(d.txt){setP(d.txt,t.value.slice(0,40));listN=40;clearTimeout(inT);inT=setTimeout(change,150);return}
+  if(d.num){const v=t.value.trim()===''?NaN:+t.value;if(!isFinite(v)||v<+t.min||v>+t.max)return;setP(d.num,v);clearTimeout(inT);inT=setTimeout(change,250)}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.num){const v=t.value.trim()===''?getP(d.num):Math.max(+t.min,Math.min(+t.max,+t.value));if(isFinite(v)){setP(d.num,v);clearTimeout(inT);change().then(()=>{if(t.isConnected)t.value=getP(d.num)})}return}
+  if(d.sel){setP(d.sel,/\.d$/.test(d.sel)?+t.value:t.value);listN=divN=40;t.blur();change()}
+});
+document.querySelectorAll('dialog').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)x.close()}));
+$('share').onclick=async()=>{
+  const p=new URLSearchParams();for(const k of V[cur.key].share||[])if(k!=='own'||S.bt.s.includes('own'))p.set(k,JSON.stringify(S[k]));
+  const url=location.origin+location.pathname+'#/'+cur.path+([...p].length?'?'+p:'');
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'JPeaK Markets',url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link kopiert. Er zeigt genau diese Ansicht.')}catch(e){prompt('Link zum Kopieren:',url)}
+};
+addEventListener('hashchange',route);
+let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(redraw,80)});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);
+
+// ---------- Start ----------
+async function init(){
+  loadS();
+  try{
+    IDX=await get('index.json',true);META=IDX.series||[];
+    if(!META.length||!META[0].d)throw Object.assign(new Error('alt'),{alt:true});
+    const c={};for(const m of META)c[m.d]=(c[m.d]||0)+1;ASOF=Date.parse(Object.entries(c).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0][0]);
+    $('datatag').textContent='Stand '+fmtDay(ASOF);
+    if(Date.now()-ASOF>6*DAY){$('stale').hidden=false;$('stale').innerHTML='<b>Achtung, die Daten sind nicht mehr aktuell.</b> Der letzte Stand ist vom '+fmtDay(ASOF)+'. Die automatische Aktualisierung scheint zu stehen.'}
+  }catch(e){
+    fatal=true;META=[];$('datatag').textContent='Keine Daten';$('fatal').hidden=false;
+    $('fatal').innerHTML=(e.alt?'<b>Die Daten werden gerade umgestellt.</b><br>Die Seite ist neu, die Kursdateien sind noch alt. Nach der nächsten Aktualisierung passt es wieder, das dauert meist unter 15 Minuten.':'<b>Die Kursdaten konnten gerade nicht geladen werden.</b><br>Das liegt meist an einer kurzen Störung bei GitHub oder an deiner Internetverbindung. Bitte versuche es in ein paar Minuten noch einmal. Es werden bewusst keine Ersatz- oder Beispielzahlen gezeigt, damit du nichts Falsches liest.')+'<br><button type="button" class="btn" style="margin-top:10px" id="reload">Seite neu laden</button>';
+    $('reload').onclick=()=>location.reload();
+  }
+  sanitize();
+  if(!fatal)for(const k of ['crash','sai','rol','bt'])if(!metaOf(S[k].m))S[k].m=META[0].id;
+  route();
 }
 init();
 </script>
