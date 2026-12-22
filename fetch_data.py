@@ -31,6 +31,8 @@ from zoneinfo import ZoneInfo
 
 OUT = pathlib.Path(__file__).parent / "data"
 UA = "Mozilla/5.0 (compatible; jpeak-markets; private hobby project)"
+# Wikipedia, Wikidata und andere bitten um eine Kennung mit Kontaktadresse
+UA_OFFEN = "JPeaKMarkets/1.0 (https://github.com/JPK242527/Trading-Dashboard) python-urllib"
 FIRST_DAY = "1995-01-01"  # ältere Daten werden abgeschnitten (spart Platz)
 
 # (Gruppe, id, Anzeigename, Yahoo-Symbol, Währung, Dividenden)
@@ -358,6 +360,7 @@ Heavy Electrical Equipment=Energietechnik
 Home Furnishings=Einrichtung
 Home Improvement Retail=Baumärkte
 Homebuilding=Hausbau
+Homefurnishing Retail=Möbel und Einrichtung
 Hotel & Resort REITs=Hotelimmobilien
 Hotels, Resorts & Cruise Lines=Hotels und Kreuzfahrten
 Household Products=Haushaltswaren
@@ -436,7 +439,13 @@ def http(url, data=None, headers=None, tries=3, timeout=40):
     for attempt in range(tries):
         try:
             req = urllib.request.Request(
-                url, data=data, headers={"User-Agent": UA, "Accept": "*/*", **(headers or {})}
+                url,
+                data=data,
+                headers={
+                    "User-Agent": UA if "yahoo" in url else UA_OFFEN,
+                    "Accept": "*/*",
+                    **(headers or {}),
+                },
             )
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
@@ -455,22 +464,16 @@ def ts_of(day_str):
     return int(dt.datetime.fromisoformat(day_str + "T00:00:00+00:00").timestamp())
 
 
-def yahoo(symbol, start):
-    """Tageskurse ab start. Zwei Yahoo-Server im Wechsel."""
-    now = int(time.time()) + 86400
+def yahoo_teil(symbol, von, bis):
     path = (
         f"/v8/finance/chart/{urllib.parse.quote(symbol)}"
-        f"?period1={ts_of(start)}&period2={now}&interval=1d&events=div%7Csplit"
+        f"?period1={von}&period2={bis}&interval=1d&events=div%7Csplit"
     )
     last = None
     for host in ("query1", "query2", "query1"):
         try:
             raw = http(f"https://{host}.finance.yahoo.com{path}", tries=2)
-            res = json.loads(raw)["chart"]["result"][0]
-            gran = res.get("meta", {}).get("dataGranularity", "1d")
-            if gran != "1d":
-                raise ValueError(f"Yahoo liefert {gran} statt Tagesdaten")
-            return res
+            return json.loads(raw)["chart"]["result"][0]
         except urllib.error.HTTPError as e:
             last = e
             if e.code == 404:
@@ -478,6 +481,51 @@ def yahoo(symbol, start):
         except Exception as e:
             last = e
     raise last
+
+
+def ist_taeglich(res):
+    """Yahoo liefert bei langen Zeiträumen manchmal nur Monats- oder Quartalskurse."""
+    ts = res.get("timestamp") or []
+    if res.get("meta", {}).get("dataGranularity", "1d") != "1d":
+        return False
+    if len(ts) < 30:
+        return True
+    return statistics.median(b - a for a, b in zip(ts, ts[1:])) <= 4 * 86400
+
+
+def yahoo(symbol, start):
+    """Tageskurse ab start. Kommen keine Tageskurse, wird in Stücken von 5 Jahren geladen."""
+    von, bis = ts_of(start), int(time.time()) + 86400
+    res = yahoo_teil(symbol, von, bis)
+    if ist_taeglich(res):
+        return res
+    ganz = None
+    schritt = 5 * 366 * 86400
+    while von < bis:
+        try:
+            teil = yahoo_teil(symbol, von, min(von + schritt, bis))
+        except Exception:
+            teil = {}  # vor dem ersten Handelstag gibt es keine Daten
+        von += schritt
+        if not teil.get("timestamp"):
+            continue
+        if not ist_taeglich(teil):
+            raise ValueError("Yahoo liefert keine Tageskurse")
+        teil.setdefault("events", {})
+        if ganz is None:
+            ganz = teil
+            continue
+        n_alt, n_neu = len(ganz["timestamp"]), len(teil["timestamp"])
+        ganz["timestamp"] += teil["timestamp"]
+        for feld in ("open", "close"):
+            ganz["indicators"]["quote"][0][feld] += teil["indicators"]["quote"][0][feld]
+        a = (ganz["indicators"].get("adjclose") or [{}])[0].get("adjclose") or [None] * n_alt
+        b = (teil["indicators"].get("adjclose") or [{}])[0].get("adjclose") or [None] * n_neu
+        ganz["indicators"]["adjclose"] = [{"adjclose": a + b}]
+        ganz["events"].setdefault("dividends", {}).update(teil["events"].get("dividends") or {})
+    if ganz is None:
+        raise ValueError("keine Daten")
+    return ganz
 
 
 def tag(ts, zone=dt.timezone.utc):
@@ -533,6 +581,11 @@ def lies_csv(path):
                 out.append((r["Date"], float(r["Open"]), float(r["Close"]), float(a) if a else None))
             except (ValueError, KeyError, TypeError):
                 continue
+    # Dateien aus der ersten Version enthielten teils nur Monatskurse. Die zählen nicht als Bestand.
+    if len(out) > 30:
+        tage = [dt.date.fromisoformat(r[0]).toordinal() for r in out]
+        if statistics.median(b - a for a, b in zip(tage, tage[1:])) > 5:
+            return []
     return out
 
 
@@ -856,6 +909,23 @@ SPALTEN = {
 }
 
 
+def sp500_ersatz():
+    """Zweite Quelle für die S&P-500-Liste: offener Datensatz auf GitHub (aus Wikipedia, CC BY-SA 4.0)"""
+    raw = http(
+        "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+    ).decode("utf-8")
+    out = [
+        {
+            "s": r["Symbol"].strip().replace(".", "-"), "n": r["Security"], "sec": r["GICS Sector"],
+            "ind": r["GICS Sub-Industry"], "hq": r["Headquarters Location"], "f": r["Founded"],
+        }
+        for r in csv.DictReader(io.StringIO(raw))
+    ]
+    if not 480 <= len(out) <= 520:
+        raise ValueError(f"unerwartet {len(out)} Zeilen")
+    return out
+
+
 def universum(alt):
     """Alle Aktien und ETFs mit Stammdaten: {Symbol: {...}}"""
     u = {}
@@ -874,8 +944,16 @@ def universum(alt):
             print(f"OK     Liste {INDEXNAMEN[idx]}: {len(tab)} Werte")
         except Exception as e:
             print(f"FEHLER Liste {INDEXNAMEN[idx]}: {e}")
-            fehlt.append(idx)
-            continue
+            tab = None
+            if idx == "spx":
+                try:
+                    tab = sp500_ersatz()
+                    print(f"ERSATZ Liste S&P 500: {len(tab)} Werte vom GitHub-Datensatz")
+                except Exception as e2:
+                    print("       Ersatzliste klappt auch nicht:", e2)
+            if not tab:
+                fehlt.append(idx)
+                continue
         for e in tab:
             x = u.setdefault(e["s"], {"s": e["s"], "k": "A", "n": e["n"], "x": []})
             if idx not in x["x"]:
