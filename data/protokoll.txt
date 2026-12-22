@@ -1,0 +1,43 @@
+OK     Wechselkurse der EZB: 7163 Tage
+FEHLER MDAX (^MDAXI): Lieferung verdächtig (alt 7813 Zeilen bis 2026-12-22, neu 7812 bis 2026-12-21)
+FEHLER Euro Stoxx 50 (^STOXX50E): Lieferung verdächtig (alt 4948 Zeilen bis 2026-12-22, neu 4947 bis 2026-12-21)
+FEHLER DAX (^GDAXI): Lieferung verdächtig (alt 8106 Zeilen bis 2026-12-22, neu 8105 bis 2026-12-21)
+HINWEIS Dow Jones: keine Dividenden-Variante (beginnt erst 2026-12-22)
+OK     Dow Jones: 8047 Tage, letzter 2026-12-22
+HINWEIS Nasdaq 100: keine Dividenden-Variante (beginnt erst 2026-12-22)
+OK     Nasdaq 100: 8047 Tage, letzter 2026-12-22
+OK     Russell 2000: 8047 Tage, letzter 2026-12-22
+OK     S&P 500: 8047 Tage, letzter 2026-12-22
+OK     FTSE 100: 8078 Tage, letzter 2026-12-22
+OK     Nasdaq Composite: 8047 Tage, letzter 2026-12-22
+FEHLER SMI (Schweiz) (^SSMI): Lieferung verdächtig (alt 8030 Zeilen bis 2026-12-22, neu 8029 bis 2026-12-21)
+FEHLER CAC 40 (^FCHI): Lieferung verdächtig (alt 8145 Zeilen bis 2026-12-22, neu 8144 bis 2026-12-21)
+FEHLER MSCI World (EUR) (EUNL.DE): Lieferung verdächtig (alt 4377 Zeilen bis 2026-12-22, neu 4376 bis 2026-12-17)
+OK     Hang Seng: 7882 Tage, letzter 2026-12-21
+OK     Nikkei 225: 7838 Tage, letzter 2026-12-21
+OK     Welt gesamt (VT): 4652 Tage, letzter 2026-12-22
+OK     Schwellenländer (EEM): 5962 Tage, letzter 2026-12-22
+OK     US-Staatsanleihen (TLT): 6140 Tage, letzter 2026-12-22
+OK     Gold: 6604 Tage, letzter 2026-12-22
+OK     Firmenanleihen (LQD): 6140 Tage, letzter 2026-12-22
+OK     Platin: 6630 Tage, letzter 2026-12-22
+OK     Silber: 6605 Tage, letzter 2026-12-22
+OK     Kupfer: 6608 Tage, letzter 2026-12-22
+OK     Öl (Brent): 4830 Tage, letzter 2026-12-22
+OK     Öl (WTI): 6611 Tage, letzter 2026-12-22
+OK     Weizen: 6627 Tage, letzter 2026-12-22
+OK     Erdgas: 6609 Tage, letzter 2026-12-22
+OK     Bitcoin: 4480 Tage, letzter 2026-12-22
+OK     Ethereum: 3331 Tage, letzter 2026-12-22
+OK     Solana: 2448 Tage, letzter 2026-12-22
+OK     Euro / US-Dollar: 5983 Tage, letzter 2026-12-22
+OK     US-Dollar / Yen: 7817 Tage, letzter 2026-12-22
+OK     Euro / Franken: 6206 Tage, letzter 2026-12-22
+OK     Liste S&P 500: 503 Werte
+FEHLER Liste Nasdaq 100: Tabelle nicht gefunden
+ERSATZ Liste Nasdaq 100: 101 Werte vom GitHub-Datensatz
+FEHLER Liste Dow Jones: Tabelle nicht gefunden
+ERSATZ Liste Dow Jones: 30 Werte vom GitHub-Datensatz
+       ISIN bei 587, WKN bei 178 von 660 Aktien
+Aktien und ETFs: 677 von 677 geladen
+Fertig.
