@@ -1,38 +1,40 @@
 # Trading-Research-Dashboard
 
-Die Seite `index.html` testet Strategien auf Tageskursen. Ein kleiner Roboter
-(GitHub Actions) holt jeden Börsentag neue Kurse. Du musst nichts hochladen.
+Website mit vier Bereichen: Backtest (12 Strategien), Vergleich von Märkten,
+aktuelle Signale und die 20 besten/schlechtesten Aktien.
+Ein Roboter (GitHub Actions) holt montags bis freitags neue Kurse.
 
-## Einrichtung (einmalig, ca. 10 Minuten)
+## Dateien im Repository
 
-1. Kostenlosen Account auf github.com anlegen.
-2. Neues Repository erstellen: Name `trading-dashboard`, **Public**.
-3. Dateien hineinkopieren: `index.html`, `fetch_data.py`, `README.md`.
-   Über „Add file → Upload files“.
-4. Die Automatik anlegen: „Add file → Create new file“, als Name exakt
-   `.github/workflows/update.yml` eintippen und den Inhalt der
-   Datei `update.yml` aus diesem Paket einfügen. Dann „Commit changes“.
-5. Seite aktivieren: Settings → Pages → „Deploy from a branch“ →
-   Branch `main`, Ordner `/ (root)` → Save.
-6. Erste Daten holen: Reiter „Actions“ → „Daten aktualisieren“ →
-   „Run workflow“. Nach etwa einer Minute liegt ein Ordner `data` im Repository.
-7. Dein Dashboard: `https://DEIN-NAME.github.io/trading-dashboard/`
+- `index.html`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`,
+  `apple-touch-icon.png`: die Seite und ihr App-Symbol
+- `fetch_data.py`: holt die Kurse (Märkte und Aktien)
+- `.github/workflows/update.yml`: startet das Skript automatisch
+- `data/`: wird vom Roboter befüllt, nicht von Hand ändern
 
-Ab dann läuft die Aktualisierung automatisch Montag bis Freitag nach
-Börsenschluss. Oben auf der Seite steht „Live-Daten · Stand …“.
+## Neue Version einspielen
+
+1. Repository öffnen, Reiter **Code**, **Add file → Upload files**.
+2. Neue Dateien hineinziehen (gleiche Namen überschreiben die alten).
+3. **Commit changes**.
+4. Reiter **Actions → Daten aktualisieren → Run workflow**, damit sofort neue Daten geholt werden.
+5. Nach 1 bis 2 Minuten Seite mit Strg+F5 neu laden.
+
+## Neue Märkte oder Aktien
+
+- Märkte: in `fetch_data.py` bei `MARKETS` eine Zeile ergänzen,
+  z. B. `("Indizes", "dax40", "Neuer Index", "^SYMBOL")`.
+  Die Symbole findest du auf finance.yahoo.com.
+- Aktien: Der S&P 500 wird automatisch geladen. Für weitere Aktien
+  Symbole in die Liste `DAX40` eintragen.
 
 ## Wenn etwas hakt
 
-- Fehler „Permission denied“ beim Speichern: Settings → Actions → General →
-  Workflow permissions → „Read and write permissions“.
-- Seite zeigt „Demo-Daten“: Schritt 6 noch nicht gelaufen oder Pages noch nicht aktiv.
-- Kurse fehlen: Die Quelle (Yahoo Finance) ist inoffiziell und kann sich ändern.
-  Im Reiter „Actions“ siehst du dann eine Fehlermeldung.
+- Seite zeigt „Demo-Daten“: Automatik noch nicht gelaufen oder Seite noch nicht aktiv.
+- Roter Haken im Reiter Actions: Eintrag anklicken, Fehlermeldung ansehen.
+- „Permission denied“: Settings → Actions → General → Workflow permissions →
+  Read and write permissions.
+- Einzelne Märkte fehlen: Yahoo liefert manchmal nichts. Beim nächsten Lauf klappt es meist wieder.
 
-## Eigene Märkte hinzufügen
-
-In `fetch_data.py` unter `SERIES` eine Zeile ergänzen, z. B.
-`("sx5e", "Euro Stoxx 50", "^STOXX50E")`.
-
-Hinweis: Das ist ein Recherche-Werkzeug, keine Anlageberatung. Vergangene
-Ergebnisse sagen nichts über die Zukunft.
+Hinweis: Recherche-Werkzeug, keine Anlageberatung. Vergangene Ergebnisse
+sagen nichts über die Zukunft.
