@@ -30,6 +30,7 @@ jobs:
             kurse_live.py
             fetch_data.py
             data/aktien.json
+            data/*.csv
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
