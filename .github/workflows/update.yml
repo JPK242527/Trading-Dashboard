@@ -2,7 +2,10 @@ name: Daten aktualisieren
 
 on:
   schedule:
-    - cron: "30 22 * * 1-5"   # Mo-Fr, 22:30 UTC (nach US-Börsenschluss)
+    # Zeiten in UTC. Wer sie ändert, muss sie auch in fetch_data.py bei LAUF anpassen.
+    - cron: "20 9 * * 1-5"    # vormittags: Schlusskurse aus Asien
+    - cron: "5 17 * * 1-5"    # abends: Schlusskurse aus Europa
+    - cron: "30 22 * * 1-5"   # nachts: Schlusskurse aus den USA und alles Übrige
   workflow_dispatch:           # zusätzlich per Knopfdruck startbar
   push:                        # und automatisch, wenn das Skript geändert wurde
     paths:
@@ -28,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Kurse holen
+        env:
+          PLAN: ${{ github.event.schedule }}
         run: python -u fetch_data.py
       - name: Änderungen speichern
         run: |
