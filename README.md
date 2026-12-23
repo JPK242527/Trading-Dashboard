@@ -23,4 +23,4 @@ Actions → Daten aktualisieren → Run workflow
 - `data/protokoll.txt` zeigt, was beim letzten Lauf geklappt hat und was nicht
 
 ## Quellen
-Yahoo Finance (Kurse, Dividenden, Börsenwert), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia (Indexlisten), FinanceDatabase von Jeroen Bouma (Auswahl, MIT-Lizenz), Deutsche Börse (ISIN und WKN), SEC (Aktienzahl)
+Yahoo Finance (Kurse, Dividenden, Börsenwert), US-Stock-Symbols (Aktienzahl von US-Unternehmen), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia (Indexlisten), FinanceDatabase von Jeroen Bouma (Auswahl, MIT-Lizenz), Deutsche Börse (ISIN und WKN), SEC (Aktienzahl)

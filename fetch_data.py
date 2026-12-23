@@ -19,6 +19,7 @@ import datetime as dt
 import gzip
 import io
 import json
+import math
 import pathlib
 import re
 import statistics
@@ -648,6 +649,96 @@ def luecken_fuellen(rows, alt, offen=None):
     return [neu[d] for d in sorted(neu)]
 
 
+# ---------------------------------------------------------------------------
+# Fehlender Vortag: Yahoo reicht europäische Schlusskurse oft erst am nächsten Vormittag nach
+# ---------------------------------------------------------------------------
+EUROPA = {"DE", "F", "PA", "AS", "MI", "MC", "BR", "LS", "VI", "HE", "ST", "OL", "CO", "SW", "L", "IR", "WA", "AT"}
+OFFEN_HEILIGABEND = {"PA", "AS", "BR", "LS", "IR", "MC", "L"}  # hier wird am 24. und 31.12. halbtags gehandelt
+EUROPA_INDEX = {"^GDAXI", "^MDAXI", "^STOXX50E", "^FCHI", "^SSMI", "^FTSE"}
+VORTAG = {"an": False, "ergänzt": 0}
+
+
+def ostersonntag(j):
+    a, b, c = j % 19, j // 100, j % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    x = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * x) // 451
+    n = h + x - 7 * m + 114
+    return dt.date(j, n // 31, n % 31 + 1)
+
+
+def handelstag_davor(d, s="X.DE"):
+    """Letzter europäischer Handelstag vor dem Tag d"""
+    halb = s.rsplit(".", 1)[-1] in OFFEN_HEILIGABEND or s in ("^FCHI", "^FTSE", "^STOXX50E")
+    t = dt.date.fromisoformat(d)
+    while True:
+        t -= dt.timedelta(days=1)
+        o = ostersonntag(t.year)
+        frei = t in (o - dt.timedelta(days=2), o + dt.timedelta(days=1)) or \
+            (t.month, t.day) in ((1, 1), (5, 1), (12, 25), (12, 26)) or \
+            (not halb and (t.month, t.day) in ((12, 24), (12, 31)))
+        if t.weekday() < 5 and not frei:
+            return t.isoformat()
+
+
+def vortagesschluss(symbol):
+    """(Handelstag, Schlusskurs des Tages davor) aus den Kopfdaten der Tagesansicht"""
+    raw = http(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}"
+               "?range=1d&interval=1d", tries=2, timeout=20)
+    res = json.loads(raw)["chart"]["result"][0]
+    meta = res["meta"]
+    kurs = meta["chartPreviousClose"]
+    if meta.get("currency") in ("GBp", "GBX"):
+        kurs /= 100
+    return tag(meta["regularMarketTime"], zone_von(res)), kurs
+
+
+def vortag_pruefen():
+    """Gegenprobe an großen Werten: Stimmt der gemeldete Vortagesschluss mit der Kursliste überein?"""
+    gut = schlecht = 0
+    for s in ("AAPL", "MSFT", "JPM", "KO", "^GDAXI", "^FCHI", "^SSMI", "NESN.SW", "SAP.DE", "MC.PA"):
+        try:
+            sitzung, kurs = vortagesschluss(s)
+            res = yahoo_teil(s, int(time.time()) - 25 * 86400, int(time.time()) + 86400)
+            zone, q = zone_von(res), res["indicators"]["quote"][0]["close"]
+            davor = [c for t, c in zip(res["timestamp"], q) if c and tag(t, zone) == handelstag_davor(sitzung, s if s[0] == "^" or "." in s else "X.PA")]
+            if davor:
+                if abs(kurs / davor[0] - 1) < 0.0005:
+                    gut += 1
+                else:
+                    schlecht += 1
+        except Exception:
+            continue
+    VORTAG["an"] = gut >= 3 and schlecht <= gut // 4
+    print(f"{'OK    ' if VORTAG['an'] else 'HINWEIS'} Vortagesschluss: Gegenprobe {gut} richtig, {schlecht} falsch"
+          + ("" if VORTAG["an"] else ", wird nicht benutzt"))
+
+
+def vortag_nachholen(s, res, rows):
+    """Fehlt der Handelstag vor dem letzten bekannten, wird sein Schlusskurs ergänzt."""
+    if not VORTAG["an"] or len(rows) < 3 or not (s in EUROPA_INDEX or ("." in s and s.rsplit(".", 1)[1] in EUROPA)):
+        return rows
+    zeit = res.get("meta", {}).get("regularMarketTime")
+    if not zeit:
+        return rows
+    sitzung = res.get("offen") or tag(zeit, zone_von(res))
+    fehlt = handelstag_davor(sitzung, s)
+    davor = [r for r in rows[-6:] if r[0] < fehlt]
+    if any(r[0] == fehlt for r in rows[-6:]) or not davor or rows[-1][0] > sitzung \
+            or (dt.date.fromisoformat(fehlt) - dt.date.fromisoformat(davor[-1][0])).days > 12:
+        return rows
+    try:
+        tag2, kurs = vortagesschluss(s)
+    except Exception:
+        return rows
+    _, _, c, a = davor[-1]
+    # Gleicher Kurs heißt meist: Auch die Kopfdaten kennen den fehlenden Tag nicht
+    if tag2 != sitzung or not kurs or abs(kurs / c - 1) < 1e-6 or abs(kurs / c - 1) > 0.25:
+        return rows
+    VORTAG["ergänzt"] += 1
+    return sorted(rows + [(fehlt, c, kurs, kurs * a / c if a else None)], key=lambda r: r[0])
+
+
 KALENDER = []  # Handelstage des DAX, um Lücken bei deutschen Werten zu erkennen
 
 
@@ -846,7 +937,7 @@ def do_market(m):
         rows = zeilen(res)
         if len(rows) < 100:
             raise ValueError("zu wenige Zeilen")
-        rows = luecken_fuellen(rows, alt, res.get("offen"))
+        rows = vortag_nachholen(symbol, res, luecken_fuellen(rows, alt, res.get("offen")))
         if res.get("offen"):  # der laufende Tag zählt noch nicht als Schlusskurs
             alt = [r for r in alt if r[0] < res["offen"]]
         # Schutz: Eine verkürzte oder ältere Lieferung darf die gute Datei nicht überschreiben
@@ -1480,22 +1571,56 @@ def yahoo_kennzahlen(symbole):
     return out
 
 
+YAHOO_ARTEN = ("trailingMarketCap", "quarterlyMarketCap", "trailingPeRatio", "quarterlyPeRatio",
+               "quarterlyOrdinarySharesNumber", "annualOrdinarySharesNumber")
+PROBEN = []  # erste Antworten ohne brauchbaren Inhalt, für das Protokoll
+
+
 def yahoo_einzeln(s):
-    """Börsenwert und KGV eines Wertes aus der Yahoo-Zeitreihe (zweiter Weg)"""
+    """Börsenwert, KGV und Aktienzahl eines Wertes aus den Yahoo-Zeitreihen, je mit Stichtag"""
     jetzt = int(time.time())
-    raw = http(
-        "https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
-        f"{urllib.parse.quote(s)}?symbol={urllib.parse.quote(s)}&type=trailingMarketCap%2CtrailingPeRatio"
-        f"&period1={jetzt - 40 * 86400}&period2={jetzt}", tries=2, timeout=20)
+    basis = ("https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
+             f"{urllib.parse.quote(s)}?symbol={urllib.parse.quote(s)}")
+    zeitraum = f"&period1={jetzt - 550 * 86400}&period2={jetzt + 86400}"
+    raw = http(basis + "&type=" + ",".join(YAHOO_ARTEN) + zeitraum, tries=2, timeout=20)
     out = {}
-    for r in json.loads(raw)["timeseries"]["result"]:
-        for art, ziel in (("trailingMarketCap", "marketCap"), ("trailingPeRatio", "trailingPE")):
-            werte = [x for x in r.get(art) or [] if x and (x.get("reportedValue") or {}).get("raw")]
-            if werte:
-                out[ziel] = werte[-1]["reportedValue"]["raw"]
-                out["tag"] = werte[-1].get("asOfDate", "")
-                if art == "trailingMarketCap":
-                    out["currency"] = werte[-1].get("currencyCode")
+    for r in (json.loads(raw).get("timeseries") or {}).get("result") or []:
+        for art in YAHOO_ARTEN:
+            ziel = "me" if "MarketCap" in art else "pe" if "PeRatio" in art else "n"
+            for x in r.get(art) or []:
+                wert = ((x or {}).get("reportedValue") or {}).get("raw")
+                if wert and x.get("asOfDate", "") > out.get(ziel, ("", 0))[0]:
+                    out[ziel] = (x["asOfDate"], wert, x.get("currencyCode"))
+    if "me" not in out and "n" not in out:  # zweiter Versuch: Zahl der ausstehenden Aktien
+        r = ((json.loads(http(basis + zeitraum, tries=2, timeout=20)).get("timeseries") or {}).get("result") or [{}])[0]
+        if r.get("shares_out") and r.get("timestamp"):
+            t, n = max(zip(r["timestamp"], r["shares_out"]))
+            out["n"] = (tag(t), n, None)
+    if not out and len(PROBEN) < 4:
+        PROBEN.append(f"{s}: {raw[:260].decode('utf-8', 'replace')}")
+    return out
+
+
+US_LISTEN = "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/{0}/{0}_full_tickers.json"
+
+
+def us_aktienzahl():
+    """Aktienzahl aller an den US-Börsen notierten Firmen: {Symbol: (Kurs, Aktienzahl)}
+
+    Der offene Datensatz enthält je Firma Kurs und Börsenwert vom selben Tag. Daraus ergibt sich die Zahl
+    der Aktien, die sich nur langsam ändert. Mit dem eigenen Schlusskurs wird daraus der aktuelle Börsenwert.
+    """
+    out = {}
+    for boerse in ("nyse", "nasdaq", "amex"):
+        for z in json.loads(http(US_LISTEN.format(boerse), timeout=60)):
+            try:
+                kurs, wert = float(z["lastsale"].strip("$ ").replace(",", "")), float(z["marketCap"] or 0)
+            except (ValueError, KeyError, AttributeError, TypeError):
+                continue
+            if kurs > 0 and wert > 0:
+                out[z["symbol"].strip().replace("/", "-")] = (kurs, wert / kurs)
+    if len(out) < 3000:
+        raise ValueError(f"nur {len(out)} Werte")
     return out
 
 
@@ -1538,24 +1663,92 @@ def euro_je(cur):
     return None
 
 
+def kurs_am(verlauf, tag_):
+    """Schlusskurs am Stichtag oder am letzten Handelstag davor"""
+    w, t = verlauf
+    for reihe in (t, w):
+        treffer = [c for d, c, *_ in reihe if d <= tag_]
+        if treffer:
+            return treffer[-1]
+    return None
+
+
+def passt_zur_klasse(e, mio_usd):
+    """Gegenprobe mit der Größenklasse der Datenbank: höchstens eine Klasse Abstand"""
+    return e.get("g", -1) < 0 or abs(groesse_von(mio_usd) - e["g"]) <= 1
+
+
+def wert_aus_yahoo(e, y, usd):
+    """Börsenwert in Mio. Euro zum aktuellen Kurs aus Marktwert oder Aktienzahl, dazu das KGV"""
+    w, t, _ = alter_verlauf(e["s"])
+    verlauf, kurs_f = (w, t), euro_je(e.get("c"))
+    grenze = (heute() - dt.timedelta(days=200)).isoformat()
+    aus_zahl = None
+    if "n" in y and kurs_f:
+        aus_zahl = y["n"][1] * e["p"] / 1e6 / kurs_f
+        if not passt_zur_klasse(e, aus_zahl * usd):
+            aus_zahl = None
+    me = None
+    if "me" in y and y["me"][0] > grenze:
+        stichtag, roh, code = y["me"]
+        damals = kurs_am(verlauf, stichtag)
+        if damals:
+            moeglich = []
+            for cur, teiler in {(code or e.get("c"), 1), (e.get("c"), 1), (e.get("c"), 100 if e.get("c") == "GBP" else 1)}:
+                f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(cur, cur))
+                if f:
+                    x = roh / teiler / 1e6 / f * e["p"] / damals
+                    if passt_zur_klasse(e, x * usd):
+                        # Ohne Aktienzahl zum Vergleich gilt die gemeldete Währung
+                        abstand = abs(math.log(x / aus_zahl)) if aus_zahl else (cur != (code or e.get("c"))) + 2 * (teiler > 1)
+                        moeglich.append((abstand, x))
+            if moeglich:
+                me = min(moeglich)[1]
+    pe = None
+    if "pe" in y and y["pe"][0] > grenze:
+        damals = kurs_am(verlauf, y["pe"][0])
+        if damals:
+            pe = y["pe"][1] * e["p"] / damals
+            if e.get("c") == "GBP" and pe > 150:  # Pence und Pfund vermischt
+                pe = None
+    return me or aus_zahl, pe
+
+
 def boersenwerte(eintraege, alt, kern):
     """Ergänzt me (Börsenwert oder Fondsvolumen in Mio. Euro), pe (KGV) und g (Größenklasse).
 
     1. Weg: Yahoo-Kurszeilen für alle Werte auf einmal.
-    2. Weg: Yahoo-Zeitreihe einzeln, zuerst alle Hauptwerte, dann reihum die übrigen Aktien.
-    3. Weg: Aktienzahl der US-Börsenaufsicht mal aktueller Kurs.
+    2. Weg: Aktienzahl der US-börsennotierten Firmen aus einem offenen Datensatz mal aktueller Kurs.
+    3. Weg: Yahoo-Zeitreihen einzeln, täglich für die Hauptwerte, reihum für die übrigen Aktien.
+    4. Weg: Aktienzahl der US-Börsenaufsicht, nur falls der zweite Weg ausfällt.
     Bleibt alles aus, wird der letzte bekannte Wert mit dem neuen Kurs fortgeschrieben.
     """
+    usd = euro_je("USD") or 1.1
     try:
         yq = yahoo_kennzahlen([e["s"] for e in eintraege])
         print(f"OK     Börsenwerte von Yahoo: {len(yq)} Werte")
     except Exception as e:
         yq = {}
-        print("HINWEIS Börsenwerte von Yahoo nicht verfügbar:", e)
+        print("HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar:", e)
+    us, sec = {}, {}
+    try:
+        us = us_aktienzahl()
+        print(f"OK     Aktienzahl der US-Börsen: {len(us)} Firmen")
+    except Exception as e:
+        print("HINWEIS Aktienzahl der US-Börsen nicht verfügbar:", e)
+        try:
+            sec = sec_aktienzahl()
+            print(f"OK     Aktienzahl von der SEC: {len(sec)} US-Unternehmen")
+        except Exception as e2:
+            print("HINWEIS SEC nicht verfügbar:", e2)
+
+    # Einzelabfragen: Hauptwerte immer, übrige jeden vierten Tag. Dazwischen wird mit dem Kurs fortgeschrieben.
     fehlt = [e for e in eintraege if e["k"] == "A" and not yq.get(e["s"], {}).get("marketCap")]
-    fehlt.sort(key=lambda e: (e["s"] not in kern, alt.get(e["s"], {}).get("md", ""), -e.get("g", -1)))
-    nachholen = [e for e in fehlt if e["s"] in kern or alt.get(e["s"], {}).get("md", "")
-                 < (heute() - dt.timedelta(days=6)).isoformat()]
+    weit = [e for e in fehlt if e["s"] not in kern]
+    erst = sum("pe" in alt.get(e["s"], {}) for e in weit) < 0.1 * len(weit)
+    nachholen = [e for e in fehlt if e["s"] in kern or erst or streuung(e["s"], 4) == 0]
+    nachholen.sort(key=lambda e: (e["s"] not in kern, e.get("c") == "USD", -e.get("g", -1), streuung(e["s"], 997)))
+    fehler = {}
 
     def einzeln(e):
         grenze = 30 if e["s"] in kern else 27
@@ -1563,35 +1756,50 @@ def boersenwerte(eintraege, alt, kern):
             return e["s"], None
         try:
             return e["s"], yahoo_einzeln(e["s"])
-        except Exception:
+        except Exception as ex_:
+            fehler[str(ex_)[:60]] = fehler.get(str(ex_)[:60], 0) + 1
             return e["s"], None
 
+    einz = {}
     if nachholen:
         with ThreadPoolExecutor(max_workers=8) as ex:
-            einz = {s: r for s, r in ex.map(einzeln, nachholen) if r and r.get("marketCap")}
-        yq.update(einz)
-        print(f"OK     Börsenwerte einzeln: {len(einz)} von {len(nachholen)}")
-    sec = {}
-    if any(e["k"] == "A" and e.get("c") == "USD" and not yq.get(e["s"], {}).get("marketCap") for e in eintraege):
-        try:
-            sec = sec_aktienzahl()
-            print(f"OK     Aktienzahl von der SEC: {len(sec)} US-Unternehmen")
-        except Exception as e:
-            print("HINWEIS SEC nicht verfügbar:", e)
-    usd = euro_je("USD")
+            einz = {s: r for s, r in ex.map(einzeln, nachholen) if r is not None}
+        zahl = {f: sum(f in r for r in einz.values()) for f in ("me", "n", "pe")}
+        print(f"{'OK    ' if zahl['me'] + zahl['n'] else 'HINWEIS'} Kennzahlen einzeln: {len(nachholen)} gefragt, "
+              f"{zahl['me']} × Börsenwert, {zahl['n']} × Aktienzahl, {zahl['pe']} × KGV")
+        tage = sorted(r["me"][0] for r in einz.values() if "me" in r)
+        if tage:
+            print(f"       Stichtage der Börsenwerte: {tage[0]} bis {tage[-1]}, Mitte {tage[len(tage) // 2]}")
+        for f, n in sorted(fehler.items(), key=lambda x: -x[1])[:4]:
+            print(f"       {n} × {f}")
+        for p in PROBEN:
+            print("       leer:", p)
+
     jetzt, zu_alt = heute().isoformat(), (heute() - dt.timedelta(days=120)).isoformat()
+    abw = []
     for e in eintraege:
-        q, me, stand = yq.get(e["s"], {}), None, jetzt
-        if e["k"] == "A" and q.get("marketCap"):
-            f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(q.get("currency"), q.get("currency")))
-            me = q["marketCap"] / 1e6 / f if f else None
-        elif e["k"] == "E" and q.get("netAssets"):
+        q, me, pe, stand = yq.get(e["s"], {}), None, None, jetzt
+        y = einz.get(e["s"])
+        if e["k"] == "A":
+            me_y, pe = wert_aus_yahoo(e, y, usd) if y else (None, None)
+            if q.get("marketCap"):
+                f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(q.get("currency"), q.get("currency")))
+                me, pe = q["marketCap"] / 1e6 / f if f else None, q.get("trailingPE")
+            if me is None and e.get("c") == "USD" and "." not in e["s"]:
+                if e["s"] in us and 0.4 < e["p"] / us[e["s"]][0] < 2.5:
+                    mio = us[e["s"]][1] * e["p"] / 1e6
+                elif e["s"] in sec:
+                    mio = sec[e["s"]] * e["p"] / 1e6
+                else:
+                    mio = None
+                if mio and passt_zur_klasse(e, mio):
+                    me = mio / usd
+                    if me_y:
+                        abw.append(abs(me_y / me - 1))
+            me = me or me_y
+        elif q.get("netAssets"):
             f = euro_je(q.get("currency"))
             me = q["netAssets"] / 1e6 / f if f else None
-        elif e["s"] in sec and e.get("c") == "USD" and usd:
-            mio = sec[e["s"]] * e["p"] / 1e6
-            if e.get("g", -1) < 0 or abs(groesse_von(mio) - e["g"]) <= 1:  # Gegenprobe
-                me = mio / usd
         a = alt.get(e["s"], {})
         if me is None and a.get("me") and a.get("p") and a.get("md", "") > zu_alt:
             me = a["me"] * e["p"] / a["p"]  # alter Wert, mit dem Kurs fortgeschrieben
@@ -1599,19 +1807,22 @@ def boersenwerte(eintraege, alt, kern):
         if me and me > 0:
             e["me"] = float(f"{me:.4g}")
             e["md"] = stand
-            if e["k"] == "A" and usd:
+            if e["k"] == "A":
                 e["g"] = groesse_von(me * usd)
-        pe = q.get("trailingPE")
+        if e["k"] == "A" and pe is None and y is None and not q and a.get("pe") and a.get("p"):
+            pe = a["pe"] * e["p"] / a["p"]
         if e["k"] == "A" and pe and 0 < pe < 2000:
             e["pe"] = round(pe, 1)
-        elif e["k"] == "A" and not q and a.get("pe") and a.get("p") and stand != jetzt:
-            e["pe"] = round(a["pe"] * e["p"] / a["p"], 1)
         if e.get("g", 0) < 0:
             e.pop("g")
+    if len(abw) > 20:
+        print(f"       Gegenprobe US-Börsenwerte mit Yahoo: mittlere Abweichung {statistics.median(abw) * 100:.1f} %, "
+              f"über 15 % bei {sum(x > 0.15 for x in abw)} von {len(abw)}")
     a = [e for e in eintraege if e["k"] == "A"]
-    k = [e for e in a if e["s"] in kern]
-    print(f"       Börsenwert bei {sum('me' in e for e in k)} von {len(k)} Hauptwerten und "
-          f"{sum('me' in e for e in a) - sum('me' in e for e in k)} von {len(a) - len(k)} weiteren Aktien")
+    for name, teil in (("Hauptwerten", [e for e in a if e["s"] in kern]), ("weiteren Aktien", [e for e in a if e["s"] not in kern])):
+        aus = [e for e in teil if not (e.get("c") == "USD" and "." not in e["s"])]
+        print(f"       Börsenwert bei {sum('me' in e for e in teil)} von {len(teil)} {name}, davon außerhalb der USA "
+              f"{sum('me' in e for e in aus)} von {len(aus)}. KGV bei {sum('pe' in e for e in teil)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -1750,7 +1961,7 @@ def do_stock(e, kern=True):
             abw = [abs(r[2] / bekannt[r[0]] - 1) for r in neu if r[0] in bekannt]
             split = (res.get("events") or {}).get("splits")
             if len(abw) >= 5 and statistics.median(abw) < 0.005 and not split:
-                neu = luecken_fuellen(neu, t_alt, res.get("offen"))
+                neu = vortag_nachholen(s, res, luecken_fuellen(neu, t_alt, res.get("offen")))
                 tage = [r for r in t_alt if r[0] < neu[0][0]] + neu
                 rows = [r for r in w_alt if r[0] < tage[0][0]] + tage
                 div = [x for x in div_alt if x[0] < neu[0][0]] + [x for x in dividendenliste(res) if x[0] >= neu[0][0]]
@@ -1758,7 +1969,7 @@ def do_stock(e, kern=True):
                 frisch = True
         if frisch:
             res = lade_yahoo(s, (heute() - dt.timedelta(days=3660)).isoformat())
-            tage = rows = luecken_fuellen(zeilen(res), t_alt, res.get("offen"))
+            tage = rows = vortag_nachholen(s, res, luecken_fuellen(zeilen(res), t_alt, res.get("offen")))
             div = dividendenliste(res)
         if len(rows) < 12:
             raise ValueError("zu wenige Daten")
@@ -1766,7 +1977,7 @@ def do_stock(e, kern=True):
         k = kennzahlen(rows)
         for weg in ("spark", "hi", "lo"):
             k.pop(weg)
-        if s.endswith(".DE"):
+        if "." in s and s.rsplit(".", 1)[1] in EUROPA:
             tagesveraenderung_pruefen(k, rows[-2][0])
         eintrag = {f: e[f] for f in FELDER if e.get(f) not in (None, "", [])}
         if eintrag.get("n") in (None, s):
@@ -1985,6 +2196,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "aktien").mkdir(exist_ok=True)
     fx = do_fx()
+    vortag_pruefen()
     with ThreadPoolExecutor(max_workers=5) as ex:
         series = [s for s in ex.map(do_market, MARKETS) if s]
     if not series:
@@ -2018,6 +2230,7 @@ def main():
             for datei in (OUT / "aktien").glob("*.json"):
                 if datei.stem not in behalten:
                     datei.unlink()
+    print(f"       Fehlender Vortag nachgeholt: {VORTAG['ergänzt']} Mal")
     index["aktien"] = bool(kern)
     index["weitere"] = len(weitere) if weitere else len(alt_w)
     index.pop("asof", None)
