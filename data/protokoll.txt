@@ -2,50 +2,51 @@ Lauf: alles
 OK     Wechselkurse der EZB: 7163 Tage
 OK     Vortagesschluss: Gegenprobe 7 richtig, 0 falsch
 OK     Euro Stoxx 50: 4948 Tage, letzter 2026-12-22
-OK     MDAX: 7813 Tage, letzter 2026-12-22
 OK     DAX: 8106 Tage, letzter 2026-12-22
+OK     MDAX: 7813 Tage, letzter 2026-12-22
+OK     S&P 500: 8047 Tage, letzter 2026-12-22
 HINWEIS Dow Jones: keine Dividenden-Variante (beginnt erst 2026-12-22)
 OK     Dow Jones: 8047 Tage, letzter 2026-12-22
-OK     S&P 500: 8047 Tage, letzter 2026-12-22
-HINWEIS Nasdaq 100: keine Dividenden-Variante (beginnt erst 2026-12-22)
-OK     Nasdaq 100: 8047 Tage, letzter 2026-12-22
 OK     Russell 2000: 8047 Tage, letzter 2026-12-22
 OK     Nasdaq Composite: 8047 Tage, letzter 2026-12-22
+HINWEIS Nasdaq 100: keine Dividenden-Variante (beginnt erst 2026-12-22)
+OK     Nasdaq 100: 8047 Tage, letzter 2026-12-22
 OK     FTSE 100: 8078 Tage, letzter 2026-12-22
 OK     CAC 40: 8145 Tage, letzter 2026-12-22
-OK     SMI (Schweiz): 8030 Tage, letzter 2026-12-22OK     MSCI World (EUR): 4377 Tage, letzter 2026-12-22
-
 OK     Nikkei 225: 7839 Tage, letzter 2026-12-23
+OK     SMI (Schweiz): 8030 Tage, letzter 2026-12-22
+OK     MSCI World (EUR): 4377 Tage, letzter 2026-12-22
 OK     Welt gesamt (VT): 4652 Tage, letzter 2026-12-22
-OK     Schwellenländer (EEM): 5962 Tage, letzter 2026-12-22
 OK     Hang Seng: 7883 Tage, letzter 2026-12-23
+OK     Schwellenländer (EEM): 5962 Tage, letzter 2026-12-22
 OK     Gold: 6605 Tage, letzter 2026-12-23
-OK     US-Staatsanleihen (TLT): 6140 Tage, letzter 2026-12-22
 OK     Firmenanleihen (LQD): 6140 Tage, letzter 2026-12-22
-OK     Platin: 6631 Tage, letzter 2026-12-23
 OK     Silber: 6606 Tage, letzter 2026-12-23
-OK     Öl (Brent): 4831 Tage, letzter 2026-12-23
-OK     Öl (WTI): 6612 Tage, letzter 2026-12-23
+OK     US-Staatsanleihen (TLT): 6140 Tage, letzter 2026-12-22
+OK     Platin: 6631 Tage, letzter 2026-12-23
 OK     Kupfer: 6609 Tage, letzter 2026-12-23
+OK     Öl (WTI): 6612 Tage, letzter 2026-12-23
+OK     Öl (Brent): 4831 Tage, letzter 2026-12-23
 OK     Weizen: 6628 Tage, letzter 2026-12-23
 OK     Erdgas: 6610 Tage, letzter 2026-12-23
-OK     Solana: 2449 Tage, letzter 2026-12-23
 OK     Ethereum: 3332 Tage, letzter 2026-12-23
 OK     Bitcoin: 4481 Tage, letzter 2026-12-23
-OK     BNB: 3332 Tage, letzter 2026-12-23
+OK     Solana: 2449 Tage, letzter 2026-12-23
 OK     XRP: 3332 Tage, letzter 2026-12-23
 OK     Dogecoin: 3332 Tage, letzter 2026-12-23
+OK     BNB: 3332 Tage, letzter 2026-12-23
 OK     Cardano: 3332 Tage, letzter 2026-12-23
 OK     Euro / US-Dollar: 5984 Tage, letzter 2026-12-23
-OK     Euro / Franken: 6207 Tage, letzter 2026-12-23
 OK     US-Dollar / Yen: 7818 Tage, letzter 2026-12-23
+OK     Euro / Franken: 6207 Tage, letzter 2026-12-23
 OK     Liste S&P 500: 503 Werte
 FEHLER Liste Nasdaq 100: Tabelle nicht gefunden
 ERSATZ Liste Nasdaq 100: 101 Werte vom GitHub-Datensatz
 FEHLER Liste Dow Jones: Tabelle nicht gefunden
 ERSATZ Liste Dow Jones: 30 Werte vom GitHub-Datensatz
 Hauptwerte: 677 von 677 geladen, 0 aus dem letzten Lauf
-Weitere Werte: 9220 geladen, 1 ohne Daten, 0 für den nächsten Lauf übrig, 0 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9219 in der Übersicht
+Weitere Werte: 9188 geladen, 33 ohne Daten, 0 für den nächsten Lauf übrig, 0 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9219 in der Übersicht
+       32 × zu wenige Daten: ACMR.DE, AELE.DE, ANSQ.DE, ASPT.DE, AWOR.DE, AZC0.DE, BGX.DE, BTCE.DE, DZGB.DE, ECDC.DE, ERW.DE, ESAC.DE
        1 × 'timestamp': FITBI
 HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar: HTTP Error 429: Too Many Requests
 OK     Aktienzahl der US-Börsen: 5813 Firmen
@@ -60,4 +61,5 @@ OK     Kennzahlen einzeln: 2141 gefragt, 0 × Börsenwert, 2135 × Aktienzahl, 1
        Börsenwert bei 660 von 660 Hauptwerten, davon außerhalb der USA 142 von 142. KGV bei 630.
        Börsenwert bei 5753 von 5799 weiteren Aktien, davon außerhalb der USA 2419 von 2455. KGV bei 3226.
        Fehlender Vortag nachgeholt: 0 Mal
-Fertig nach 2.2 Minuten.
+       Kursverläufe berichtigt: 27 × falsche Einheit, 48 × andere Stufen, 184 × einzelner falscher Tag, 184 × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)
+Fertig nach 3.7 Minuten.
