@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JPeaK Markets">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -34,6 +34,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 header{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 header h1{font-size:21px;margin:0;line-height:1.15;letter-spacing:-.01em}
+/* Als App auf dem iPhone: Eine feste Leiste am oberen Rand verhindert, dass iOS den Seitenanfang weichzeichnet.
+   Ältere Symbole auf dem Home-Bildschirm zeichnen immer weich, dort rückt die Seite ein Stück nach unten. */
+.rand{display:none}
+.app .rand{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),11px);background:var(--bg);z-index:25}
+.app main{padding-top:calc(12px + env(safe-area-inset-top) + min(28px,env(safe-area-inset-top)))}
 .logo{flex:none;display:block;width:44px;height:44px;border-radius:11px;background:#14181f;box-shadow:0 0 0 1px var(--bd);overflow:hidden}
 .logo svg{display:block;width:100%;height:100%}
 .marke{flex:1;min-width:0}
@@ -225,6 +230,7 @@ footer{font-size:12.5px;color:var(--mu);margin-top:18px}
 </style>
 </head>
 <body>
+<div class="rand" aria-hidden="true"></div>
 <main>
 <header>
   <a class="logo" href="#/start" tabindex="-1" aria-hidden="true"><svg viewBox="36 26 440 440"><g fill="#34d399"><rect x="84" y="369" width="37" height="41" rx="9"/><rect x="161" y="348" width="37" height="62" rx="9"/><rect x="238" y="359" width="37" height="51" rx="9"/><rect x="315" y="323" width="37" height="87" rx="9"/><rect x="392" y="302" width="37" height="108" rx="9"/></g><path d="M102 297 184 215l72 41 82-113 72-41" fill="none" stroke="#60a5fa" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><circle cx="410" cy="102" r="23" fill="#34d399"/></svg></a>
@@ -257,8 +263,10 @@ const cls=x=>x==null?'':x<0?'neg':'pos';
 const SYMB={EUR:'€',USD:'$',CHF:'CHF',GBP:'£',JPY:'¥',HKD:'HK$'};
 // Börsenwert: me ist in Mio. Euro
 const gross=m=>m==null?'–':m>=1e6?num(m/1e6,2)+' Bio. €':m>=1000?num(m/1000,m>=1e5?0:1)+' Mrd. €':m>=1?num(m,0)+' Mio. €':'unter 1 Mio. €';
-const geld=(x,cur='EUR',d=0)=>x==null||!isFinite(x)?'–':num(x,d)+' '+(SYMB[cur]||cur||'Punkte');
-const kurs=(x,cur)=>x==null?'–':num(x,x<1?4:x<10?3:x<10000?2:0)+(cur?' '+(SYMB[cur]||cur):'');
+// Kürzel fremder Währungen nur übernehmen, wenn sie wie eines aussehen
+const wz=c=>SYMB[c]||(/^[A-Za-z]{2,4}$/.test(c)?c:'');
+const geld=(x,cur='EUR',d=0)=>x==null||!isFinite(x)?'–':num(x,d)+' '+(wz(cur)||'Punkte');
+const kurs=(x,cur)=>x==null?'–':num(x,x<1?4:x<10?3:x<10000?2:0)+(cur&&wz(cur)?' '+wz(cur):'');
 const DAY=864e5,YEAR=365.25*DAY;
 const fmtDay=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 const fmtMon=t=>new Date(t).toLocaleDateString('de-DE',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -1646,6 +1654,7 @@ setInterval(()=>{if(!document.hidden)frischeKurse()},3e5);
 
 // ---------- Start ----------
 async function init(){
+  if(navigator.standalone)document.documentElement.classList.add('app');
   loadS();
   const lv=getLive().catch(()=>false);
   try{
