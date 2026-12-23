@@ -6,6 +6,7 @@ Private Webseite zum Nachschlagen und Durchrechnen: Märkte, Aktien, Dividenden,
 - `index.html`: die komplette Seite
 - `fetch_data.py`: holt die Daten und legt sie im Ordner `data/` ab
 - `.github/workflows/update.yml`: startet das Skript montags bis freitags dreimal am Tag (vormittags Asien, abends Europa, nachts USA und alles Übrige), außerdem nach jeder Änderung am Skript
+- `zinsen.py`: holt Leitzins, Bankzinsen, Inflation und Bundesanleihe für die Lasche „Zinsen“ (`data/zinsen.json`). Läuft vor `fetch_data.py` mit und darf ausfallen, ohne die Kurse zu stören. `data/zinsen_protokoll.txt` zeigt, was geklappt hat.
 - `news.py`: sammelt Überschriften amtlicher Meldungen für die Lasche „News“
 - `kurse_live.py`: holt während des Handels aktuelle Kurse und Eröffnungskurse für alle Märkte und die Hauptwerte
 - `.github/workflows/news.yml`: startet `kurse_live.py` und `news.py` werktags mehrmals in der Stunde und speichert `live.json` und `news.json` im Zweig `news`. GitHub lässt oft einzelne Starts aus oder verschiebt sie.
@@ -19,6 +20,9 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News u
 - Änderung in DAX, MDAX, Euro Stoxx 50 oder SMI: Zeile in `FIRMEN` anpassen (S&P 500, Nasdaq 100 und Dow Jones kommen automatisch von Wikipedia)
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
+## Steuern und Einlagensicherung
+Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
+
 ## Termine
 Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMINE` und `const FREI`. Ende 2027 müssen die neuen Kalender eingetragen werden.
 
@@ -29,4 +33,4 @@ Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMIN
 - `data/protokoll.txt` zeigt, was beim letzten Lauf geklappt hat und was nicht
 
 ## Quellen
-Yahoo Finance (Kurse, Dividenden, Börsenwert), US-Stock-Symbols (Aktienzahl von US-Unternehmen), EZB, Bundesbank, Fed und Destatis (amtliche Meldungen), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia (Indexlisten), FinanceDatabase von Jeroen Bouma (Auswahl, MIT-Lizenz), Deutsche Börse (ISIN und WKN), SEC (Aktienzahl)
+Yahoo Finance (Kurse, Dividenden, Börsenwert), US-Stock-Symbols (Aktienzahl von US-Unternehmen), EZB, Bundesbank, Fed und Destatis (amtliche Meldungen), EZB und Bundesbank (Zinsen, Bundesanleihe und Verbraucherpreise von Destatis), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia (Indexlisten), FinanceDatabase von Jeroen Bouma (Auswahl, MIT-Lizenz), Deutsche Börse (ISIN und WKN), SEC (Aktienzahl)

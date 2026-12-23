@@ -187,6 +187,29 @@ a.chip{text-decoration:none}
 .cols i{display:block;border-radius:3px 3px 0 0;margin:0 1px}
 .cols .d i{border-radius:0 0 3px 3px}
 .cols em{font-style:normal;font-size:10.5px;color:var(--tx);white-space:nowrap;line-height:1.35}
+/* Zinsen: antippbare Zeilen, Zinsfeld mit Vergleichswerten */
+.zl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:11px 0 11px 10px;box-shadow:inset 3px 0 0 transparent}
+.zl button:last-child{border-bottom:0}
+.zl button[aria-pressed=true]{box-shadow:inset 3px 0 0 var(--ac)}
+.zl b{display:block;font-size:15px;font-weight:650;line-height:1.25}
+.zl small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35;margin-top:2px}
+.zl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zl .r b{font-size:19px;line-height:1.1}
+.zf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+@media(min-width:700px){.zf{grid-template-columns:220px minmax(0,1fr);gap:14px}}
+/* DAX-Kacheln */
+:root{--kg:10,112,70;--kr:178,38,34;--k0:#e4e8ee}
+@media(prefers-color-scheme:dark){:root{--kg:18,126,80;--kr:190,48,46;--k0:#262c36}}
+.ka{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+@media(max-width:350px){.ka{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px){.ka{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}}
+.ka a{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;height:52px;border-radius:7px;text-decoration:none;color:var(--tx);background:linear-gradient(rgba(var(--c),var(--a)),rgba(var(--c),var(--a))),var(--k0);overflow:hidden}
+.ka .g{--c:var(--kg)}.ka .r{--c:var(--kr)}.ka .h{color:#fff}
+.ka b{font-size:10px;font-size:min(12.5px,calc(94cqw/(var(--n)*.61)));font-weight:650;line-height:1.1;white-space:nowrap}
+.ka span{font-size:12px;line-height:1.1;font-variant-numeric:tabular-nums}
+@media(min-width:760px){.ka a{height:60px}}
+.kbal{display:flex;gap:2px;height:7px;margin-top:8px}
+.kbal i{border-radius:3px;min-width:0}
 table.heat{border-collapse:separate;border-spacing:2px;font-size:11.5px}
 table.heat td,table.heat th{padding:5px 2px;border:0;text-align:center;border-radius:4px;white-space:nowrap}
 table.heat td:first-child,table.heat th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding-right:6px}
@@ -295,6 +318,10 @@ const DEF=()=>({
   spar:{mode:'rueck',ref:'m:world',rate:100,start:0,from:'2010',dyn:0,fee:0,jahre:20,rend:6},
   pf:{rows:[{r:'m:spx',w:60},{r:'m:tlt',w:30},{r:'m:gold',w:10}],from:'2010',reb:'j',amt:10000},
   bt:{m:'dax',s:['bh','on','sma'],cost:2,sma:200,mom:126},
+  zs:{k:'infl',p:'20'},zu:{k:'fg1'},
+  fg:{art:'fest',amt:10000,rate:100,m:12,jahre:5,z:2.5,za:2.5,tz:1.5,ta:1.5,inf:2,ia:2,frei:1000},
+  bk:{art:'rate',amt:300000,mon:1500,til:2,sond:0,bind:10,z:4,za:4},
+  kk:{art:'rueck',amt:100,von:2000,jahre:20,inf:2},
   own:{on:false,ent:[{t:'sma',n:100,m:200,x:40,d:1},{t:'rsi',n:14,m:200,x:40,d:-1}],exit:'tage',tage:20,aus:[{t:'rsi',n:14,m:200,x:60,d:1}]}
 });
 let S=DEF();
@@ -310,7 +337,7 @@ function cond(c){c=c&&typeof c==='object'?c:{};return{t:oneOf(c.t,Object.keys(CT
 function sanitize(){
   const D=DEF(),y=new Date().getFullYear(),pid=PERIODS.map(p=>p[0]),tf=TFS.map(t=>t[0]);
   for(const k in D)if(typeof S[k]!==typeof D[k]||Array.isArray(S[k])!==Array.isArray(D[k])||S[k]===null)S[k]=D[k];
-  for(const k of ['news','kal','crash','sai','rol','list','top','div','sek','ein','spar','pf','bt','own'])S[k]=Object.assign(D[k],S[k]);
+  for(const k of ['news','kal','crash','sai','rol','list','top','div','sek','ein','spar','pf','bt','own','zs','zu','fg','bk','kk'])S[k]=Object.assign(D[k],S[k]);
   const refs=(a,n,d)=>{a=(Array.isArray(a)?a:[]).filter(okRef).filter((v,i,l)=>l.indexOf(v)===i).slice(0,n);return a.length?a:d};
   const yr=v=>v==='max'||(/^\d{4}$/.test(v)&&+v>1970&&+v<=y)?String(v):'2010';
   S.kal={b:['','top','eu','am','as',...BOERSEN.map(b=>b[0])].includes(S.kal.b)?S.kal.b:''};
@@ -326,6 +353,11 @@ function sanitize(){
   S.sek={idx:ix(S.sek.idx),tf:oneOf(S.sek.tf,tf,'ytd'),sel:se(S.sek.sel)};
   S.ein={refs:refs(S.ein.refs,4,['m:world']),amt:clamp(S.ein.amt,1,1e9,10000),from:yr(S.ein.from),infl:clamp(S.ein.infl,0,15,2)};
   const p=S.spar;S.spar={mode:oneOf(p.mode,['rueck','vor'],'rueck'),ref:okRef(p.ref)?p.ref:'m:world',rate:clamp(p.rate,0,1e6,100),start:clamp(p.start,0,1e8,0),from:yr(p.from),dyn:clamp(p.dyn,0,20,0),fee:clamp(p.fee,0,10,0),jahre:Math.round(clamp(p.jahre,1,60,20)),rend:clamp(p.rend,-10,20,6)};
+  const zi=(v,a,b,d)=>+clamp(v,a,b,d).toFixed(2),ra=(v,a,b,d)=>Math.round(clamp(v,a,b,d));
+  S.zs={k:oneOf(S.zs.k,['leit','infl','tg','fg1','bk10','rk','bund'],'infl'),p:oneOf(String(S.zs.p),['5','10','20','Max'],'20')};S.zu={k:oneOf(S.zu.k,['fg1','tg','bund'],'fg1')};
+  const f=S.fg;S.fg={art:oneOf(f.art,['fest','tag'],'fest'),amt:clamp(f.amt,0,1e8,10000),rate:clamp(f.rate,0,1e6,100),m:oneOf(+f.m,[3,6,12,18,24,36,48,60,84,120],12),jahre:ra(f.jahre,1,40,5),z:zi(f.z,0,15,2.5),za:zi(f.za,0,15,2.5),tz:zi(f.tz,0,15,1.5),ta:zi(f.ta,0,15,1.5),inf:zi(f.inf,-2,15,2),ia:zi(f.ia,-2,15,2),frei:clamp(f.frei,0,2000,1000)};
+  const b=S.bk;S.bk={art:oneOf(b.art,['rate','summe'],'rate'),amt:clamp(b.amt,1000,1e8,300000),mon:clamp(b.mon,50,1e5,1500),til:zi(b.til,.5,20,2),sond:clamp(b.sond,0,1e7,0),bind:oneOf(+b.bind,[5,10,15,20,30],10),z:zi(b.z,0,15,4),za:zi(b.za,0,15,4)};
+  S.kk={art:oneOf(S.kk.art,['rueck','vor'],'rueck'),amt:clamp(S.kk.amt,1,1e9,100),von:ra(S.kk.von,1991,y,2000),jahre:ra(S.kk.jahre,1,60,20),inf:zi(S.kk.inf,-2,15,2)};
   let r=(Array.isArray(S.pf.rows)?S.pf.rows:[]).filter(x=>x&&okRef(x.r)).slice(0,6).map(x=>({r:x.r,w:clamp(x.w,0,100,0)}));
   S.pf={rows:r.length?r:DEF().pf.rows,from:yr(S.pf.from),reb:oneOf(S.pf.reb,['j','q','n'],'j'),amt:clamp(S.pf.amt,1,1e9,10000)};
   S.bt={m:S.bt.m,s:(Array.isArray(S.bt.s)?S.bt.s:[]).filter(i=>ALL.some(a=>a.id===i)).slice(0,8),cost:clamp(S.bt.cost,0,100,2),sma:Math.round(clamp(S.bt.sma,5,300,200)),mom:Math.round(clamp(S.bt.mom,10,300,126))};
@@ -731,7 +763,7 @@ function draw(box,hover){
       g.fillStyle=css(s.col);g.strokeStyle=css('--card');g.lineWidth=2;g.beginPath();g.arc(X(s.t[i]),Y(s.v[i]),5,0,7);g.fill();g.stroke();
       parts.push(`<span><i class="dot" style="background:var(${s.col});margin-right:4px"></i>${esc(s.name)} <b>${esc(fmt(s.v[i]))}</b></span>`);
     }
-    tip.innerHTML=(td?fmtDay(td):'')+' &nbsp; '+parts.join(' &nbsp; ');
+    tip.innerHTML=(td?(o.mon?fmtMon:fmtDay)(td):'')+' &nbsp; '+parts.join(' &nbsp; ');
   }
 }
 const redraw=()=>document.querySelectorAll('.chart').forEach(b=>b._o&&draw(b));
@@ -832,6 +864,17 @@ const GLOSS=[
 ['leitzins','Grundlagen','Leitzins und Zinsentscheid','Der Zins, zu dem sich Banken bei der Notenbank Geld leihen oder es dort anlegen. EZB und Fed entscheiden mehrmals im Jahr darüber. Steigt er, werden Kredite teurer und Sparzinsen meist höher. Aktien und Anleihen reagieren oft vor allem dann, wenn die Entscheidung anders ausfällt als erwartet.'],
 ['usdaten','Grundlagen','US-Inflationsrate und Arbeitsmarktbericht','Zwei monatliche Berichte des US-Arbeitsministeriums. Der eine zeigt, wie stark die Preise gestiegen sind, der andere, wie viele Stellen entstanden sind. Beide beeinflussen, was die US-Notenbank mit den Zinsen macht. Deshalb schwanken die Kurse an diesen Tagen oft stärker.'],
 ['inflation','Anlegen','Inflation und Kaufkraft','Wenn Preise steigen, kann man sich vom selben Betrag weniger kaufen. Bei 2 % Inflation sind 100 Euro in 20 Jahren nur noch rund 67 Euro von heute wert.'],
+['vpi','Zinsen und Geld','Inflationsrate','Zeigt, wie viel teurer ein typischer Warenkorb in Deutschland gegenüber dem Vorjahresmonat geworden ist. Das Statistische Bundesamt misst sie jeden Monat mit dem Verbraucherpreisindex. Die EZB strebt mittelfristig 2 % an.'],
+['realzins','Zinsen und Geld','Realzins','Der Zins nach Abzug der Inflation. Nur wenn er über null liegt, kann man sich von seinem Ersparten später mehr kaufen. Bei 2 % Zinsen und 3 % Inflation liegt er bei etwa minus 1 %.'],
+['tagesgeld','Zinsen und Geld','Tagesgeld','Ein verzinstes Konto, an dessen Geld man jederzeit herankommt. Die Bank kann den Zins jederzeit ändern. Die amtliche Statistik zählt Tagesgeld und Girokonten zusammen, deshalb wirkt der Durchschnitt dort sehr niedrig.'],
+['festgeld','Zinsen und Geld','Festgeld','Geld, das für eine feste Zeit zu einem festen Zins angelegt wird. Vorher kommt man in der Regel nicht heran.'],
+['einsich','Zinsen und Geld','Einlagensicherung','Geht eine Bank in der EU pleite, sind Guthaben bis 100.000 € pro Person und Bank gesetzlich geschützt. Das gilt für Girokonto, Tagesgeld und Festgeld zusammen, nicht für Aktien, Fonds oder Anleihen.'],
+['pausch','Zinsen und Geld','Sparerpauschbetrag','So viel Zinsen, Dividenden und Kursgewinne bleiben im Jahr zusammen steuerfrei: 1.000 € für Alleinstehende, 2.000 € für gemeinsam veranlagte Paare (Stand Dezember 2026). Die Bank braucht dafür einen Freistellungsauftrag. Wer den Betrag schon anderswo verbraucht, trägt im Rechner 0 ein.'],
+['zinsbindung','Zinsen und Geld','Zinsbindung','So lange steht der Zins eines Baukredits fest, zum Beispiel 10 Jahre. Danach braucht man für die Restschuld einen neuen Zins, der höher oder niedriger sein kann.'],
+['tilgung','Zinsen und Geld','Tilgung','Der Teil der Kreditrate, der die Schulden verringert. Bei 2 % Tilgung am Anfang zahlt man im ersten Jahr rund 2 % der Kreditsumme zurück. Danach steigt der Anteil von selbst, weil die Zinsen sinken.'],
+['restschuld','Zinsen und Geld','Restschuld','Was von einem Kredit noch nicht zurückgezahlt ist. Wichtig ist vor allem die Restschuld am Ende der Zinsbindung, denn sie muss dann neu finanziert werden.'],
+['sondertilgung','Zinsen und Geld','Sondertilgung','Eine zusätzliche Rückzahlung außer der Reihe. Viele Verträge erlauben zum Beispiel bis zu 5 % der Kreditsumme im Jahr. Der Rechner zieht den Betrag am Ende jedes Jahres ab.'],
+['effektivzins','Zinsen und Geld','Sollzins und Effektivzins','Der Sollzins ist der reine Zins auf die Schulden. Der Effektivzins berücksichtigt zusätzlich, wann gezahlt wird, und bestimmte Kosten. Er ist etwas höher und eignet sich besser zum Vergleichen.'],
 ['horizont','Anlegen','Anlagehorizont','Wie lange man auf das Geld verzichten kann. Je kürzer die Zeit, desto größer das Risiko, ausgerechnet nach einem Einbruch verkaufen zu müssen.'],
 ['waehrung','Anlegen','Währungsrisiko','Wer in Euro denkt und Werte in Dollar besitzt, hängt auch am Wechselkurs. Fällt der Dollar, sinkt der Wert in Euro, selbst wenn der Kurs gleich bleibt.'],
 ['ter','Anlegen','Laufende Kosten (TER)','Der Anteil, den ein Fonds pro Jahr für Verwaltung abzieht. Er steckt schon im Kurs. Die aktuelle Zahl steht im Informationsblatt des Anbieters.'],
@@ -855,7 +898,7 @@ const GLOSS=[
 ['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
 ['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
 ];
-const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Regel-Status“. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen nur Schlusskurse. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz, Gründungsjahr) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen in der Lasche „News“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und in der Lasche „News“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Regel-Status“. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen und Baukredite sind vereinfacht. Maßgeblich ist immer das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen nur Schlusskurse. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz, Gründungsjahr) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen in der Lasche „News“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und in der Lasche „News“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
 // ---------- Seiten ----------
 const V={};
 const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
@@ -874,9 +917,11 @@ V['start']={
  <div class="start">
   <a href="#/rechner/einmal"><b>Was wäre aus 10.000 € geworden?</b><span>Betrag, Markt und Startjahr wählen</span></a>
   <a href="#/rechner/sparplan"><b>Sparplan ausrechnen</b><span>Zum Beispiel 100 € im Monat seit 2010</span></a>
+  <a href="#/zinsen"><b>Zinsen, Inflation und Baukredit</b><span>Aktuelle Durchschnitte und Rechner zum Ausprobieren</span></a>
+  <a href="#/aktien/kacheln"><b>DAX auf einen Blick</b><span>Welche Aktien heute steigen und welche fallen</span></a>
   <a href="#/aktien/suche"><b>Aktie oder ETF nachschlagen</b><span>Kurs, Börsenwert, Dividende, ISIN und WKN</span></a>
   <a href="#/maerkte/crashs"><b>Wie schlimm waren die Crashs?</b><span>Tiefe und Dauer bis zur Erholung</span></a>
-  <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Aktie bis Volatilität</span></a>
+  <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Aktie bis Zinsbindung</span></a>
  </div>
  <h2>Für Erfahrene</h2>
  <div class="start">
@@ -1152,6 +1197,23 @@ V['aktien/topflop']={
   txt('h1',a.length+' Aktien im Vergleich. '+(k==='d1'||k==='ytd'?neuTxt(a,k==='d1'):'Stand '+fmtDay(Date.parse(CAT.asof))+'.')+' Reine Kursveränderung ohne Dividenden, in der jeweiligen Währung.'+(S.top.idx==='*'?' Kaum gehandelte Aktien (unter 0,3 Mio. € am Tag) sind ausgeblendet. Kleine Werte schwanken besonders stark, einzelne Kurse können fehlerhaft sein.':''));
   put('l1',a.slice(0,n).map((e,i)=>secLi(e,k,i+1)).join('')||'<li><span></span><span class="mut">Zu wenige Werte in dieser Auswahl.</span><span></span></li>');
   put('l2',n?a.slice(-n).reverse().map((e,i)=>secLi(e,k,i+1)).join(''):'');
+ }
+};
+
+// ----- DAX-Kacheln: alle Aktien gleich groß, nach Tagesveränderung sortiert -----
+const KURZ={'MUV2.DE':'Münch. Rück','DTE.DE':'Telekom','DBK.DE':'Dt. Bank','DB1.DE':'Dt. Börse','SHL.DE':'S. Health','ENR.DE':'S. Energy','HEI.DE':'Heidelberg','MBG.DE':'Mercedes','DTG.DE':'Daimler Tr.','MRK.DE':'Merck','HNR1.DE':'Hann. Rück','MTX.DE':'MTU','CBK.DE':'Commerzb.','FME.DE':'Fres. Med.','VOW3.DE':'Volkswagen','HEN3.DE':'Henkel','DHL.DE':'DHL','G1A.DE':'GEA'};
+V['aktien/kacheln']={
+ share:[],cat:true,
+ html:()=>head('DAX auf einen Blick','Alle Aktien im DAX, sortiert vom stärksten zum schwächsten Tag. Tippe auf eine Kachel für Details.')+`<section class="card"><ul class="li" id="l1"></ul><div class="kbal" id="b1" aria-hidden="true"></div><p class="hint" id="h1"></p></section><div class="ka" id="k1"></div><p class="hint" id="h2" style="margin:10px 0"></p>`+DISC,
+ async upd(){
+  const P=filt(CAT.w,{idx:'dax'}).filter(e=>e.k==='A'),F=new Set(frisch(P)),a=P.filter(e=>F.has(e)&&e.d1!=null).sort((x,y)=>y.d1-x.d1||(x.n<y.n?-1:1)),o=P.filter(e=>!a.includes(e)),m=metaOf('dax');
+  const r=e=>Math.round(e.d1*1e4),up=a.filter(e=>r(e)>0).length,dn=a.filter(e=>r(e)<0).length,e0=a[0],z=a.reduce((x,e)=>e.lt>(x?x.lt:0)?e:x,null)||e0;
+  put('l1',m?mktLi(m):'');put('b1',[[up,'pos'],[a.length-up-dn,'mu'],[dn,'neg']].filter(x=>x[0]).map(([n,c])=>`<i style="flex:${n};background:var(--${c})"></i>`).join(''));
+  txt('h1',e0?up+' Aktien im Plus, '+dn+' im Minus'+(a.length-up-dn?', '+(a.length-up-dn)+' unverändert':'')+'. '+standVon(z)+(z.lt&&!z.zu&&istHeute(z)?', bis zu 20 Minuten verzögert':'')+'.':'Zurzeit gibt es keine Kurse.');
+  const k=(e,p)=>{const t=p==null?0:Math.pow(Math.min(1,Math.abs(p)/.03),.75),n=KURZ[e.s]||e.n.replace(/ (AG|SE|Group|KGaA)$/,'');
+   return`<a href="${hrefOf('a:'+e.s)}" class="${p<0?'r':'g'}${t>=(p<0?.68:.8)?' h':''}" style="--a:${t.toFixed(3)};--n:${Math.max(7,n.length+.5*(n.match(/[mwMWO]/g)||[]).length).toFixed(1)}" title="${esc(e.n)}"><b>${esc(n)}</b><span>${p==null?'–':pct(p,1)}</span></a>`};
+  put('k1',a.map(e=>k(e,e.d1)).join('')+o.map(e=>k(e,null)).join(''));
+  txt('h2','Grün heißt im Plus, Rot im Minus, gegenüber dem Schlusskurs vom Vortag. Je kräftiger die Farbe, desto größer die Veränderung, ab 3 % ist sie voll. Alle Kacheln sind gleich groß, die Größe des Unternehmens spielt keine Rolle.'+(o.length?' Noch ohne neuen Kurs: '+o.map(e=>e.n).join(', ')+'.':''));
  }
 };
 
@@ -1501,15 +1563,245 @@ V['news/kalender']={
  }
 };
 setInterval(()=>{if(cur.key==='news/kalender'&&!document.hidden)run()},6e4);
+// ---------- Zinsen und Geld ----------
+// data/zinsen.json kommt von zinsen.py: Leitzins und Bankzinsen (EZB, Bundesbank), Inflation (Destatis über die Bundesbank)
+const ZN={
+ leit:['Leitzins der EZB','So viel bekommen Banken, wenn sie Geld bei der EZB parken (Einlagesatz). Fast alle anderen Zinsen hängen daran.','leitzins'],
+ infl:['Inflation','So viel teurer ist das Leben im Vergleich zum Vorjahresmonat geworden.','vpi'],
+ tg:['Girokonto und Tagesgeld','Täglich verfügbares Geld. Viele Girokonten bringen gar nichts, das drückt den Durchschnitt stark. Tagesgeld allein liegt meist höher.','tagesgeld'],
+ fg1:['Festgeld bis 1 Jahr','So viel zahlen Banken im Durchschnitt für neu angelegtes Festgeld.','festgeld'],
+ bk10:['Baukredit, 5 bis 10 Jahre fest','So viel kosten neue Baukredite im Durchschnitt pro Jahr.','zinsbindung'],
+ rk:['Ratenkredit','Neue Kredite zum Beispiel für ein Auto oder Möbel, im Durchschnitt.','effektivzins'],
+ bund:['Bundesanleihe, 10 Jahre','So viel bringt eine neue Anleihe des deutschen Staates pro Jahr. Bauzinsen folgen ihr meist.','anleihe']
+};
+const FGL=[['fg1','bis 1 Jahr'],['fg2','über 1 bis 2 Jahre'],['fg3','über 2 Jahre']],BKL=[['bk1','variabel oder bis 1 Jahr'],['bk5','über 1 bis 5 Jahre'],['bk10','über 5 bis 10 Jahre'],['bk15','über 10 Jahre'],['bk0','alle zusammen']];
+const zp=(v,k)=>num(v,k==='infl'?1:2)+' %',zdat=(k,z)=>k==='leit'?'seit '+fmtDay(z.t[z.t.length-1]):z.mon?fmtMon(z.t[z.t.length-1]):fmtDay(z.t[z.t.length-1]);
+// Lädt die Zinsdaten. Gibt es sie nicht, kommt null zurück und die Rechner arbeiten mit Beispielwerten.
+const getZins=()=>load('zins',async()=>{
+  const o=await get('zinsen.json',true),r={},heute=Date.now();
+  for(const k of ['leit','infl','vpi','tg','fg1','fg2','fg3','bk0','bk1','bk5','bk10','bk15','rk','bund']){
+    const x=o.r&&o.r[k];if(!x||!Array.isArray(x.t)||!Array.isArray(x.v)||x.t.length!==x.v.length)continue;
+    const z={t:[],v:[],mon:String(x.t[0]).length===7};
+    x.t.forEach((d,i)=>{const t=Date.parse(z.mon?d+'-01':d);if(isFinite(t)&&typeof x.v[i]==='number'&&isFinite(x.v[i])&&t<=heute&&!(t<=z.t[z.t.length-1])){z.t.push(t);z.v.push(x.v[i])}});
+    if(z.t.length>1)r[k]=z;
+  }
+  if(!Object.keys(r).length)throw new Error('Zinsdaten sind leer');
+  return{stand:Date.parse(o.stand),r};
+}).catch(()=>null);
+const zlast=(Z,k)=>{const z=Z&&Z.r[k];return z?z.v[z.v.length-1]:null};
+// Wert zu einem Zeitpunkt, bei Monatswerten genau dieser Monat
+const zbei=(z,t)=>{const i=lastLE(z.t,t);return i<0?null:z.v[i]};
+const jahrZurueck=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),d.getUTCDate())};
+// Der Leitzins springt nur an einzelnen Tagen. Für das Diagramm entsteht daraus eine Treppe.
+function treppe(z){const T=[],V=[];z.t.forEach((t,i)=>{const e=i+1<z.t.length?z.t[i+1]-DAY:Math.max(t,Date.now());for(let x=t;x<e;x+=30*DAY){T.push(x);V.push(z.v[i])}T.push(e);V.push(z.v[i])});return{t:T,v:V}}
+const zserie=(Z,k)=>k==='leit'?treppe(Z.r[k]):Z.r[k];
+function zschnitt(z,jahre){if(jahre==='Max')return z;const l=z.t[z.t.length-1],d=new Date(l),i=Math.max(0,lastLE(z.t,Date.UTC(d.getUTCFullYear()-jahre,d.getUTCMonth(),d.getUTCDate())));return{...z,t:z.t.slice(i),v:z.v.slice(i)}}
+const ZPER=[['5','5 Jahre'],['10','10 Jahre'],['20','20 Jahre'],['Max','Maximal']];
+const zper=()=>S.zs.p==='Max'?'Max':+S.zs.p;
+const OHNEZ='<div class="warn"><b>Die amtlichen Zinsen fehlen gerade.</b> Sie werden an Börsentagen automatisch geholt. Bitte schau später noch einmal vorbei. Die Rechner funktionieren trotzdem, du kannst jeden Zins selbst eintragen.</div>';
+const ZQ='Durchschnitte aus der amtlichen Statistik (EZB und Bundesbank), Inflation vom Statistischen Bundesamt. Keine Angebote einzelner Banken.';
+const zalt=Z=>Z&&Date.now()-Z.stand>12*DAY?' Achtung: Zuletzt erneuert am '+fmtDay(Z.stand)+'.':'';
+
+// ----- Auf einen Blick -----
+V['zinsen/ueberblick']={
+ share:['zs'],
+ html:()=>head('Zinsen und Geld','Was Sparen bringt, was ein Kredit kostet und wie schnell die Preise steigen. Tippe auf eine Zeile, um den Verlauf zu sehen.')+`<div id="z-n"></div><section class="card" id="z-k"><div class="zl" id="z-l"></div></section>
+ <section class="card" id="z-c"><p class="ct" id="z-t"></p>${chips('zs.p',ZPER)}<div class="chart" id="c1" style="margin-top:8px"></div><p class="hint" id="h1"></p></section>
+ <div class="two" id="z-2"><section class="card"><p class="ct">Baukredit nach Zinsbindung ${q('zinsbindung')}</p><table id="t1"></table></section><section class="card"><p class="ct">Festgeld nach Laufzeit ${q('festgeld')}</p><table id="t2"></table></section></div>
+ <h2>Selbst durchrechnen</h2><div class="start">
+  <a href="#/zinsen/uebrig"><b>Was bleibt übrig?</b><span>Zinsen und Inflation gegenübergestellt</span></a>
+  <a href="#/zinsen/sparen"><b>Tages- und Festgeld</b><span>Zinsen, Steuern und Kaufkraft ausrechnen</span></a>
+  <a href="#/zinsen/baukredit"><b>Baukredit</b><span>Monatsrate, Restschuld und Zinskosten</span></a>
+  <a href="#/zinsen/kaufkraft"><b>Kaufkraft</b><span>Was 100 € von früher heute wert sind</span></a></div><p class="hint" id="h2" style="margin:0 0 10px"></p>`+DISC,
+ async upd(st){
+  const Z=await getZins();if(st())return;
+  for(const i of ['z-k','z-c','z-2'])$(i).hidden=!Z;put('z-n',Z?'':OHNEZ);if(!Z)return;
+  const da=Object.keys(ZN).filter(k=>Z.r[k]);if(!da.includes(S.zs.k))S.zs.k=da[0]||'infl';if(!da.length)return;
+  put('z-l',da.map(k=>{const z=Z.r[k],l=z.t[z.t.length-1],v=z.v[z.v.length-1],a=zbei(z,jahrZurueck(k==='leit'?Date.now():l));
+   return`<button type="button" data-act="zk:${k}" aria-pressed="${S.zs.k===k}"><span><b>${ZN[k][0]}</b><small>${ZN[k][1]}</small></span><span class="r"><b>${zp(v,k)}</b><small>${zdat(k,z)}</small>${a==null?'':`<small>vor 1 Jahr ${zp(a,k)}</small>`}</span></button>`}).join(''));
+  const k=S.zs.k,z=zschnitt(zserie(Z,k),zper()),hi=Math.max(...z.v),lo=Math.min(...z.v);
+  put('z-t',ZN[k][0]+' '+q(ZN[k][2]));
+  chart('c1',{zero:true,mon:Z.r[k].mon,s:[{name:ZN[k][0],col:'--s1',t:z.t,v:z.v}],fmt:v=>zp(v,k),axis:v=>num(v,Math.abs(v)<10&&v%1?1:0)+' %'});
+  txt('h1','Im gezeigten Zeitraum lag der Wert zwischen '+zp(lo,k)+' und '+zp(hi,k)+'.'+(k==='bund'?' Tageswerte, meist vom Vortag.':k==='leit'?'':' Monatswerte.'));
+  const tab=(L)=>'<tr><th>Fest für</th><th>Aktuell</th><th>Vor 1 Jahr</th></tr>'+L.filter(([i])=>Z.r[i]).map(([i,l])=>{const y=Z.r[i],a=zbei(y,jahrZurueck(y.t[y.t.length-1]));return`<tr><td>${l}</td><td><b>${zp(y.v[y.v.length-1])}</b></td><td>${a==null?'–':zp(a)}</td></tr>`}).join('');
+  put('t1',tab(BKL));put('t2',tab(FGL));
+  const m=Z.r.bk10||Z.r.fg1||Z.r.tg;
+  txt('h2',ZQ+(m?' Zinsen der Banken gelten für neue Verträge und erscheinen etwa fünf Wochen nach Monatsende, zuletzt für '+new Date(m.t[m.t.length-1]).toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'})+'.':'')+zalt(Z));
+ }
+};
+
+// ----- Was bleibt übrig? -----
+V['zinsen/uebrig']={
+ share:['zu','zs'],
+ html:()=>head('Was bleibt übrig?','Zinsen bringen nur dann mehr Kaufkraft, wenn sie höher sind als die Inflation.')+`<section class="card"><span class="lb">Vergleiche die Inflation mit</span>${chips('zu.k',[['fg1','Festgeld bis 1 Jahr'],['tg','Girokonto und Tagesgeld'],['bund','Bundesanleihe, 10 Jahre']])}</section><div id="z-n"></div>
+ <section class="tiles" id="k1"></section><section class="card" id="z-s"><p id="z-b" style="margin:0"></p></section>
+ <section class="card" id="z-c">${chips('zs.p',ZPER)}<div class="chart" id="c1" style="margin-top:8px"></div><p class="hint" id="h1"></p></section>
+ <a class="btn" href="#/zinsen/sparen" style="margin-bottom:12px">Mit deinem eigenen Zins rechnen</a>`+DISC,
+ async upd(st){
+  const Z=await getZins();if(st())return;const k=S.zu.k,a=Z&&Z.r[k],b=Z&&Z.r.infl,ok=!!(a&&b);
+  put('z-n',Z?ok?'':'<p class="msg">Dafür fehlen gerade die Daten.</p>':OHNEZ);for(const i of ['k1','z-s','z-c'])$(i).hidden=!ok;if(!ok)return;
+  // Beide Werte aus demselben Monat. Bei Tageswerten zählt der letzte des Monats.
+  const mk=t=>new Date(t).toISOString().slice(0,7),A={},T=[],X=[],Y=[];a.t.forEach((t,i)=>A[mk(t)]=a.v[i]);
+  b.t.forEach((t,i)=>{const m=mk(t);if(m in A){T.push(t);X.push(A[m]);Y.push(b.v[i])}});
+  if(T.length<2){put('z-n','<p class="msg">Dafür fehlen gerade die Daten.</p>');for(const i of ['k1','z-s','z-c'])$(i).hidden=true;return}
+  const n=T.length-1,z=X[n],i=Y[n],re=(1+z/100)/(1+i/100)-1,mo=new Date(T[n]).toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'}),g=1000*(1+z/100),p=1000*(1+i/100),d=g-p;
+  put('k1',tile(ZN[k][0],zp(z),mo,ZN[k][2])+tile('Inflation',zp(i,'infl'),mo,'vpi')+tile('Unterm Strich',pct(re),'pro Jahr, nach Inflation','realzins',cls(re)));
+  put('z-b',`Aus <b>1.000 €</b> werden mit ${zp(z)} Zinsen nach einem Jahr <b>${geld(g)}</b>. Was heute 1.000 € kostet, kostet bei ${zp(i,'infl')} Inflation dann <b>${geld(p)}</b>. Unterm Strich ${Math.round(Math.abs(d))<1?'bleibt die Kaufkraft fast gleich.':d<0?`fehlen <b class="neg">rund ${geld(-d)}</b>, obwohl auf dem Konto mehr steht.`:`bleiben <b class="pos">rund ${geld(d)}</b> mehr Kaufkraft.`} Steuern sind dabei noch nicht abgezogen.`.replace(/(\d) €/g,'$1\u00a0€'));
+  const s=zschnitt({t:T,v:X},zper()),r=zschnitt({t:T,v:Y},zper()),u=X.filter((x,j)=>x<Y[j]).length;
+  chart('c1',{zero:true,mon:true,s:[{name:ZN[k][0],col:'--s1',t:s.t,v:s.v},{name:'Inflation',col:'--s2',t:r.t,v:r.v}],fmt:v=>num(v,1)+' %',axis:v=>num(v,Math.abs(v)<10&&v%1?1:0)+' %'});
+  txt('h1','Liegt die Linie „'+ZN[k][0]+'“ unter der Inflation, verliert das Geld an Kaufkraft. Seit '+fmtMon(T[0])+' war das in '+u+' von '+T.length+' Monaten so. Der Zins gilt für die nächsten Monate, die Inflation misst die letzten zwölf. Wie viel wirklich bleibt, weiß man deshalb erst hinterher.'+(k==='tg'?' Der Durchschnitt enthält viele Girokonten ohne Zinsen.':'')+zalt(Z));
+ }
+};
+
+// ----- Rechner: gemeinsame Teile -----
+// Solange niemand einen eigenen Zins eintippt, rechnet die Seite mit dem aktuellen Durchschnitt
+function folge(o,f,m,wert){if(wert==null)return;wert=+wert.toFixed(2);if(o[f]===o[m])o[f]=wert;o[m]=wert}
+const zeig=p=>{const e=$('f-'+p);if(e&&document.activeElement!==e)e.value=getP(p)};
+const vgl=(p,L)=>L.filter(x=>x[1]!=null).map(([l,v,k])=>`<button type="button" class="chip" data-act="zset:${p}:${+v.toFixed(2)}" aria-pressed="${Math.abs(getP(p)-v)<.005}">${l} <b style="font-weight:650">${zp(v,k)}</b></button>`).join('');
+const ausTxt=(m)=>m<12?m+' Monaten':m%12?num(m/12,1)+' Jahren':m===12?'einem Jahr':m/12+' Jahren';
+const FGM=[3,6,12,18,24,36,48,60,84,120];
+
+// Zinsen laufen monatlich auf und werden einmal im Jahr und am Ende gutgeschrieben. Steuer: 26,375 % (Abgeltungsteuer und Soli) oberhalb des Freibetrags.
+function zinslauf(b,rate,monate,z,frei){
+  let k=b,ein=b,auf=0,zins=0,st=0;const w=[k],e=[ein];
+  for(let i=1;i<=monate;i++){
+    k+=rate;ein+=rate;auf+=k*z/1200;
+    if(i%12===0||i===monate){const s=Math.max(0,auf-frei)*.26375;zins+=auf;st+=s;k+=auf-s;auf=0}
+    w.push(k+auf);e.push(ein);
+  }
+  return{w,e,ein,zins,st,end:k};
+}
+V['zinsen/sparen']={
+ share:['fg'],
+ html(){const t=S.fg.art==='tag';return head('Tages- und Festgeld',t?'Tagesgeld: jederzeit verfügbar, dafür kann die Bank den Zins jederzeit ändern.':'Festgeld: Der Zins steht fest, dafür kommst du bis zum Ende der Laufzeit nicht an das Geld.')+`<div id="z-n"></div><section class="card">${chips('fg.art',[['fest','Festgeld'],['tag','Tagesgeld']])}<div class="grid">${field('fg.amt',t?'Startbetrag in €':'Betrag in €',0,100000000,100)}${t?field('fg.rate','Dazu jeden Monat in €',0,1000000,10)+field('fg.jahre','Dauer in Jahren',1,40,1):select('fg.m','Laufzeit',FGM.map(m=>opt(m,m<12?m+' Monate':m===12?'1 Jahr':m===18?'1,5 Jahre':m/12+' Jahre',S.fg.m)).join(''))}</div>
+ <div class="zf">${field(t?'fg.tz':'fg.z','Zins in % pro Jahr',0,15,.05,t?'tagesgeld':'festgeld')}<div><span class="lb">Zum Vergleich, antippen zum Übernehmen</span><div class="chips" id="v1"></div></div></div><p class="hint" id="h0"></p>
+ <div class="zf">${field('fg.inf','Inflation in % pro Jahr',-2,15,.1,'vpi')}<div><span class="lb">Zum Vergleich</span><div class="chips" id="v2"></div></div></div>
+ <div class="grid">${field('fg.frei','Freibetrag für Zinsen im Jahr in €',0,2000,100,'pausch')}</div></section>
+ <section class="tiles" id="k1"></section><section class="card" id="z-c"><div class="chart" id="c1"></div></section><p class="hint" id="h1" style="margin:0 0 10px"></p>`+DISC},
+ async upd(st){
+  const Z=await getZins();if(st())return;const p=S.fg,t=p.art==='tag',fk=p.m<=12?'fg1':p.m<=24?'fg2':'fg3',da=Z&&Z.r[fk]?fk:'fg1';
+  put('z-n',Z?'':OHNEZ);
+  // Festgeld und Tagesgeld merken sich ihren Zins getrennt
+  const g0=zlast(Z,'tg'),l0=zlast(Z,'leit');
+  if(t)folge(p,'tz','ta',g0==null||l0==null?null:Math.max(0,Math.round((g0+l0)*10)/20));else folge(p,'z','za',zlast(Z,da));
+  folge(p,'inf','ia',zlast(Z,'infl'));zeig(t?'fg.tz':'fg.z');zeig('fg.inf');const zins=t?p.tz:p.z;
+  const D=k=>Z&&Z.r[k]?fmtMon(Z.r[k].t[Z.r[k].t.length-1]):'';
+  put('v1',t?vgl('fg.tz',[['Durchschnitt Girokonto und Tagesgeld',g0],['EZB-Einlagesatz',l0]]):vgl('fg.z',FGL.map(([k,l])=>['Durchschnitt '+l,zlast(Z,k)])));
+  txt('h0',!Z?'Der eingetragene Zins ist nur ein Beispiel.':t?'Trag hier am besten den Zins deiner eigenen Bank ein. Für Tagesgeld allein gibt es keinen amtlichen Durchschnitt. Der Wert mit Girokonten ist zu niedrig, der EZB-Einlagesatz für die meisten Konten zu hoch.'+(p.tz===p.ta?' Als Beispiel rechnet die Seite deshalb mit der Mitte zwischen beiden.':''):p.z===p.za?'Du rechnest mit dem aktuellen Durchschnitt für neues Festgeld '+FGL.find(x=>x[0]===da)[1]+' ('+D(da)+'). Einzelne Banken zahlen mehr oder weniger, du kannst den Wert ändern.':'Du rechnest mit einem eigenen Zins. Der Durchschnitt für diese Laufzeit liegt bei '+zp(p.za)+' ('+D(da)+').');
+  put('v2',vgl('fg.inf',[['Aktuell',zlast(Z,'infl'),'infl'],['Ziel der EZB',2,'infl']]));
+  const m=t?p.jahre*12:p.m,r=zinslauf(p.amt,t?p.rate:0,m,zins,p.frei),f=i=>Math.pow(1+p.inf/100,-i/12),re=r.end*f(m);
+  // Einzahlungen ebenfalls in heutiges Geld umrechnen, damit der Vergleich stimmt
+  let er=p.amt;if(t)for(let i=0;i<m;i++)er+=p.rate*f(i);
+  if(!r.ein){put('k1','');$('z-c').hidden=true;txt('h1','Gib einen Betrag ein.');return}
+  const u=re-er;
+  put('k1',tile('Eingezahlt',geld(r.ein),t&&p.rate?m+' Monatsraten und Startbetrag':'')+tile('Zinsen',geld(r.zins,'EUR',2),'in '+ausTxt(m)+', vor Steuern','zinseszins')+tile('Steuern',geld(r.st,'EUR',2),r.st?'26,375 % über dem Freibetrag':'bleibt im Freibetrag','pausch')+tile('Am Ende auf dem Konto',geld(r.end,'EUR',2),'nach Steuern')+tile('In heutigem Geld',geld(re),'bei '+zp(p.inf,'infl')+' Inflation','inflation')+tile(u<0?'Verlust an Kaufkraft':'Gewinn an Kaufkraft',geld(Math.abs(u)),pct(u/er)+' insgesamt','realzins',cls(u)));
+  $('z-c').hidden=m<=12;
+  if(m>12){const n0=new Date(),T=r.w.map((_,i)=>Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth()+i,1));
+   chart('c1',{zero:t&&p.rate>0,mon:true,s:[{name:'Kontostand',col:'--s1',t:T,v:r.w},{name:'In heutigem Geld',col:'--s2',t:T,v:r.w.map((x,i)=>x*f(i))},{name:'Eingezahlt',col:'--s3',t:T,v:r.e}],fmt:v=>geld(v),axis:v=>num(v,0)})}
+  txt('h1','Gerechnet wird mit gleichbleibendem Zins, jährlicher Gutschrift und Zinseszins.'+(t?' Bei Tagesgeld ändert sich der Zins in Wirklichkeit immer wieder.':' Manche Banken zahlen die Zinsen jährlich aus, dann entfällt der Zinseszins.')+' Die Steuer besteht aus Abgeltungsteuer und Solidaritätszuschlag, ohne Kirchensteuer. '+(Z?ZQ:'')+zalt(Z));
+ }
+};
+
+// ----- Baukredit -----
+// Annuitätendarlehen: gleiche Rate jeden Monat, Zinsen auf die Restschuld, Sondertilgung am Jahresende
+function kredit(b,z,til,sond){
+  const rate=Math.round(b*(z+til)/12)/100,J=[];let rest=b,n=0,zg=0;
+  while(rest>.005&&n<1200){
+    let zi=0,ti=0;
+    for(let i=0;i<12&&rest>.005;i++){const x=rest*z/1200,y=Math.min(rate-x,rest);zi+=x;ti+=y;rest-=y;n++}
+    if(rest>.005&&sond){const s=Math.min(sond,rest);rest-=s;ti+=s}
+    if(rest<.005)rest=0;zg+=zi;J.push({z:zi,t:ti,r:rest,g:zg});
+  }
+  return{rate,J,n};
+}
+const kstand=(K,j)=>K.J[Math.min(j,K.J.length)-1];
+V['zinsen/baukredit']={
+ share:['bk'],
+ html(){const s=S.bk.art==='summe';return head('Baukredit-Rechner','Wie hoch ist die Monatsrate, was kosten die Zinsen und wie viel Schulden bleiben am Ende der Zinsbindung?')+`<div id="z-n"></div><section class="card">${chips('bk.art',[['rate','Monatsrate ausrechnen'],['summe','Kreditsumme ausrechnen']])}<div class="grid">${s?field('bk.mon','Monatsrate in €',50,100000,50):field('bk.amt','Kreditsumme in €',1000,100000000,1000)}${field('bk.til','Tilgung am Anfang in % pro Jahr',.5,20,.5,'tilgung')}${field('bk.sond','Sondertilgung im Jahr in €',0,10000000,500,'sondertilgung')}</div>
+ <div class="block"><span class="lb">Zinsbindung${q('zinsbindung')}</span>${chips('bk.bind',[[5,'5 Jahre'],[10,'10 Jahre'],[15,'15 Jahre'],[20,'20 Jahre'],[30,'30 Jahre']])}</div>
+ <div class="zf">${field('bk.z','Zins in % pro Jahr',0,15,.05,'effektivzins')}<div><span class="lb">Durchschnitt nach Zinsbindung, antippen zum Übernehmen</span><div class="chips" id="v1"></div></div></div><p class="hint" id="h0"></p></section>
+ <section class="tiles" id="k1"></section><section class="card"><p class="ct">So sinken die Schulden</p><div class="chart" id="c1"></div><p class="hint" id="h2"></p></section>
+ <section class="card"><p class="ct">Was macht ein anderer Zins aus?</p><table id="t1"></table><p class="hint" id="h3"></p></section>
+ <section class="card"><details><summary>Plan Jahr für Jahr</summary><div class="tw" style="margin-top:8px"><table id="t2"></table></div></details></section><p class="hint" id="h1" style="margin:0 0 10px"></p>`+DISC},
+ async upd(st){
+  const Z=await getZins();if(st())return;const p=S.bk,s=p.art==='summe',ks=p.bind<=5?'bk5':p.bind<=10?'bk10':'bk15',k=Z&&Z.r[ks]?ks:'bk0';
+  put('z-n',Z?'':OHNEZ);folge(p,'z','za',zlast(Z,k));zeig('bk.z');
+  put('v1',vgl('bk.z',BKL.slice(1,4).map(([i,l])=>[l,zlast(Z,i)])));
+  const l=k==='bk0'?'über alle Zinsbindungen':'bei einer Zinsbindung '+BKL.find(x=>x[0]===k)[1].replace('Jahre','Jahren'),dt=Z&&Z.r[k]?fmtMon(Z.r[k].t[Z.r[k].t.length-1]):'';
+  txt('h0',!dt?'Der eingetragene Zins ist nur ein Beispiel.':p.z===p.za?'Du rechnest mit dem aktuellen Durchschnitt für neue Baukredite '+l+' ('+dt+'). Dein eigenes Angebot hängt von Eigenkapital, Einkommen und Immobilie ab. Trag es hier ein, sobald du eines hast.':'Du rechnest mit einem eigenen Zins. Der Durchschnitt '+l+' liegt bei '+zp(p.za)+' ('+dt+').');
+  const summe=z=>Math.floor(p.mon*1200/(z+p.til)),b=s?summe(p.z):p.amt,K=kredit(b,p.z,p.til,p.sond),e=kstand(K,p.bind),j=p.bind,fertig=K.J.length<=j&&!e.r,dauer=Math.floor(K.n/12)+(K.n%12?' Jahren und '+K.n%12+(K.n%12===1?' Monat':' Monaten'):' Jahren');
+  put('k1',(s?tile('Mögliche Kreditsumme',geld(b),'bei '+geld(p.mon)+' im Monat'):tile('Monatsrate',geld(K.rate,'EUR',2),'bleibt bis zum Ende der Zinsbindung gleich'))+tile('Restschuld nach '+j+' Jahren',geld(e.r),fertig?'schon vorher abbezahlt':pc0(e.r/b,0)+' der Kreditsumme','restschuld')+tile('Zinsen in dieser Zeit',geld(e.g),'davon im ersten Jahr '+geld(K.J[0].z))+tile('Schuldenfrei nach',dauer,'wenn Zins und Rate gleich bleiben'));
+  const n0=new Date(),X=[Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth(),1)],R=[b],G=[0];K.J.forEach((y,i)=>{X.push(Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth()+Math.min((i+1)*12,K.n),1));R.push(y.r);G.push(y.g)});
+  chart('c1',{zero:true,mon:true,s:[{name:'Restschuld',col:'--s1',t:X,v:R},{name:'Bezahlte Zinsen',col:'--s2',t:X,v:G}],fmt:v=>geld(v),axis:v=>Math.abs(v)>=1e6?num(v/1e6,1)+' Mio.':num(v,0)});
+  txt('h2',fertig?'':'Nach '+j+' Jahren endet die Zinsbindung. Für die Restschuld von '+geld(e.r)+' brauchst du dann einen neuen Zins, der höher oder niedriger sein kann. Alles danach ist nur eine Annahme.');
+  const L=[-1,-.5,0,.5,1].map(d=>+(p.z+d).toFixed(2)).filter(z=>z>=0&&z<=16);
+  put('t1',`<tr><th>Zins</th><th>${s?'Kreditsumme':'Monatsrate'}</th><th>Zinsen in ${j} Jahren</th><th class="hide-m">Restschuld</th></tr>`+L.map(z=>{const c=s?summe(z):b,Q=kredit(c,z,p.til,p.sond),y=kstand(Q,j),h=z===p.z,o=x=>h?`<b>${x}</b>`:x;return`<tr><td>${o(zp(z))}</td><td>${o(s?geld(c):geld(Q.rate))}</td><td>${o(geld(y.g))}</td><td class="hide-m">${o(geld(y.r))}</td></tr>`}).join(''));
+  txt('h3',s?'Gleiche Monatsrate und gleiche Tilgung am Anfang, nur ein anderer Zins.':'Gleiche Kreditsumme und gleiche Tilgung am Anfang, nur ein anderer Zins.');
+  put('t2','<tr><th>Jahr</th><th>Zinsen</th><th>Tilgung</th><th>Restschuld</th></tr>'+K.J.map((y,i)=>`<tr${i+1===j?' style="background:var(--bg)"':''}><td>${i+1}${i+1===j?'<small>Ende der Zinsbindung</small>':''}</td><td>${geld(y.z)}</td><td>${geld(y.t)}</td><td>${geld(y.r)}</td></tr>`).join(''));
+  txt('h1','Vereinfachte Rechnung mit monatlicher Rate, ohne Gebühren, Grundbuch, Notar, Makler und Grunderwerbsteuer. Der Durchschnitt ist ein Effektivzins ohne Gebühren und liegt etwas über dem Sollzins im Vertrag. Die Rechnung ist damit eher vorsichtig. '+(Z?ZQ:'')+zalt(Z));
+ }
+};
+
+// ----- Kaufkraft -----
+V['zinsen/kaufkraft']={
+ share:['kk'],
+ html(){const v=S.kk.art==='vor';return head('Kaufkraft-Rechner',v?'Was ist ein Betrag in einigen Jahren noch wert, wenn die Preise weiter steigen? Ein Rechenbeispiel.':'Wie stark sind die Preise in Deutschland seit damals gestiegen? Gerechnet mit den amtlichen Verbraucherpreisen.')+`<div id="z-n"></div><section class="card">${chips('kk.art',[['rueck','Rückblick mit echten Preisen'],['vor','Rechenbeispiel für später']])}<div class="grid">${field('kk.amt','Betrag in €',1,1000000000,10)}${v?field('kk.jahre','Dauer in Jahren',1,60,1):`<div><label class="lb" for="f-kk.von">Preise von</label><select id="f-kk.von" data-sel="kk.von"></select></div>`}</div>${v?`<div class="zf">${field('kk.inf','Inflation in % pro Jahr',-2,15,.1,'vpi')}<div><span class="lb">Zum Vergleich, antippen zum Übernehmen</span><div class="chips" id="v1"></div></div></div>`:''}</section>
+ <section class="tiles" id="k1"></section><section class="card" id="z-c"><p class="ct" id="z-t"></p><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>${v?'':`<section class="card" id="z-j"><p class="ct">Inflation Jahr für Jahr ${q('vpi')}</p><div id="z-b"></div><p class="hint" id="h2"></p></section>`}`+DISC},
+ async upd(st){
+  const Z=await getZins();if(st())return;const p=S.kk,P=Z&&Z.r.vpi,G={};
+  if(P)P.t.forEach((t,i)=>{const y=new Date(t).getUTCFullYear();(G[y]=G[y]||[]).push(P.v[i])});
+  // Jahresdurchschnitt nur für vollständige Jahre
+  const M={};for(const y in G)if(G[y].length===12)M[y]=G[y].reduce((a,b)=>a+b,0)/12;const Y=Object.keys(M).map(Number).sort((a,b)=>a-b),l=P&&P.v[P.v.length-1];
+  if(p.art==='vor'){
+   const m=Y.length>10?(Math.pow(M[Y[Y.length-1]]/M[Y[Y.length-11]],1/10)-1)*100:null;put('z-n','');
+   put('v1',vgl('kk.inf',[['Ziel der EZB',2,'infl'],['Aktuell',zlast(Z,'infl'),'infl'],['Durchschnitt der letzten 10 Jahre',m==null?null:+m.toFixed(1),'infl']]));
+   const f=1+p.inf/100,w=p.amt/Math.pow(f,p.jahre),n=p.amt*Math.pow(f,p.jahre),n0=new Date(),T=[],W=[];for(let i=0;i<=p.jahre*12;i++){T.push(Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth()+i,1));W.push(p.amt/Math.pow(f,i/12))}
+   put('k1',tile('Kaufkraft in '+p.jahre+(p.jahre===1?' Jahr':' Jahren'),geld(w),geld(p.amt)+' ohne Zinsen aufbewahrt','inflation')+tile('Dann nötig',geld(n),'für das, was heute '+geld(p.amt)+' kostet')+tile('Veränderung der Kaufkraft',pct(w/p.amt-1),'','',cls(w-p.amt)));
+   put('z-t','So viel ist '+geld(p.amt)+' noch wert');chart('c1',{zero:true,mon:true,s:[{name:'Kaufkraft in heutigem Geld',col:'--s1',t:T,v:W}],fmt:v=>geld(v),axis:v=>num(v,0)});
+   txt('h1','Reine Mathematik, keine Prognose. Die Inflation schwankt von Jahr zu Jahr, niemand kennt sie im Voraus.');return;
+  }
+  const ok=Y.length>1;put('z-n',ok?'':OHNEZ.replace('amtlichen Zinsen','amtlichen Preisdaten').replace('Die Rechner funktionieren trotzdem, du kannst jeden Zins selbst eintragen.','Das Rechenbeispiel für später funktioniert trotzdem.'));for(const i of ['k1','z-c','z-j'])$(i).hidden=!ok;if(!ok)return;
+  const J=Y.filter(y=>P.t[P.t.length-1]>Date.UTC(y,11,1)),von=J.includes(p.von)?p.von:J.reduce((a,y)=>Math.abs(y-p.von)<Math.abs(a-p.von)?y:a,J[0]);
+  put('f-kk.von',[...J].reverse().map(y=>opt(y,y,von)).join(''));
+  const F=l/M[von],e=P.t[P.t.length-1],jahre=(e-Date.UTC(von,6,1))/(365.25*DAY),bis=new Date(e).toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'}),i0=firstGE(P.t,Date.UTC(von,0,1)),t=P.t.slice(i0),w=P.v.slice(i0).map(x=>p.amt*M[von]/x);
+  put('k1',tile('Heute nötig',geld(p.amt*F),'für das, was '+von+' noch '+geld(p.amt)+' kostete')+tile('Preise seit '+von,pct(F-1),'bis '+bis,'vpi')+tile('Pro Jahr',pct(Math.pow(F,1/jahre)-1),'im Durchschnitt','pa')+tile('Kaufkraft heute',geld(p.amt/F),geld(p.amt)+' seit '+von+' ohne Zinsen aufbewahrt','inflation'));
+  put('z-t','So viel blieb von '+geld(p.amt)+' übrig');chart('c1',{zero:true,mon:true,s:[{name:'Kaufkraft in Geld von '+von,col:'--s1',t,v:w}],fmt:v=>geld(v),axis:v=>num(v,0)});
+  txt('h1','Verglichen wird der Jahresdurchschnitt '+von+' mit '+bis+'. Es geht um einen typischen Warenkorb, einzelne Dinge wie Miete oder Strom können deutlich stärker oder schwächer gestiegen sein.');
+  const B=Y.slice(1).filter(y=>M[y-1]).slice(-12);put('z-b',cols(B.map(y=>({l:"’"+String(y).slice(2),v:M[y]/M[y-1]-1,t:y+': '+pct(M[y]/M[y-1]-1)})),x=>num(x*100,1)));
+  txt('h2','Anstieg der Verbraucherpreise gegenüber dem Vorjahr in Prozent, vollständige Jahre. Quelle: Statistisches Bundesamt über die Bundesbank.'+zalt(Z));
+ }
+};
+
+// ----- Kurz erklärt -----
+const ZE=[['Sparen',[
+['Was ist der Leitzins?','Mit dem Leitzins steuert die Europäische Zentralbank (EZB), wie teuer Geld ist. Am wichtigsten ist heute der Einlagesatz: So viel bekommen Banken, wenn sie Geld bei der EZB parken. Steigt er, steigen meist auch die Zinsen für Tagesgeld, Festgeld und Kredite. Die EZB hebt ihn an, um die Inflation zu bremsen, und senkt ihn, wenn die Preise kaum steigen.'],
+['Was ist der Unterschied zwischen Tagesgeld und Festgeld?','An Tagesgeld kommst du jederzeit heran, dafür kann die Bank den Zins jeden Tag ändern. Bei Festgeld steht der Zins für die ganze Laufzeit fest, dafür ist das Geld so lange gebunden. Vorher kündigen geht in der Regel nicht.'],
+['Warum steht hier so ein niedriger Durchschnitt für Tagesgeld?','Die amtliche Statistik zählt alles zusammen, was täglich verfügbar ist, also auch Girokonten. Viele davon bringen keine Zinsen. Einen amtlichen Durchschnitt nur für Tagesgeld gibt es nicht. Nimm im Rechner deshalb am besten den Zins, den deine Bank dir wirklich zahlt.'],
+['Wie sicher ist Geld auf der Bank?','In der EU sind Einlagen bis 100.000 € pro Person und Bank gesetzlich geschützt, falls die Bank pleitegeht. Das gilt für Girokonto, Tagesgeld und Festgeld zusammen. In besonderen Fällen, zum Beispiel kurz nach einem Hausverkauf, gilt vorübergehend mehr. Aktien und Fonds zählen nicht dazu, sie gehören dir ohnehin und werden getrennt vom Vermögen der Bank verwahrt.'],
+['Warum kann mein Geld trotz Zinsen weniger wert werden?','Weil gleichzeitig die Preise steigen. Bekommst du 2 % Zinsen und alles wird 3 % teurer, steht zwar mehr auf dem Konto, du kannst dir davon aber weniger kaufen. Der Zins nach Abzug der Inflation heißt Realzins.'],
+['Muss ich auf Zinsen Steuern zahlen?','Bis zum Sparerpauschbetrag bleiben Zinsen, Dividenden und Kursgewinne zusammen steuerfrei: 1.000 € im Jahr für Alleinstehende, 2.000 € für gemeinsam veranlagte Paare. Dafür braucht die Bank einen Freistellungsauftrag. Darüber gehen 25 % Abgeltungsteuer plus Solidaritätszuschlag ab, zusammen 26,375 %, dazu gegebenenfalls Kirchensteuer. Stand: Dezember 2026.']]],
+['Bauen und Kredite',[
+['Was ist die Zinsbindung?','So lange steht der Zins für deinen Baukredit fest, oft 10 oder 15 Jahre. In dieser Zeit bleibt die Monatsrate gleich, egal was die Zinsen machen. Eine längere Bindung kostet meist etwas mehr und schützt dafür länger vor steigenden Zinsen.'],
+['Was sind Tilgung und Restschuld?','Jede Monatsrate besteht aus Zinsen und Tilgung. Nur die Tilgung verringert deine Schulden. Am Anfang ist der Zinsanteil hoch. Mit jeder Rate sinkt die Schuld, dadurch werden die Zinsen kleiner und die Tilgung größer. Was am Ende der Zinsbindung noch offen ist, heißt Restschuld.'],
+['Was passiert nach der Zinsbindung?','Für die Restschuld brauchst du dann eine Anschlussfinanzierung, bei deiner oder einer anderen Bank, zum Zins von dann. Ist er höher, steigt die Rate. Läuft die Zinsbindung länger als zehn Jahre, darfst du nach zehn Jahren ab der vollständigen Auszahlung mit sechs Monaten Frist kündigen.'],
+['Was ist der Unterschied zwischen Sollzins und Effektivzins?','Der Sollzins ist der reine Zins auf deine Schulden. Der Effektivzins berücksichtigt zusätzlich, wann gezahlt wird, und bestimmte Kosten. Zum Vergleichen von Angeboten eignet sich der Effektivzins besser.'],
+['Warum bekomme ich ein anderes Angebot als den Durchschnitt?','Banken schauen auf dein Einkommen, dein Eigenkapital, den Wert der Immobilie und die Höhe der Tilgung. Je kleiner der Kredit im Verhältnis zum Wert der Immobilie, desto niedriger meist der Zins. Außerdem gilt der Durchschnitt für einen vergangenen Monat.'],
+['Wovon hängen Bauzinsen ab?','Weniger vom Leitzins als viele denken. Sie folgen vor allem den Renditen lang laufender Anleihen, zum Beispiel der zehnjährigen Bundesanleihe. Deshalb können Bauzinsen steigen, obwohl die EZB den Leitzins gar nicht verändert hat.']]],
+['Zu den Zahlen',[
+['Woher kommen die Durchschnitte?','Banken in Deutschland melden der Bundesbank jeden Monat, zu welchen Zinsen sie neue Verträge mit Privatkunden abgeschlossen haben. Daraus entstehen die amtlichen Durchschnitte, die auch die EZB veröffentlicht. Sie erscheinen etwa fünf Wochen nach Monatsende. Werbeangebote einzelner Banken stehen hier bewusst nicht.'],
+['Wie wird die Inflation gemessen?','Das Statistische Bundesamt verfolgt jeden Monat die Preise für einen typischen Warenkorb, vom Brot bis zur Miete. Die Inflationsrate zeigt, wie viel teurer dieser Korb als vor einem Jahr ist. Deine persönliche Inflation kann davon abweichen, je nachdem, wofür du Geld ausgibst.']]]];
+V['zinsen/erklaert']={share:[],html:()=>head('Kurz erklärt','Die wichtigsten Fragen rund um Sparen, Kredite und Inflation in wenigen Sätzen.')+ZE.map(([t,L])=>`<section class="card"><p class="ct">${t}</p>${L.map(([f,a])=>`<details class="gl"><summary>${f}</summary><p>${a}</p></details>`).join('')}</section>`).join('')+'<p class="hint" style="margin:0 0 10px">Allgemeine Informationen, keine Steuer-, Rechts- oder Finanzierungsberatung.</p>'+DISC,async upd(){}};
 // ---------- Navigation ----------
-const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7.500 9h5M7.500 12.500h5M7.500 16h3"/>',maerkte:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',aktien:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',strategien:'<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="14" cy="18" r="1.800"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
+const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7.500 9h5M7.500 12.500h5M7.500 16h3"/>',maerkte:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',aktien:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',zinsen:'<path d="M18.500 5.500l-13 13"/><circle cx="7.500" cy="7.500" r="2.600"/><circle cx="16.500" cy="16.500" r="2.600"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',strategien:'<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="14" cy="18" r="1.800"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
 const NAV=[['start','Start',[]],
 ['news','News',[['aktuell','Aktuell'],['kalender','Börsenkalender']]],
 ['maerkte','Märkte',[['uebersicht','Übersicht'],['vergleich','Vergleich'],['crashs','Crashs'],['haltedauer','Haltedauer'],['saison','Saisonalität'],['korrelation','Korrelation']]],
-['aktien','Aktien',[['suche','Suche'],['topflop','Top & Flop'],['dividenden','Dividenden'],['sektoren','Sektoren']]],
+['aktien','Aktien',[['suche','Suche'],['kacheln','DAX-Kacheln'],['topflop','Top & Flop'],['dividenden','Dividenden'],['sektoren','Sektoren']]],
+['zinsen','Zinsen',[['ueberblick','Auf einen Blick'],['uebrig','Was bleibt übrig?'],['sparen','Tages- und Festgeld'],['baukredit','Baukredit'],['kaufkraft','Kaufkraft'],['erklaert','Kurz erklärt']]],
 ['rechner','Rechner',[['einmal','Was wäre wenn?'],['sparplan','Sparplan'],['portfolio','Portfolio-Mix']]],
 ['strategien','Strategien',[['backtest','Backtest'],['status','Regel-Status'],['erklaert','Erklärt']]],
 ['wissen','Wissen',[['lexikon','Lexikon'],['rechtliches','Rechtliches']]]];
+const OHNEK=['zinsen','wissen']; // funktioniert auch ohne Kursdaten
 let letzte='',cur={key:'start',arg:null},tok=0,fatal=false;
 function parseHash(){
   const [path,qs]=(location.hash.replace(/^#\/?/,'')||'start').split('?'),a=path.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return''}}),n=NAV.find(x=>x[0]===a[0]);
@@ -1527,12 +1819,12 @@ async function route(){
   if(h.qs){applyParams(h.key,h.qs);saveS();history.replaceState(null,'','#/'+h.path)}
   cur={key:h.key,arg:h.arg,path:h.path};
   const [a]=h.key.split('/'),act=v.sub||h.key,n=NAV.find(x=>x[0]===a);
-  $('nav').innerHTML=NAV.map(([k,l,s])=>`<a href="#/${k}${s.length?'/'+s[0][0]:''}"${k===a?' aria-current="page"':''}${fatal&&k!=='wissen'?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${l}</span></a>`).join('');
+  $('nav').innerHTML=NAV.map(([k,l,s])=>`<a href="#/${k}${s.length?'/'+s[0][0]:''}"${k===a?' aria-current="page"':''}${fatal&&!OHNEK.includes(k)?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${l}</span></a>`).join('');
   $('sub').hidden=!n[2].length;$('sub').innerHTML=n[2].map(([k,l])=>`<a href="#/${a}/${k}"${a+'/'+k===act?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const on=$('sub').querySelector('[aria-current]');if(on)$('sub').scrollLeft=on.offsetLeft-60;
   $('share').hidden=fatal;
   listN=divN=40;const wo=cur.key+(cur.arg||'');if(wo!==letzte)window.scrollTo(0,0);letzte=wo;
-  if(fatal&&a!=='wissen'){$('view').innerHTML='';return}
+  if(fatal&&!OHNEK.includes(a)){$('view').innerHTML='';return}
   if(wantCat(v,h.arg)){
     $('view').innerHTML='<p class="msg">Lade Aktien …</p>';
     try{await(v.cat===true?needCat():needRefs(v.cat==='wert'?['a:'+h.arg]:refsOf(v)))}catch(e){if(my!==tok)return;if(v.cat===true||v.cat==='wert'){$('view').innerHTML='<div class="alert"><b>Die Aktiendaten sind gerade nicht verfügbar.</b><br>Entweder läuft die tägliche Aktualisierung zum ersten Mal, oder es gibt eine kurze Störung. Bitte versuche es später noch einmal.</div>';return}}
@@ -1584,6 +1876,8 @@ const ACT={
   pf(i){S.pf.rows=PF_BSP[i][1].map(([r,w])=>({r,w}));change()},
   pfdel(i){S.pf.rows.splice(+i,1);change()},
   pfadd(){const f=META.find(m=>m.group!=='Währungen'&&!S.pf.rows.some(r=>r.r==='m:'+m.id));S.pf.rows.push({r:'m:'+f.id,w:0});change();openPick('pf.rows.'+(S.pf.rows.length-1)+'.r')},
+  zk(k){S.zs.k=k;change().then(()=>$('z-c').scrollIntoView({block:'center',behavior:'smooth'}))},
+  zset(p,v){setP(p,+v);change().then(()=>{const e=$('f-'+p);if(e)e.value=getP(p)})},
   cadd(p){getP(p).push(cond({}));change()},
   cdel(p,i){getP(p).splice(+i,1);change()}
 };
@@ -1591,7 +1885,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-close]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.close!==undefined){b.closest('dialog').close();return}
   if(d.g!==undefined){e.preventDefault();const g=GLOSS.find(x=>x[0]===d.g);if(g){$('info-t').textContent=g[2];$('info-p').textContent=g[3];$('info').showModal()}return}
-  if(d.set){setP(d.set,d.v);if(d.set==='spar.mode'||d.set==='list.typ'){sanitize();saveS();route();return}b.parentNode.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change();return}
+  if(d.set){setP(d.set,d.v);if(['spar.mode','list.typ','fg.art','bk.art','kk.art'].includes(d.set)){sanitize();saveS();route();return}b.parentNode.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change();return}
   if(d.tog){S[d.tog]=!S[d.tog];b.setAttribute('aria-pressed',String(S[d.tog]));change();return}
   if(d.star){const i=S.watch.indexOf(d.star);if(i>=0)S.watch.splice(i,1);else if(S.watch.length>=60)return toast('Die Liste ist voll (60 Werte).');else S.watch.push(d.star);saveS();document.querySelectorAll('[data-star]').forEach(x=>x.setAttribute('aria-pressed',String(S.watch.includes(x.dataset.star))));toast(i>=0?'Von der Beobachtungsliste entfernt':'Auf der Beobachtungsliste');if(cur.key==='start')run();return}
   if(d.pick){openPick(d.pick,d.max);return}
@@ -1648,7 +1942,7 @@ function kopfzeile(){
 async function frischeKurse(){
   if(fatal)return;let neu;try{neu=await getLive()}catch(e){LVt=Date.now();return}
   if(!neu)return;eintragen();kopfzeile();
-  if(/^(start|news\/aktuell|maerkte\/(uebersicht|markt)|aktien\/(wert|suche|topflop|sektoren))$/.test(cur.key)&&$('view').firstChild)run();
+  if(/^(start|news\/aktuell|maerkte\/(uebersicht|markt)|aktien\/(wert|suche|kacheln|topflop|sektoren))$/.test(cur.key)&&$('view').firstChild)run();
 }
 setInterval(()=>{if(!document.hidden)frischeKurse()},3e5);
 
