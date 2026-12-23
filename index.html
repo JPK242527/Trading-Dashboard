@@ -33,7 +33,11 @@ a{color:var(--ac)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 header{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
-header h1{font-size:21px;margin:0;flex:1;letter-spacing:-.01em}
+header h1{font-size:21px;margin:0;line-height:1.15;letter-spacing:-.01em}
+.logo{flex:none;display:block;width:44px;height:44px;border-radius:11px;background:#14181f;box-shadow:0 0 0 1px var(--bd);overflow:hidden}
+.logo svg{display:block;width:100%;height:100%}
+.marke{flex:1;min-width:0}
+#datatag{display:block;font-size:12.5px;line-height:1.3;color:var(--mu);margin-top:2px;font-variant-numeric:tabular-nums}
 header h1 a{color:inherit;text-decoration:none}
 .tag{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
 .ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0;flex:none}
@@ -223,8 +227,8 @@ footer{font-size:12.5px;color:var(--mu);margin-top:18px}
 <body>
 <main>
 <header>
-  <h1><a href="#/start">JPeaK Markets</a></h1>
-  <span class="tag" id="datatag">Lade …</span>
+  <a class="logo" href="#/start" tabindex="-1" aria-hidden="true"><svg viewBox="36 26 440 440"><g fill="#34d399"><rect x="84" y="369" width="37" height="41" rx="9"/><rect x="161" y="348" width="37" height="62" rx="9"/><rect x="238" y="359" width="37" height="51" rx="9"/><rect x="315" y="323" width="37" height="87" rx="9"/><rect x="392" y="302" width="37" height="108" rx="9"/></g><path d="M102 297 184 215l72 41 82-113 72-41" fill="none" stroke="#60a5fa" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><circle cx="410" cy="102" r="23" fill="#34d399"/></svg></a>
+  <div class="marke"><h1><a href="#/start">JPeaK Markets</a></h1><span id="datatag">Lade …</span></div>
   <button type="button" class="ib" id="share" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
 </header>
 <nav id="nav" aria-label="Bereiche"></nav>
