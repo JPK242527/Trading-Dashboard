@@ -1881,16 +1881,19 @@ def boersenwerte(eintraege, alt, kern):
             e.pop("g")
     # Vor allem halbjährlich berichtende Firmen in Europa haben bei Yahoo kein KGV. Dann selbst rechnen:
     # Börsenwert geteilt durch den letzten Jahresgewinn. Nur wenn die Rechnung sonst zu Yahoos KGV passt.
-    # Verglichen werden nur Firmen, bei denen beide Angaben die letzten zwölf Monate meinen.
+    # Verglichen werden nur Firmen, bei denen beide Angaben die letzten zwölf Monate meinen. Kleine Abweichungen
+    # sind normal, weil Yahoos KGV oft noch ein älteres Quartal enthält. Die Probe soll grobe Fehler finden
+    # (falsche Währung, falsche Einheit), deshalb zählt neben der Mitte auch der Anteil weit entfernter Werte.
     probe = [abs(e["me"] / gewinn[e["s"]] / e["pe"] - 1) for e in eintraege
              if e["s"] in zwoelf and gewinn[e["s"]] > 0 and e.get("pe") and e.get("me")]
     if len(probe) > 30:
-        mitte, n = statistics.median(probe), 0
+        mitte, grob, n = statistics.median(probe), sum(x > 0.5 for x in probe) / len(probe), 0
         for e in eintraege:
-            if mitte < 0.08 and "pe" not in e and gewinn.get(e["s"], 0) > 0 and 1 <= e["me"] / gewinn[e["s"]] <= 1000:
+            if mitte < 0.15 and grob < 0.2 and "pe" not in e and gewinn.get(e["s"], 0) > 0 and 1 <= e["me"] / gewinn[e["s"]] <= 1000:
                 e["pe"] = round(e["me"] / gewinn[e["s"]], 1)
                 n += 1
-        print(f"       KGV selbst gerechnet: {n} Mal (Gegenprobe an {len(probe)} Werten: Abweichung in der Mitte {mitte * 100:.1f} %)")
+        print(f"       KGV selbst gerechnet: {n} Mal (Gegenprobe an {len(probe)} Werten: Abweichung in der Mitte {mitte * 100:.1f} %, "
+              f"über 50 % bei {grob * 100:.0f} %)")
     print(f"       Aktiengattungen angeglichen: {gattungen_angleichen([e for e in eintraege if e['k'] == 'A'], klasse)}")
     if len(abw) > 20:
         print(f"       Gegenprobe US-Börsenwerte mit Yahoo: mittlere Abweichung {statistics.median(abw) * 100:.1f} %, "
