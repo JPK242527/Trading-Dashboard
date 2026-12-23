@@ -16,12 +16,12 @@ permissions:
 
 concurrency:
   group: news
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}   # ein Upload soll nicht auf einen wartenden Lauf warten müssen
 
 jobs:
   news:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +50,9 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
+          cat > /tmp/speichern.sh <<'ENDE'
           cd /tmp/news
+          rm -rf .git
           find . -type f -empty -delete
           if cmp -s news.json /tmp/alt/news.json && cmp -s live.json /tmp/alt/live.json; then
             echo "Nichts Neues"
@@ -63,3 +65,16 @@ jobs:
           git add *.json
           git commit -qm "News und Kurse aktualisiert"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" news
+          ENDE
+          bash -e /tmp/speichern.sh
+      - name: Bis zur nächsten Eröffnung oder zum Schluss dranbleiben
+        if: github.event_name == 'schedule'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          for runde in 1 2 3 4 5; do
+            python -u kurse_live.py --warten || break
+            cp /tmp/news/*.json /tmp/alt/
+            python -u kurse_live.py /tmp/alt/live.json /tmp/news/live.json || cp /tmp/alt/live.json /tmp/news/live.json || true
+            bash -e /tmp/speichern.sh || true
+          done
