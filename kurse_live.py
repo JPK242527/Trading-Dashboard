@@ -5,10 +5,10 @@ verzögert. Abgefragt wird nur, was gerade handelt, dazu einmal kurz nach Börse
 Verlauf, Rechner und Strategien nutzen weiter die Schlusskurse aus fetch_data.py.
 
 Aufruf:  python kurse_live.py alt.json neu.json
+         python kurse_live.py --warten   (wartet auf Eröffnung oder Schluss, endet mit 3, wenn nichts ansteht)
 """
 import datetime as dt
 import json
-import os
 import pathlib
 import sys
 import time
@@ -27,11 +27,12 @@ HANDEL = {
     "HK": ("Asia/Hong_Kong", "09:30", "16:00", 16),
 }
 # Zu diesen Zeitpunkten soll möglichst genau abgefragt werden (Ortszeit): kurz nach Eröffnung und nach Schluss
-ANKER = [("Europe/Berlin", "09:17"), ("Europe/Berlin", "17:53"),
+ANKER = [("Asia/Tokyo", "15:52"), ("Europe/Berlin", "09:17"), ("Europe/Berlin", "17:53"),
          ("America/New_York", "09:33"), ("America/New_York", "16:03")]
 FASSUNG = 2
 NACHLAUF = 12  # Minuten nach Schluss wird noch einmal geprüft, manche Schlusskurse kommen etwas später
-WARTEN = 14  # so viele Minuten wartet ein Lauf höchstens auf einen dieser Zeitpunkte
+WARTEN = 52  # GitHub startet nicht jeden Lauf. Einer aus der knappen Stunde davor bleibt deshalb bis zum Zeitpunkt wach
+SCHRITT = 15  # und holt bis dahin alle so viele Minuten neue Kurse
 
 
 def gruppe_von(symbol):
@@ -83,16 +84,19 @@ def beendet(symbol, tag_, jetzt):
     return int(jetzt >= um(zone, dt.date.fromisoformat(tag_), zu) + dt.timedelta(minutes=spaet + 1))
 
 
-def warte_auf_anker(jetzt):
-    """Minuten bis zum nächsten wichtigen Zeitpunkt, wenn er gleich ansteht, sonst 0"""
-    beste = 0
+def naechste_pause(jetzt):
+    """Minuten bis zur nächsten Abfrage in diesem Lauf. None: kein wichtiger Zeitpunkt in Sicht, der Lauf kann enden."""
+    reste = []
     for zone, uhr in ANKER:
         tag = jetzt.astimezone(ZoneInfo(zone)).date()
         if tag.weekday() < 5:
             rest = (um(zone, tag, uhr) - jetzt).total_seconds() / 60
-            if 0 < rest <= WARTEN and (not beste or rest < beste):
-                beste = rest
-    return beste
+            if 0 < rest <= WARTEN:
+                reste.append(rest)
+    if not reste:
+        return None
+    rest = min(reste)
+    return rest if rest <= SCHRITT * 1.6 else SCHRITT
 
 
 def aus_kopf(meta):
@@ -290,17 +294,19 @@ def hauptprogramm(alt, maerkte, aktien, jetzt):
 
 
 def main():
+    if sys.argv[1:] == ["--warten"]:
+        pause = naechste_pause(dt.datetime.now(UTC))
+        if pause is None:
+            sys.exit(3)
+        print(f"Warte {pause:.0f} Minuten", flush=True)
+        time.sleep(pause * 60 + 2)
+        return
     alt_pfad, neu_pfad = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     try:
         alt = json.loads(alt_pfad.read_text(encoding="utf-8"))
         assert isinstance(alt.get("w"), dict)
     except Exception:
         alt = {}
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
-        rest = warte_auf_anker(dt.datetime.now(UTC))
-        if rest:
-            print(f"Warte {rest:.0f} Minuten auf Eröffnung oder Schluss", flush=True)
-            time.sleep(rest * 60)
     aktien = {e["s"]: e["p"] for e in fd.lies_uebersicht("aktien.json").values()}
     maerkte = {m[1]: m[3] for m in fd.MARKETS}
     neu = hauptprogramm(alt, maerkte, aktien, dt.datetime.now(UTC))
