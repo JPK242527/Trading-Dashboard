@@ -2061,6 +2061,113 @@ def streuung(s, n):
     return (zlib.crc32(s.encode()) + heute().toordinal()) % n
 
 
+GEREINIGT = {"einheit": 0, "stufe": 0, "sprung": 0, "zacke": 0}
+SPRUNG = 4  # so stark (mal 4 oder geteilt durch 4) ändert sich ein Kurs an einem Tag fast nie wirklich
+
+
+def einheit(faktor, tag_, etf, london):
+    """Passt der Sprung zu einer vertauschten Einheit? Dann der genaue Umrechnungsfaktor (über 1), sonst None.
+
+    London: Pfund statt Pence, also Faktor 100. ETFs an Xetra: Kurs in Yen, Kronen oder Hongkong-Dollar statt in Euro.
+    """
+    f = max(faktor, 1 / faktor)
+    if london:
+        return 100 if 60 < f < 165 else None
+    if etf:
+        try:
+            k = ezb_kurse()
+        except Exception:
+            return None
+        for z in range(8):
+            kurse = k.get((dt.date.fromisoformat(tag_) - dt.timedelta(days=z)).isoformat())
+            if kurse:
+                return min((r for r in kurse.values() if r and r > 3 and abs(f / r - 1) < 0.045),
+                           key=lambda r: abs(f / r - 1), default=None)
+    return None
+
+
+def verlauf_reinigen(rows, art, london, hebel=False):
+    """Berichtigt falsche Einheiten und bei ETFs nicht verrechnete Teilungen und Zusammenlegungen.
+
+    Yahoo liefert bei einzelnen kleinen Werten zwischendurch Kurse in der falschen Währung. Der Verlauf wird an den
+    Sprüngen zerlegt, jeder Abschnitt bekommt eine Stufe, und alle werden auf die richtige Stufe umgerechnet.
+    Ergebnis: (Kurse, geändert?, Tag des letzten ungeklärten Sprungs)
+    """
+    etf = art == "E"
+    grenze = 3 if etf else SPRUNG
+    if not any(not 1 / grenze < b[2] / a[2] < grenze for a, b in zip(rows, rows[1:])):
+        return rows, False, None
+    teile = [[0, 1, 1.0, False]]  # Anfang, Ende, Stufe, in fremder Einheit?
+    for i in range(1, len(rows)):
+        f = rows[i][2] / rows[i - 1][2]
+        teil = teile[-1]
+        if 1 / grenze < f < grenze:
+            teil[1] = i + 1
+            continue
+        e = None if hebel else einheit(f, rows[i][0], etf, london)
+        if e:
+            # Euro ist immer die kleinere Zahl als Yen, Pence sind immer die größere als Pfund
+            fremd = (f > 1) == etf
+            if fremd and not teil[3]:
+                teile.append([i, i + 1, teil[2] * (e if f > 1 else 1 / e), True])
+                continue
+            if not fremd:
+                eigen = next((t[2] for t in reversed(teile) if not t[3]), None) if teil[3] else None
+                if not teil[3]:  # der ganze Verlauf davor war in der fremden Einheit
+                    teil[3] = True
+                teile.append([i, i + 1, eigen or teil[2] * (e if f > 1 else 1 / e), False])
+                continue
+        if not etf:
+            teil[1] = i + 1  # bei Aktien kann der Sprung echt sein, er bleibt stehen
+            continue
+        neu = teil[2] * f
+        # Nach kurzer Zeit zurück auf der alten Stufe? Dann ist der Unterschied die echte Kursbewegung.
+        for t in reversed(teile[:-1]):
+            tage_ = (dt.date.fromisoformat(rows[i][0]) - dt.date.fromisoformat(rows[t[1] - 1][0])).days
+            if tage_ <= 45 and 0.5 < neu / t[2] < 2:
+                neu = t[2]
+                break
+        teile.append([i, i + 1, neu, teil[3]])
+    geaendert = len(teile) > 1
+    if geaendert:
+        ende = teile[-1]
+        ziel = next((t[2] for t in reversed(teile) if not t[3]), ende[2])
+        if etf and ende[1] - ende[0] > 20:  # hält die neue Stufe seit Wochen, ist sie echt
+            ziel = ende[2]
+        GEREINIGT["einheit" if any(t[3] for t in teile) else "stufe"] += 1
+        out = []
+        for a, b, st, _ in teile:
+            q = ziel / st
+            out += [(d, o * q if o else o, c * q, x * q if x else x) for d, o, c, x in rows[a:b]]
+        rows = out
+    sprung = None
+    for a, b in zip(rows, rows[1:]):
+        if not 1 / SPRUNG < b[2] / a[2] < SPRUNG:
+            sprung = b[0]
+    if sprung:
+        GEREINIGT["sprung"] += 1
+    return rows, geaendert, sprung
+
+
+def zacken_entfernen(rows):
+    """Einzelne Tage, an denen Yahoo statt des Kurses den Wert des Fondsvermögens oder eine fremde Währung meldet.
+
+    Erkennbar daran, dass der Kurs um mehr als 14 % ausschlägt und am nächsten Tag wieder beim alten Stand ist.
+    """
+    out = rows[:-275]
+    letzte = rows[-275:]
+    for i, r in enumerate(letzte):
+        if 0 < i < len(letzte) - 1:
+            a, b = letzte[i - 1], letzte[i + 1]
+            nah = (dt.date.fromisoformat(b[0]) - dt.date.fromisoformat(a[0])).days <= 7
+            x, y = r[2] / a[2] - 1, r[2] / b[2] - 1
+            if nah and a[2] > 0.05 and min(abs(x), abs(y)) > 0.14 and x * y > 0 and abs(b[2] / a[2] - 1) < 0.06:
+                GEREINIGT["zacke"] += 1
+                continue
+        out.append(r)
+    return out
+
+
 FELDER = ("s", "k", "n", "sec", "ind", "x", "i", "w", "g", "l", "ert", "th", "an")
 
 
@@ -2091,7 +2198,14 @@ def do_stock(e, kern=True):
         if len(rows) < 12:
             raise ValueError("zu wenige Daten")
         meta = res.get("meta", {})
-        k = kennzahlen(rows)
+        rows, geaendert, sprung = verlauf_reinigen(rows, e["k"], s.endswith(".L"), e.get("th") == "HEB")
+        if not kern and e.get("th") not in ("HEB", "KRY") and "." in s and s.rsplit(".", 1)[1] in EUROPA:
+            glatt = zacken_entfernen(rows)
+            geaendert, rows = geaendert or len(glatt) < len(rows), glatt
+        if geaendert:
+            tage = [r for r in rows if r[0] >= tage[0][0]]
+        # Nach einem ungeklärten Sprung (Fehler, Split oder Kurssturz) wären Vergleiche mit der Zeit davor unsicher
+        k = kennzahlen([r for r in rows if not sprung or r[0] >= sprung])
         for weg in ("spark", "hi", "lo"):
             k.pop(weg)
         if "." in s and s.rsplit(".", 1)[1] in EUROPA:
@@ -2105,8 +2219,9 @@ def do_stock(e, kern=True):
             eintrag.update({"th": etf_thema(meta["longName"]), "ert": etf_ertrag(meta["longName"]), "an": etf_anbieter(eintrag["n"])})
         eintrag["c"] = meta.get("currency") or ""
         eintrag.update({a: b for a, b in k.items() if b is not None})
-        if eroeffnung(res, k["d"]):
-            eintrag["o"] = eroeffnung(res, k["d"])
+        auf = eroeffnung(res, k["d"])
+        if auf and 0.4 < auf / k["p"] < 2.5:
+            eintrag["o"] = auf
         eintrag.update(dividenden(div, rows))
         if e["k"] == "E" and not eintrag.get("ert") and eintrag.get("dy"):
             eintrag["ert"] = "A"
@@ -2116,7 +2231,7 @@ def do_stock(e, kern=True):
         kurs_eur = euro_je(eintrag["c"])
         if ums and kurs_eur:
             eintrag["u"] = float(f"{statistics.median(ums) / 1e6 / kurs_eur:.2g}")
-        if kern or frisch or streuung(s, 5) == 0 or len(div) != len(div_alt):
+        if kern or frisch or geaendert or streuung(s, 5) == 0 or len(div) != len(div_alt):
             wochen = {}
             for r in rows:
                 j, w, _ = dt.date.fromisoformat(r[0]).isocalendar()
@@ -2356,6 +2471,8 @@ def main():
                 if datei.stem not in behalten:
                     datei.unlink()
     print(f"       Fehlender Vortag nachgeholt: {VORTAG['ergänzt']} Mal")
+    print(f"       Kursverläufe berichtigt: {GEREINIGT['einheit']} × falsche Einheit, {GEREINIGT['stufe']} × andere Stufen, "
+          f"{GEREINIGT['zacke']} × einzelner falscher Tag, {GEREINIGT['sprung']} × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)")
     index["aktien"] = bool(kern)
     index["weitere"] = len(weitere) if weitere else len(alt_w)
     index.pop("asof", None)

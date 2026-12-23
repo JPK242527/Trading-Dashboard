@@ -423,7 +423,7 @@ const getSec=s=>load('a:'+s,async()=>{
     if(z>T[T.length-1]){T.push(z);C.push(b.p)}
     // Dividenden rechnerisch wieder anlegen
     const A=new Array(T.length);let f=1,j=d.div.length-1;for(let i=T.length-1;i>=0;i--){while(j>=0&&d.div[j][0]>T[i]){f*=Math.max(0,1-d.div[j][1]/C[i]);j--}A[i]=C[i]*f}
-    return{e,dates:T.map(x=>x*DAY),close:C,tr:A,div:d.div.map(([a,b])=>[a*DAY,b]),st:d.st||{}};
+    return{e,dates:T.map(x=>x*DAY),close:C,tr:A,div:d.div.map(([a,b])=>[a*DAY,b]),st:d.st||{},spr:sprung(T,C)};
   }
   const cut=d.t[0][0],k=d.w[0].findIndex(x=>x>=cut),n=k<0?d.w[0].length:k;
   const mix=j=>d.w[j].slice(0,n).concat(d.t[j]);
@@ -435,6 +435,9 @@ const getFx=cur=>load(FXH.includes(cur)?'fx':'fx2',async()=>{
   for(let i=1;i<L.length;i++){const p=L[i].trim().split(',');if(p.length<2)continue;const d=Date.parse(p[0]);if(!isFinite(d))continue;t.push(d);h.forEach((c,j)=>{const v=+p[j+1];o[c].push(v>0?v:(o[c][o[c].length-1]??null))})}
   return{t,o};
 });
+// Letzter Tag, an dem sich der Kurs mindestens vervierfacht oder geviertelt hat: oft ein nicht verrechneter Aktiensplit
+function sprung(T,C){for(let i=C.length-1;i>0;i--){const f=C[i]/C[i-1];if(f>=4||f<=.25)return{t:T[i]*DAY,a:C[i-1],b:C[i]}}return null}
+const sprungTxt=s=>s.spr&&s.spr.t>s.t[0]?'Achtung bei '+s.name+': Um den '+fmtDay(s.spr.t)+' springt der Kurs von '+kurs(s.spr.a)+' auf '+kurs(s.spr.b)+'. Das kann ein echter Kurssturz oder Kurssprung sein, aber auch ein Aktiensplit, der in den Daten nicht verrechnet ist. Ergebnisse über diesen Tag hinweg können falsch sein. ':'';
 function refName(r){if(r[0]==='m')return metaOf(r.slice(2))?.name||r.slice(2);const c=cache.cat&&CAT;return c?.by[r.slice(2)]?.n||r.slice(2)}
 let CAT=null;
 const needCat=async()=>CAT||(CAT=await getCat());
@@ -442,12 +445,12 @@ const needCat=async()=>CAT||(CAT=await getCat());
 // Kursreihe eines Wertes, auf Wunsch mit Dividenden und in Euro
 async function ser(ref,o={}){
   const tr=o.tr??S.tr,eur=o.eur??S.eur;
-  let t,v,name,cur,inkl;
+  let t,v,name,cur,inkl,spr=null;
   if(ref[0]==='m'){
     const D=await getMarket(ref.slice(2));name=D.name;cur=D.cur;
     if(tr&&D.tr){t=D.dates.slice(D.trs);v=D.tr.slice(D.trs);inkl=true}else{t=D.dates;v=D.close;inkl=D.ret==='tr'?true:D.ret==='pr'?false:null}
   }else{
-    const D=await getSec(ref.slice(2));name=D.e.n;cur=D.e.c;t=D.dates;v=tr?D.tr:D.close;
+    const D=await getSec(ref.slice(2));name=D.e.n;cur=D.e.c;t=D.dates;v=tr?D.tr:D.close;spr=D.spr||null;
     inkl=tr||D.e.ert==='T'?true:D.div.length?false:null;
   }
   let conv=false;
@@ -464,11 +467,11 @@ async function ser(ref,o={}){
       if(T.length>30){t=T;v=V;conv=true}
     }
   }
-  return{ref,name,t,v,cur:conv?'EUR':cur,inkl,conv};
+  return{ref,name,t,v,cur:conv?'EUR':cur,inkl,conv,spr};
 }
 function basis(list){
   const a=list.map(s=>{const x=[];if(s.inkl===true)x.push('inkl. Dividenden');if(s.inkl===false)x.push('nur Kurs, ohne Dividenden');if(s.conv)x.push('in Euro umgerechnet');else if(s.cur&&s.cur!=='EUR')x.push('in '+(LAND[s.cur]||s.cur));return s.name+(x.length?': '+x.join(', '):'')});
-  return'Grundlage: '+a.join('; ')+'.';
+  return list.map(sprungTxt).join('')+'Grundlage: '+a.join('; ')+'.';
 }
 
 // ---------- Rechnen ----------
@@ -903,7 +906,7 @@ async function detail(ref,st){
   const {s:i,short}=startIdx(s.t,S.det),c=cutSer(s,i),m=stats(c.t,c.v);
   chart('c1',{s:[{name:s.name,col:'--s1',t:c.t,v:c.v}],log:m.years>6,fmt:v=>kurs(v,isM&&['Indizes','Währungen'].includes(metaOf(ref.slice(2)).group)?'':s.cur),axis:v=>num(v,v<10?2:0)});
   put('d-t',tile('Im Zeitraum',pct(m.total),fmtDay(c.t[0])+' bis '+fmtDay(c.t[c.t.length-1]),'rendite',cls(m.total))+(m.cagr!=null&&m.years>1.5?tile('Pro Jahr',pct(m.cagr),'im Durchschnitt','pa',cls(m.cagr)):'')+tile('Größter Rückgang',pct(m.mdd,0),'vom Hoch zum Tief','drawdown')+(m.vol?tile('Schwankung',pc0(m.vol,0),'pro Jahr','vola'):''));
-  txt('d-m',(short?'Für den ganzen Zeitraum gibt es keine Daten. Gezeigt wird ab '+fmtDay(s.t[0])+'. ':'')+basis([s]));
+  txt('d-m',(short?'Für den ganzen Zeitraum gibt es keine Daten. Gezeigt wird ab '+fmtDay(s.t[0])+'. ':'')+basis([c]));
 }
 const ohneCur=m=>m.group==='Indizes'||m.group==='Währungen'?'':m.cur;
 const kopfTxt=(e,c,vor,rund)=>`${esc(vor)} · ${standVon(e,rund)} · <span style="white-space:nowrap"><b style="color:var(--tx)">${kurs(e.p,c)}</b> <span class="${cls(e.d1)}">${pct(e.d1,2)}</span></span>`;
