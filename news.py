@@ -74,7 +74,11 @@ DOPPELT = {
     "Weitere Beschlüsse des EZB-Rats": r"beschlüsse des (ezb|rats)",
     "Wochenausweis des Eurosystems": r"ausweis des eurosystems",
 }
-REDE = re.compile(r"^[^:]{4,60}: |interview|speech|remarks|^rede |blog", re.I)
+REDE = re.compile(r"interview|speech|remarks|^rede |vortrag|blog", re.I)
+NAME = re.compile(r"^[A-Z][^:]{4,60}: ")  # Reden der EZB heißen "Vorname Nachname: Thema"
+ENGLISCH = re.compile(r"\b(the|of|and|for|as|to|in)\b.*\b(the|of|and|for|as|to|on)\b", re.I)
+LANGWEILIG = re.compile(r"^tägliche rendite|^renditen? |tenderergebnis|^kurswerte", re.I)  # kommt jeden Tag
+STATISTIK = re.compile(r"zahlungsbilanz|geldmenge|statistik|monatsbericht|auftragseing|prognose", re.I)
 
 
 def holen(url):
@@ -141,8 +145,10 @@ def lesen(roh):
 
 
 def meldungen(kurz, name, sprache, bereich, roh, jetzt):
-    out = []
+    out, gesehen = [], set()
     for titel, link, wann, rubriken in lesen(roh):
+        gesehen.add(link)
+        titel = titel.split(" | ")[0].strip()
         if not titel or not wann or not ERLAUBT.match(link) or len(titel) > 400:
             continue
         # Vorab eingestellte Meldungen (Sperrfrist) erst zeigen, wenn es so weit ist
@@ -151,6 +157,8 @@ def meldungen(kurz, name, sprache, bereich, roh, jetzt):
         rubrik = " ".join(rubriken).lower()
         if kurz == "destatis" and not WIRTSCHAFT.search(titel):
             continue
+        if kurz in ("bbk", "ezbde") and (LANGWEILIG.search(titel) or ENGLISCH.search(titel)):
+            continue  # im deutschen Angebot stehen einzelne Meldungen zusätzlich auf Englisch
         if kurz == "fed" and re.search(r"enforcement|orders on banking", rubrik):
             continue  # Einzelfälle gegen Bankmitarbeiter und Genehmigungen
         m = {"q": name, "t": titel, "l": link, "d": wann.strftime("%Y-%m-%dT%H:%MZ"), "k": bereich, "s": sprache}
@@ -166,10 +174,13 @@ def meldungen(kurz, name, sprache, bereich, roh, jetzt):
         if "de" not in m:
             if kurz == "fed" and "banking and consumer" in rubrik:
                 m["k"] = "bank"
-            elif kurz in ("ezb", "ezbde", "bbk") and REDE.search(titel) and not re.match(r"(EZB|ECB|Bundesbank)\b", titel):
+            elif kurz != "destatis" and (REDE.search(titel) or kurz == "ezb" and NAME.match(titel)
+                                         and not titel.startswith("ECB")):
                 m["k"] = "rede"
+            elif kurz == "bbk" and STATISTIK.search(titel):
+                m["k"] = "daten"
         out.append(m)
-    return out
+    return out, gesehen
 
 
 def sammeln(alt, jetzt, abruf=holen):
@@ -184,7 +195,9 @@ def sammeln(alt, jetzt, abruf=holen):
     for kurz, name, url, sprache, bereich in QUELLEN:
         q = {"id": kurz, "n": name, "ok": vorher.get(kurz, {}).get("ok", "")}
         try:
-            neu = meldungen(kurz, name, sprache, bereich, abruf(url), jetzt)
+            neu, gesehen = meldungen(kurz, name, sprache, bereich, abruf(url), jetzt)
+            for link in gesehen:  # aussortierte Meldungen auch aus dem alten Stand entfernen
+                alle.pop(link, None)
             for m in neu:
                 alle[m["l"]] = m
             q.update({"ok": stand, "z": len(neu)})
@@ -194,6 +207,19 @@ def sammeln(alt, jetzt, abruf=holen):
             q["fehler"] = str(e)[:120]
             print(f"FEHLER {name} ({kurz}): {e}")
         quellen.append(q)
+    # Die Bundesbank veröffentlicht EZB-Mitteilungen zur selben Minute auf Deutsch. Dann reicht die deutsche.
+    je_minute = {}
+    for m in alle.values():
+        if m["q"] in ("EZB", "Bundesbank"):
+            je_minute.setdefault(m["d"], {}).setdefault(m["s"], []).append(m)
+    for g in je_minute.values():
+        en = [m for m in g.get("en", []) if m["k"] != "rede"]
+        de = g.get("de", [])
+        if en and len(de) >= len(en):
+            for m in en:
+                del alle[m["l"]]
+            if any(m.get("top") for m in en) and len(en) == len(de) == 1:
+                de[0]["top"] = 1
     deutsch = [(m["d"][:10], m["t"]) for m in alle.values() if m["q"] == "EZB" and m["s"] == "de"]
     for link, m in list(alle.items()):
         muster = DOPPELT.get(m.get("de", "")) if m["s"] == "en" else None

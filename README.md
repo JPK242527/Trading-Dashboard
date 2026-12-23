@@ -19,7 +19,7 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News a
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
 ## Termine
-Die Termine für 2027 stehen in `index.html` bei `const TERMINE`. Ende 2027 müssen die neuen Kalender eingetragen werden.
+Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMINE` und `const FREI`. Ende 2027 müssen die neuen Kalender eingetragen werden.
 
 ## Auswahl
 - Hauptwerte: alle Aktien aus DAX, MDAX, Euro Stoxx 50, SMI, S&P 500, Nasdaq 100, Dow Jones und einige bekannte ETFs
