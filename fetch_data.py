@@ -1591,7 +1591,7 @@ def yahoo_einzeln(s):
             for x in r.get(art) or []:
                 wert = ((x or {}).get("reportedValue") or {}).get("raw")
                 if wert and x.get("asOfDate", "") > out.get(ziel, ("", 0))[0]:
-                    out[ziel] = (x["asOfDate"], wert, x.get("currencyCode"))
+                    out[ziel] = (x["asOfDate"], wert, x.get("currencyCode"), art)
     if "me" not in out and "n" not in out:  # zweiter Versuch: Zahl der ausstehenden Aktien
         r = ((json.loads(http(basis + zeitraum, tries=2, timeout=20)).get("timeseries") or {}).get("result") or [{}])[0]
         if r.get("shares_out") and r.get("timestamp"):
@@ -1692,7 +1692,7 @@ def wert_aus_yahoo(e, y, usd):
             aus_zahl = None
     me = None
     if "me" in y and y["me"][0] > grenze:
-        stichtag, roh, code = y["me"]
+        stichtag, roh, code = y["me"][:3]
         damals = kurs_am(verlauf, stichtag)
         if damals:
             moeglich = []
@@ -1816,7 +1816,7 @@ def boersenwerte(eintraege, alt, kern):
             fehler[str(ex_)[:60]] = fehler.get(str(ex_)[:60], 0) + 1
             return e["s"], None
 
-    einz, gewinn, klasse = {}, {}, {e["s"]: e.get("g", -1) for e in eintraege}
+    einz, gewinn, zwoelf, klasse = {}, {}, set(), {e["s"]: e.get("g", -1) for e in eintraege}
     if nachholen:
         with ThreadPoolExecutor(max_workers=8) as ex:
             einz = {s: r for s, r in ex.map(einzeln, nachholen) if r is not None}
@@ -1875,12 +1875,16 @@ def boersenwerte(eintraege, alt, kern):
             f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(y["ni"][2], y["ni"][2])) if y["ni"][2] else None
             if f:
                 gewinn[e["s"]] = y["ni"][1] / 1e6 / f
+                if y["ni"][3].startswith("trailing"):  # letzte zwölf Monate, wie bei Yahoos KGV
+                    zwoelf.add(e["s"])
         if e.get("g", 0) < 0:
             e.pop("g")
     # Vor allem halbjährlich berichtende Firmen in Europa haben bei Yahoo kein KGV. Dann selbst rechnen:
     # Börsenwert geteilt durch den letzten Jahresgewinn. Nur wenn die Rechnung sonst zu Yahoos KGV passt.
-    probe = [abs(e["me"] / gewinn[e["s"]] / e["pe"] - 1) for e in eintraege if gewinn.get(e["s"], 0) > 0 and e.get("pe")]
-    if len(probe) > 50:
+    # Verglichen werden nur Firmen, bei denen beide Angaben die letzten zwölf Monate meinen.
+    probe = [abs(e["me"] / gewinn[e["s"]] / e["pe"] - 1) for e in eintraege
+             if e["s"] in zwoelf and gewinn[e["s"]] > 0 and e.get("pe") and e.get("me")]
+    if len(probe) > 30:
         mitte, n = statistics.median(probe), 0
         for e in eintraege:
             if mitte < 0.08 and "pe" not in e and gewinn.get(e["s"], 0) > 0 and 1 <= e["me"] / gewinn[e["s"]] <= 1000:
