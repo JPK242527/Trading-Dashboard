@@ -1,0 +1,16 @@
+Lauf vom 23.12.2026 14:14 UTC
+OK    leit  65 Werte, zuletzt 2026-12-23: 2.75 (EZB)
+OK    vpi   431 Werte, zuletzt 2026-11: 125.9 (Bundesbank)
+OK    bund  1539 Werte, zuletzt 2026-12-23: 3.24 (Bundesbank)
+OK    tg    322 Werte, zuletzt 2026-10: 0.54 (EZB)
+OK    fg1   286 Werte, zuletzt 2026-10: 2.54 (Bundesbank) EZB MIR/M.DE.B.L22.F.R.A.2250.EUR.N: TimeoutError The read operation timed out
+OK    fg2   322 Werte, zuletzt 2026-10: 3.04 (EZB)
+FEHLT fg3   EZB MIR/M.DE.B.L22.H.R.A.2250.EUR.N: TimeoutError The read operation timed out | Bundesbank BBIM1/M.DE.B.L22.H.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT bk0   EZB MIR/M.DE.B.A2C.A.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2C.A.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT bk1   EZB MIR/M.DE.B.A2C.F.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2C.F.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT bk5   EZB MIR/M.DE.B.A2C.I.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2C.I.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT bk10  EZB MIR/M.DE.B.A2C.O.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2C.O.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT bk15  EZB MIR/M.DE.B.A2C.P.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N: TimeoutError Zeit ist um
+FEHLT rk    EZB MIR/M.DE.B.A2B.A.R.A.2250.EUR.N: TimeoutError Zeit ist um | Bundesbank BBIM1/M.DE.B.A2B.A.R.A.2250.EUR.N: TimeoutError Zeit ist um
+      Inflation zuletzt 2026-11 2.6
+Fertig: 6 von 13 Reihen geholt
