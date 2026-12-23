@@ -369,11 +369,15 @@ function mischen(e,l,rund){
   if(!Array.isArray(l))return false;
   const [p,o,v,t,d,z]=l,num=x=>typeof x==='number'&&x>0;
   if(!num(p)||!num(v)||!num(t)||!/^\d{4}-\d\d-\d\d$/.test(d)||!(b.p>0)||p/b.p<.4||p/b.p>2.5)return false;
-  if(d===b.d&&!e.o&&num(o))e.o=o;
+  // Vom selben Tag: Eröffnung und Schlusskurs des Vortags ergänzen. Bei Märkten ist der Vortag geprüft und geht vor.
+  if(d===b.d){if(!e.o&&num(o))e.o=o;if(rund!=null||b.d1==null){e.v=v;e.d1=b.p/v-1}}
   if(!(d>b.d||rund&&d===b.d&&t*1e3>Date.parse(IDX.updated)))return false;
-  e.p=p;e.o=num(o)?o:null;e.v=v;e.d1=p/v-1;e.d=d;e.lt=t*1e3;e.zu=!!z;
+  // Aktien: Ist unser letzter Schlusskurs vom Werktag davor, gilt er (außer nach einem Aktiensplit)
+  const w=new Date(Date.parse(d)-DAY);while(rund==null&&w.getUTCDay()%6===0)w.setTime(w-DAY);
+  const u=rund==null&&w.toISOString().slice(0,10)===b.d&&Math.abs(v/b.p-1)<.13?b.p:v;
+  e.p=p;e.o=num(o)?o:null;e.v=u;e.d1=p/u-1;e.d=d;e.lt=t*1e3;e.zu=!!z;
   // Seit Jahresanfang lässt sich exakt fortschreiben, wenn der gespeicherte Kurs der des Vortags ist
-  if(b.ytd!=null&&(d===b.d||Math.abs(v/b.p-1)<.005))e.ytd=d.slice(0,4)===b.d.slice(0,4)?(1+b.ytd)*p/b.p-1:p/b.p-1;
+  if(b.ytd!=null&&(d===b.d||Math.abs(u/b.p-1)<.005))e.ytd=d.slice(0,4)===b.d.slice(0,4)?(1+b.ytd)*p/b.p-1:p/b.p-1;
   if(b.hi)e.hi=Math.max(b.hi,p);if(b.lo)e.lo=Math.min(b.lo,p);
   return true;
 }
@@ -385,7 +389,7 @@ function eintragen(){
 async function getLive(){
   const r=await fetch(ZWEIG+'live.json',{cache:'no-cache'});if(!r.ok)throw new Error('Kurse '+r.status);
   const o=await r.json(),ob=x=>x&&typeof x==='object'?x:{};LVt=Date.now();
-  if(!isFinite(Date.parse(o.stand))||LV&&LV.stand===o.stand)return false;
+  if(o.fassung!==2||!isFinite(Date.parse(o.stand))||LV&&LV.stand===o.stand)return false;
   LV={stand:o.stand,m:ob(o.m),w:ob(o.w)};return true;
 }
 const istHeute=e=>e.d===tagKey(Date.now());

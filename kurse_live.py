@@ -29,6 +29,7 @@ HANDEL = {
 # Zu diesen Zeitpunkten soll möglichst genau abgefragt werden (Ortszeit): kurz nach Eröffnung und nach Schluss
 ANKER = [("Europe/Berlin", "09:17"), ("Europe/Berlin", "17:53"),
          ("America/New_York", "09:33"), ("America/New_York", "16:03")]
+FASSUNG = 2
 NACHLAUF = 12  # Minuten nach Schluss wird noch einmal geprüft, manche Schlusskurse kommen etwas später
 WARTEN = 14  # so viele Minuten wartet ein Lauf höchstens auf einen dieser Zeitpunkte
 
@@ -124,6 +125,63 @@ def einzeln(symbol):
     raise letzter
 
 
+def letzte_schlusskurse(kennung):
+    """{Tag: Schlusskurs} der letzten Tage aus den eigenen Daten"""
+    try:
+        zeilen = (fd.OUT / f"{kennung}.csv").read_text(encoding="utf-8").split("\n")
+        return {z.split(",")[0]: float(z.split(",")[2]) for z in zeilen[-8:] if z.count(",") >= 2 and z[0].isdigit()}
+    except Exception:
+        return {}
+
+
+def innertags(symbol):
+    """Kurse der letzten fünf Tage in Schritten von 15 Minuten: {Tag: (erster, letzter)}"""
+    res = json.loads(fd.http(
+        f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=5d&interval=15m&includePrePost=false",
+        tries=2, timeout=20))["chart"]["result"][0]
+    zone, q, tage = fd.zone_von(res), res["indicators"]["quote"][0], {}
+    for t, o, c in zip(res.get("timestamp") or [], q["open"], q["close"]):
+        if c:
+            tag = fd.tag(t, zone)
+            tage[tag] = (tage[tag][0] if tag in tage else o or c, c)
+    return tage
+
+
+def vortag_waehlen(symbol, tag_, kopf, eigene, tage):
+    """Schlusskurs des Vortags. Yahoo nennt bei manchen Indizes einen zu alten, deshalb die Gegenprobe.
+
+    kopf = Angabe von Yahoo, eigene = gespeicherte Schlusskurse, tage = Verlauf der letzten Tage.
+    Ergebnis: (Schlusskurs, Herkunft)
+    """
+    rund = gruppe_von(symbol) == "24"
+    davor = max((t for t in tage if t < tag_), default=None)
+    if davor is None:  # kein Verlauf: dann muss der letzte Werktag in den eigenen Daten stehen
+        d = dt.date.fromisoformat(tag_) - dt.timedelta(days=1)
+        while d.weekday() > 4 and not rund:
+            d -= dt.timedelta(days=1)
+        eigen = eigene.get(d.isoformat())
+        return (eigen, "eigene") if eigen and not rund else (kopf, "yahoo?")
+    probe = tage[davor][1]
+    if not rund and davor in eigene and abs(eigene[davor] / probe - 1) < 0.01:
+        return eigene[davor], "eigene"
+    if abs(kopf / probe - 1) < (0.02 if rund else 0.003):
+        return kopf, "yahoo"
+    return fd.r5(probe), "verlauf"
+
+
+def vortage_pruefen(werte, maerkte):
+    """Prüft bei allen Märkten den Schlusskurs des Vortags und berichtigt ihn. {Kennung: Herkunft}"""
+    dran_ = {k: s for k, s in maerkte.items() if s in werte}
+    tage, _ = viele(innertags, list(dran_.values()), 6)
+    woher = {}
+    for k, s in dran_.items():
+        r = werte[s]
+        r[2], woher[k] = vortag_waehlen(s, r[4], r[2], letzte_schlusskurse(k), tage.get(s, {}))
+        if not r[1] and r[4] in tage.get(s, {}):
+            r[1] = fd.r5(tage[s][r[4]][0])
+    return woher
+
+
 def sammelabruf(symbole):
     """Kopfdaten für bis zu 20 Werte in einer Anfrage: {Symbol: [...]}"""
     raw = fd.http("https://query1.finance.yahoo.com/v7/finance/spark?symbols=" + urllib.parse.quote(",".join(symbole), safe=",")
@@ -193,12 +251,16 @@ def holen(symbole, vorher):
 
 def hauptprogramm(alt, maerkte, aktien, jetzt):
     """maerkte: {Kennung: Symbol}, aktien: {Symbol: letzter Schlusskurs}"""
+    if alt.get("fassung") != FASSUNG:  # nach einer Änderung am Verfahren alles neu holen
+        alt = {}
     zuletzt = {g: dt.datetime.fromisoformat(z.replace("Z", "+00:00")) for g, z in alt.get("g", {}).items()}
     m_alt, w_alt = alt.get("m", {}), alt.get("w", {})
     dran = {g for g in (*HANDEL, "24") if faellig(g, jetzt, zuletzt.get(g))}
     vorher = {**w_alt, **{sy: m_alt[k] for k, sy in maerkte.items() if k in m_alt}}
     symbole = list(dict.fromkeys(s for s in [*maerkte.values(), *aktien] if gruppe_von(s) in dran))
     werte, weg, fehler = holen(symbole, vorher)
+    woher = vortage_pruefen(werte, maerkte)
+    print("Vortag:", ", ".join(f"{k} {w}" for k, w in woher.items() if w != "eigene") or "alle aus eigenen Daten")
     for s, p in aktien.items():  # zum Beispiel bei einem Aktiensplit oder falschen Daten
         if s in werte and p and not 0.4 < werte[s][0] / p < 2.5:
             del werte[s]
@@ -213,7 +275,9 @@ def hauptprogramm(alt, maerkte, aktien, jetzt):
         print(f"{g}: {sum(s in werte for s in ganz)} von {len(ganz)} Werten, mit Eröffnung {sum(bool(werte.get(s, [0, 0])[1]) for s in ganz)}")
     neu = {**vorher, **werte}
     print(f"Weg: {weg}, Gruppen: {', '.join(sorted(dran)) or 'keine'}, Fehler: {fehler or 'keine'}")
-    return {"stand": stempel if werte else alt.get("stand", ""), "weg": weg, "g": gruppen,
+    # Ohne die eigenen Schlusskurse ließe sich der Vortag nicht prüfen, dann zeigt die Seite diese Kurse nicht an
+    geprueft = any(letzte_schlusskurse(k) for k in maerkte)
+    return {"fassung": FASSUNG if geprueft else 0, "stand": stempel if werte else alt.get("stand", ""), "weg": weg, "g": gruppen, "vortag": {**alt.get("vortag", {}), **woher},
             "fehler": dict(sorted(fehler.items(), key=lambda x: -x[1])[:4]),
             "m": {k: neu[s] for k, s in maerkte.items() if s in neu}, "w": {s: neu[s] for s in aktien if s in neu}}
 
