@@ -365,13 +365,13 @@ let LV=null,LVt=0,NEUTAG='',lvAn=false;
 // Trägt den aktuellen Kurs ein, wenn er neuer ist als der gespeicherte Schlusskurs
 function mischen(e,l,rund){
   const b=e._0||(e._0={p:e.p,d:e.d,d1:e.d1,ytd:e.ytd,hi:e.hi,lo:e.lo,o:e.o});
-  Object.assign(e,b,{v:b.p>0&&b.d1!=null?b.p/(1+b.d1):null,lt:0,zu:!rund,lf:!!l});
+  Object.assign(e,b,{v:b.p>0&&b.d1!=null?b.p/(1+b.d1):null,lt:rund&&b.d===tagKey(IDX.updated)?Date.parse(IDX.updated):0,zu:!rund,lf:!!l});
   if(!Array.isArray(l))return false;
   const [p,o,v,t,d,z]=l,num=x=>typeof x==='number'&&x>0;
   if(!num(p)||!num(v)||!num(t)||!/^\d{4}-\d\d-\d\d$/.test(d)||!(b.p>0)||p/b.p<.4||p/b.p>2.5)return false;
   // Vom selben Tag: Eröffnung und Schlusskurs des Vortags ergänzen. Bei Märkten ist der Vortag geprüft und geht vor.
-  if(d===b.d){if(!e.o&&num(o))e.o=o;if(rund!=null||b.d1==null){e.v=v;e.d1=b.p/v-1}}
-  if(!(d>b.d||rund&&d===b.d&&t*1e3>Date.parse(IDX.updated)))return false;
+  if(d===b.d){if(rund)e.o=num(o)?o:null;else if(!e.o&&num(o))e.o=o;if(rund!=null||b.d1==null){e.v=v;e.d1=b.p/v-1}}
+  if(!(d>b.d||rund&&d===b.d&&Date.parse(LV.stand)>Date.parse(IDX.updated)))return false;
   // Aktien: Ist unser letzter Schlusskurs vom Werktag davor, gilt er (außer nach einem Aktiensplit)
   const w=new Date(Date.parse(d)-DAY);while(rund==null&&w.getUTCDay()%6===0)w.setTime(w-DAY);
   const u=rund==null&&w.toISOString().slice(0,10)===b.d&&Math.abs(v/b.p-1)<.13?b.p:v;
@@ -906,7 +906,7 @@ async function detail(ref,st){
   txt('d-m',(short?'Für den ganzen Zeitraum gibt es keine Daten. Gezeigt wird ab '+fmtDay(s.t[0])+'. ':'')+basis([s]));
 }
 const ohneCur=m=>m.group==='Indizes'||m.group==='Währungen'?'':m.cur;
-const kopfTxt=(e,c,vor,rund)=>`${esc(vor)} · ${standVon(e,rund)} · <b style="color:var(--tx)">${kurs(e.p,c)}</b> <span class="${cls(e.d1)}">${pct(e.d1,2)}</span>`;
+const kopfTxt=(e,c,vor,rund)=>`${esc(vor)} · ${standVon(e,rund)} · <span style="white-space:nowrap"><b style="color:var(--tx)">${kurs(e.p,c)}</b> <span class="${cls(e.d1)}">${pct(e.d1,2)}</span></span>`;
 // Eröffnung, aktueller Kurs oder Schlusskurs, Vortag
 function tagTab(e,c,rund){
   const t=new Date(Date.parse(e.d)).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),z=(l,v,k='')=>`<tr><th>${l}</th><td class="${k}">${v}</td></tr>`,lauf=e.lt&&!e.zu,s=e.o&&e.p?e.p/e.o-1:null,v=e.v||(e.d1!=null?e.p/(1+e.d1):null);

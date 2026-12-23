@@ -166,6 +166,10 @@ def vortag_waehlen(symbol, tag_, kopf, eigene, tage):
         return eigene[davor], "eigene"
     if abs(kopf / probe - 1) < (0.02 if rund else 0.003):
         return kopf, "yahoo"
+    # Rohstoffe: Springt Yahoo auf den nächsten Terminkontrakt, passt der Verlauf nicht mehr zum Kurs. Dann gilt der Vortag
+    # des neuen Kontrakts, außer die Angabe ist nur ein alter Schlusskurs aus unseren Daten.
+    if symbol.endswith("=F") and not any(abs(kopf / e - 1) < 0.001 for e in eigene.values()):
+        return kopf, "kontraktwechsel"
     return fd.r5(probe), "verlauf"
 
 
@@ -177,7 +181,9 @@ def vortage_pruefen(werte, maerkte):
     for k, s in dran_.items():
         r = werte[s]
         r[2], woher[k] = vortag_waehlen(s, r[4], r[2], letzte_schlusskurse(k), tage.get(s, {}))
-        if not r[1] and r[4] in tage.get(s, {}):
+        if woher[k] == "kontraktwechsel":
+            r[1] = None  # der erste Kurs des Tages gehört noch zum alten Kontrakt
+        elif not r[1] and r[4] in tage.get(s, {}):
             r[1] = fd.r5(tage[s][r[4]][0])
     return woher
 
