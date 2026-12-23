@@ -1750,8 +1750,8 @@ V['zinsen/kaufkraft']={
  async upd(st){
   const Z=await getZins();if(st())return;const p=S.kk,P=Z&&Z.r.vpi,G={};
   if(P)P.t.forEach((t,i)=>{const y=new Date(t).getUTCFullYear();(G[y]=G[y]||[]).push(P.v[i])});
-  // Jahresdurchschnitt nur für vollständige Jahre
-  const M={};for(const y in G)if(G[y].length===12)M[y]=G[y].reduce((a,b)=>a+b,0)/12;const Y=Object.keys(M).map(Number).sort((a,b)=>a-b),l=P&&P.v[P.v.length-1];
+  // Jahresdurchschnitt nur für vollständige Jahre, wie beim Statistischen Bundesamt auf eine Stelle gerundet
+  const M={};for(const y in G)if(G[y].length===12)M[y]=Math.round(G[y].reduce((a,b)=>a+b,0)/12*10+1e-6)/10;const Y=Object.keys(M).map(Number).sort((a,b)=>a-b),l=P&&P.v[P.v.length-1];
   if(p.art==='vor'){
    const m=Y.length>10?(Math.pow(M[Y[Y.length-1]]/M[Y[Y.length-11]],1/10)-1)*100:null;put('z-n','');
    put('v1',vgl('kk.inf',[['Ziel der EZB',2,'infl'],['Aktuell',zlast(Z,'infl'),'infl'],['Durchschnitt der letzten 10 Jahre',m==null?null:+m.toFixed(1),'infl']]));

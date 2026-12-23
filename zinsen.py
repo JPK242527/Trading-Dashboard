@@ -13,6 +13,7 @@ import pathlib
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ZIEL = pathlib.Path("data/zinsen.json")
 KENNUNG = "JPeaKMarkets/1.0 (https://github.com/JPK242527/Trading-Dashboard) python-urllib"
@@ -21,8 +22,8 @@ BBK = "https://api.statistiken.bundesbank.de/rest/data/{}?format=sdmx_csv&lang=e
 
 
 def mir(kennung):
-    """Zinssätze der Banken in Deutschland für Privatkunden, bei der EZB und wortgleich bei der Bundesbank"""
-    return [("EZB", f"MIR/M.DE.B.{kennung}.R.A.2250.EUR.N"), ("Bundesbank", f"BBIM1/M.DE.B.{kennung}.R.A.2250.EUR.N")]
+    """Zinssätze der Banken in Deutschland für Privatkunden. Die Bundesbank antwortet deutlich schneller als die EZB."""
+    return [("Bundesbank", f"BBIM1/M.DE.B.{kennung}.R.A.2250.EUR.N"), ("EZB", f"MIR/M.DE.B.{kennung}.R.A.2250.EUR.N")]
 
 
 # Kennung: (Quellen der Reihe nach, kleinster und größter glaubhafter Wert, höchstens so viele Tage alt, Mindestzahl Werte)
@@ -46,7 +47,7 @@ REIHEN = {
     "bk15": (mir("A2C.P"), 0, 20, 130, 100),     # Baukredit, über 10 Jahre fest
     "rk": (mir("A2B.A"), 0, 25, 130, 100),       # Ratenkredit
 }
-AB = {"vpi": "1991-01", "leit": "1999-01"}  # sonst ab 2000
+AB = {"vpi": "1991-01", "leit": "1999-01", "bund": "2000-01"}  # Bankzinsen: Die einheitliche Statistik beginnt 2003
 
 
 SCHLUSS = time.monotonic() + 200  # danach wird nichts mehr abgerufen, damit das Erreichte sicher gespeichert wird
@@ -63,7 +64,7 @@ def laden(url):
         try:
             anfrage = urllib.request.Request(url, headers={
                 "User-Agent": KENNUNG, "Accept": "*/*", "Accept-Encoding": "gzip"})
-            with urllib.request.urlopen(anfrage, timeout=20) as r:
+            with urllib.request.urlopen(anfrage, timeout=30) as r:
                 roh = r.read(30_000_000)
             AUSFALL[quelle] = 0
             return (gzip.decompress(roh) if roh[:2] == b"\x1f\x8b" else roh).decode("utf-8-sig", "replace")
@@ -127,7 +128,7 @@ def hole(kennung, alt, heute):
     for quelle, schluessel in quellen:
         try:
             werte = lesen(laden((EZB if quelle == "EZB" else BBK).format(schluessel)))
-            werte = {t: v for t, v in werte.items() if t >= AB.get(kennung, "2000-01")}
+            werte = {t: v for t, v in werte.items() if t >= AB.get(kennung, "2003-01")}
             pruefen(werte, kleinst, groesst, alter, anzahl, heute)
             if alt and alt["t"] and max(werte) < alt["t"][-1]:
                 raise ValueError("älter als der gespeicherte Stand")
@@ -167,8 +168,9 @@ def arbeite(ziel, heute, melde):
     except Exception:
         alt = {}
     reihen, offen, neu = {}, {}, 0
-    for kennung in REIHEN:
-        reihe, fehler = hole(kennung, alt.get(kennung), heute)
+    with ThreadPoolExecutor(4) as gleichzeitig:
+        ergebnis = dict(zip(REIHEN, gleichzeitig.map(lambda k: hole(k, alt.get(k), heute), REIHEN)))
+    for kennung, (reihe, fehler) in ergebnis.items():
         if reihe:
             reihen[kennung] = reihe
         frisch = reihe is not None and reihe is not alt.get(kennung)
