@@ -20,6 +20,7 @@ import gzip
 import io
 import json
 import math
+import os
 import pathlib
 import re
 import statistics
@@ -620,7 +621,7 @@ def mit_schlusskurs(res, rows, zone):
         return rows
     sitzung = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
     offen = None
-    if sitzung.get("start") and sitzung["start"] <= time.time() < sitzung.get("end", 0):
+    if sitzung.get("start") and sitzung["start"] <= time.time() < sitzung.get("end", 0) + 25 * 60:
         offen = tag(sitzung["start"], zone)
         res["offen"] = offen
         while len(rows) > 1 and rows[-1][0] >= offen:
@@ -737,6 +738,36 @@ def vortag_nachholen(s, res, rows):
         return rows
     VORTAG["ergänzt"] += 1
     return sorted(rows + [(fehlt, c, kurs, kurs * a / c if a else None)], key=lambda r: r[0])
+
+
+# ---------------------------------------------------------------------------
+# Drei Läufe am Tag: vormittags Asien, abends Europa, nachts der Rest
+# ---------------------------------------------------------------------------
+ASIEN = {"T", "HK", "KS", "KQ", "AX", "SI"}
+LAUF = {"20 9 * * 1-5": "asien", "5 17 * * 1-5": "europa", "30 22 * * 1-5": "nacht"}.get(os.environ.get("PLAN", ""), "alles")
+
+
+def dran(s, alt):
+    """Muss dieser Wert in diesem Lauf neu geladen werden? alt = Eintrag aus dem letzten Lauf"""
+    if LAUF == "alles" or not alt:
+        return True
+    boerse = s.rsplit(".", 1)[1] if "." in s else ""
+    if LAUF == "asien":
+        return boerse in ASIEN
+    if LAUF == "europa":
+        return boerse in EUROPA
+    return not (boerse in EUROPA and alt.get("d", "") >= heute().isoformat())  # abends schon mit Schlusskurs geladen
+
+
+def eroeffnung(res, tag_):
+    """Eröffnungskurs des Tages, falls Yahoo ihn schon liefert"""
+    zone, q = zone_von(res), res["indicators"]["quote"][0]
+    for t, o in zip(reversed(res.get("timestamp") or []), reversed(q.get("open") or [])):
+        if o and tag(t, zone) == tag_:
+            return r5(o)
+        if tag(t, zone) < tag_:
+            break
+    return None
 
 
 KALENDER = []  # Handelstage des DAX, um Lücken bei deutschen Werten zu erkennen
@@ -981,6 +1012,8 @@ def do_market(m):
     else:
         return None
     kz = kennzahlen(rows)
+    if quelle == "Yahoo Finance" and eroeffnung(res, kz["d"]):
+        kz["o"] = eroeffnung(res, kz["d"])
     if symbol.endswith(".DE"):
         kz["davor"] = rows[-2][0]
     return {
@@ -1781,6 +1814,8 @@ def boersenwerte(eintraege, alt, kern):
     """
     usd = euro_je("USD") or 1.1
     try:
+        if LAUF in ("asien", "europa"):
+            raise ValueError("nur im Nachtlauf")
         yq = yahoo_kennzahlen([e["s"] for e in eintraege])
         print(f"OK     Börsenwerte von Yahoo: {len(yq)} Werte")
     except Exception as e:
@@ -1803,6 +1838,8 @@ def boersenwerte(eintraege, alt, kern):
     weit = [e for e in fehlt if e["s"] not in kern]
     erst = sum("pe" in alt.get(e["s"], {}) for e in weit) < 0.1 * len(weit)
     nachholen = [e for e in fehlt if e["s"] in kern or erst or streuung(e["s"], 4) == 0]
+    if LAUF in ("asien", "europa"):  # Aktienzahl und Gewinn ändern sich selten, nachts reicht
+        nachholen = []
     nachholen.sort(key=lambda e: (e["s"] not in kern, e.get("c") == "USD", -e.get("g", -1), streuung(e["s"], 997)))
     fehler = {}
 
@@ -2068,6 +2105,8 @@ def do_stock(e, kern=True):
             eintrag.update({"th": etf_thema(meta["longName"]), "ert": etf_ertrag(meta["longName"]), "an": etf_anbieter(eintrag["n"])})
         eintrag["c"] = meta.get("currency") or ""
         eintrag.update({a: b for a, b in k.items() if b is not None})
+        if eroeffnung(res, k["d"]):
+            eintrag["o"] = eroeffnung(res, k["d"])
         eintrag.update(dividenden(div, rows))
         if e["k"] == "E" and not eintrag.get("ert") and eintrag.get("dy"):
             eintrag["ert"] = "A"
@@ -2155,10 +2194,11 @@ def stamm_und_auswahl(u):
 def do_kern(index, u, alt):
     path = OUT / "aktien.json"
     with ThreadPoolExecutor(max_workers=6) as ex:
-        erg = list(ex.map(do_stock, u.values()))
+        erg = list(ex.map(lambda e: do_stock(e) if dran(e["s"], alt.get(e["s"])) else {**alt[e["s"]], "x": e.get("x", [])}, u.values()))
     gut = [e for e in erg if "fehler" not in e]
     schlecht = [e for e in erg if "fehler" in e]
-    print(f"Hauptwerte: {len(gut)} von {len(erg)} geladen")
+    fest = sum(not dran(e["s"], alt.get(e["s"])) for e in u.values())
+    print(f"Hauptwerte: {len(gut) - fest} von {len(erg) - fest} geladen, {fest} aus dem letzten Lauf")
     for e in schlecht[:25]:
         print("       fehlt:", e["s"], e["fehler"])
     if len(gut) < 0.6 * len(erg):
@@ -2188,6 +2228,8 @@ def do_weitere(W, alt):
     pause = (heute() - dt.timedelta(days=30)).isoformat()
     W = [e for e in W if not (e["s"] in ausfall and ausfall[e["s"]][0] >= 3 and ausfall[e["s"]][1] > pause)]
     alt_grenze = (heute() - dt.timedelta(days=6)).isoformat()
+    bleibt = [alt[e["s"]] for e in W if not dran(e["s"], alt.get(e["s"]))]
+    W = [e for e in W if dran(e["s"], alt.get(e["s"]))]
     W.sort(key=lambda e: (alt.get(e["s"], {}).get("d", "") > alt_grenze, e["p"], alt.get(e["s"], {}).get("d", ""), e["s"]))
 
     def einer(e):
@@ -2197,7 +2239,8 @@ def do_weitere(W, alt):
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         erg = list(ex.map(einer, W))
-    out, neu, offen, fehl = [], 0, 0, []
+    fest = len(bleibt)
+    out, neu, offen, fehl = bleibt, 0, 0, []
     for e, r in zip(W, erg):
         s = e["s"]
         if r is None:
@@ -2217,6 +2260,7 @@ def do_weitere(W, alt):
     out = [e for e in out if e["d"] >= tot]
     pfad.write_text(json.dumps(ausfall, separators=(",", ":")))
     print(f"Weitere Werte: {neu} geladen, {len(fehl)} ohne Daten, {offen} für den nächsten Lauf übrig, "
+          f"{fest} aus dem letzten Lauf übernommen, "
           f"{BREMSE['zahl']} Mal von Yahoo gebremst, insgesamt {len(out)} in der Übersicht")
     gruende = {}
     for r in fehl:
@@ -2227,7 +2271,7 @@ def do_weitere(W, alt):
     return out
 
 
-PACK = ["s", "k", "n", "sec", "ind", "i", "w", "g", "l", "ert", "th", "an", "c", "p", "d", "me", "md", "pe", "u",
+PACK = ["s", "k", "n", "sec", "ind", "i", "w", "g", "l", "ert", "th", "an", "c", "p", "o", "d", "me", "md", "pe", "u",
         "d1", "w1", "m1", "m3", "ytd", "y1", "y5", "dy", "dps", "dex", "df", "dn"]
 
 
@@ -2275,6 +2319,7 @@ def schreibe(name, daten):
 def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "aktien").mkdir(exist_ok=True)
+    print("Lauf:", LAUF)
     fx = do_fx()
     vortag_pruefen()
     with ThreadPoolExecutor(max_workers=5) as ex:

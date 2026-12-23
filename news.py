@@ -12,6 +12,7 @@ import email.utils
 import gzip
 import html
 import json
+import os
 import pathlib
 import re
 import sys
@@ -236,7 +237,13 @@ def main():
         assert isinstance(alt.get("m"), list)
     except Exception:
         alt = {}
-    neu = sammeln(alt, dt.datetime.now(UTC))
+    jetzt = dt.datetime.now(UTC)
+    letzte = zeit(alt.get("stand"))
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and letzte and jetzt - letzte < dt.timedelta(minutes=24):
+        print("Vor Kurzem geprüft, diesmal nur Kurse")
+        neu = alt
+    else:
+        neu = sammeln(alt, jetzt)
     neu_pfad.parent.mkdir(parents=True, exist_ok=True)
     neu_pfad.write_text(json.dumps(neu, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(neu['m'])} Meldungen gespeichert")

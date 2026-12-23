@@ -5,13 +5,14 @@ Private Webseite zum Nachschlagen und Durchrechnen: Märkte, Aktien, Dividenden,
 ## Dateien
 - `index.html`: die komplette Seite
 - `fetch_data.py`: holt die Daten und legt sie im Ordner `data/` ab
-- `.github/workflows/update.yml`: startet das Skript montags bis freitags automatisch, außerdem nach jeder Änderung am Skript
+- `.github/workflows/update.yml`: startet das Skript montags bis freitags dreimal am Tag (vormittags Asien, abends Europa, nachts USA und alles Übrige), außerdem nach jeder Änderung am Skript
 - `news.py`: sammelt Überschriften amtlicher Meldungen für die Lasche „News“
-- `.github/workflows/news.yml`: startet `news.py` werktags etwa alle 30 Minuten und speichert das Ergebnis im Zweig `news`
+- `kurse_live.py`: holt während des Handels aktuelle Kurse und Eröffnungskurse für alle Märkte und die Hauptwerte
+- `.github/workflows/news.yml`: startet `kurse_live.py` und `news.py` werktags mehrmals in der Stunde und speichert `live.json` und `news.json` im Zweig `news`. GitHub lässt oft einzelne Starts aus oder verschiebt sie.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `preview.png`: Name, Symbol und Vorschaubild
 
 ## Von Hand aktualisieren
-Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News aktualisieren → Run workflow (Meldungen)
+Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News und aktuelle Kurse → Run workflow (Meldungen und Kurse von heute)
 
 ## Typische Änderungen in `fetch_data.py`
 - Neuer Markt: Zeile in `MARKETS` ergänzen
