@@ -1,0 +1,76 @@
+name: Test Bodenrichtwerte
+# Einmaliger Test. Schreibt sein Ergebnis in den eigenen Zweig "test" und verändert nichts an der Webseite.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/boris-test.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quellen prüfen
+        run: |
+          mkdir -p /tmp/t && cd /tmp/t
+          cat > test.py <<'ENDE'
+          # Prüft nur, ob und wie die amtlichen Bodenrichtwerte abrufbar sind. Verändert nichts an der Webseite.
+          import json, re, urllib.error, urllib.parse, urllib.request
+          SEITE = "https://jpk242527.github.io"
+          aus = []
+          def log(*x):
+              z = " ".join(str(i) for i in x); print(z, flush=True); aus.append(z)
+          def hole(url, methode="GET", grenze=3_000_000):
+              a = urllib.request.Request(url, method=methode, headers={"Origin": SEITE, "Referer": SEITE + "/", "User-Agent": "JPeaKMarkets/1.0 (https://github.com/JPK242527/Trading-Dashboard)"})
+              try:
+                  with urllib.request.urlopen(a, timeout=60) as r:
+                      k, t, s, u = r.headers, r.read(grenze), r.status, r.url
+              except urllib.error.HTTPError as e:
+                  k, t, s, u = e.headers, e.read(3000), e.code, url
+              except Exception as e:
+                  log("  FEHLER", type(e).__name__, str(e)[:200]); return None, ""
+              log("  Status", s, "| Browser erlaubt:", k.get("Access-Control-Allow-Origin"), "| Art:", k.get("Content-Type"), "| Größe:", k.get("Content-Length") or len(t), "" if u == url else "| umgeleitet nach " + u)
+              return s, t.decode("utf-8", "replace")
+          WMS = "https://www.wms.nrw.de/boris/wms_de_bodenrichtwerte"
+          log("== 1. Gemeinsamer Dienst BORIS-D"); s, cap = hole(WMS + "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0")
+          ebenen = re.findall(r'<Layer[^>]*queryable="1"[^>]*>\s*<Name>([^<]+)</Name>\s*<Title>([^<]*)', cap)
+          fi = re.search(r"<GetFeatureInfo>(.*?)</GetFeatureInfo>", cap, re.S); formate = re.findall(r"<Format>([^<]+)", fi.group(1)) if fi else []
+          log("  Ebenen:", ebenen); log("  Formate:", formate); log("  Bedingungen:", re.findall(r"<(?:Fees|AccessConstraints)>([^<]*)", cap))
+          log("  Maßstab:", re.findall(r"<M(?:in|ax)ScaleDenominator>[^<]*", cap)[:12]); log("  Zeit:", re.findall(r"<Dimension[^>]*>[^<]{0,200}", cap)[:4])
+          ORTE = {"Frankfurt Innenstadt": (50.1136, 8.6797), "Frankfurt Bornheim": (50.1290, 8.7100), "Coesfeld NRW": (51.9440, 7.1600), "Warendorf NRW": (51.9500, 7.9930), "Köln Ehrenfeld": (50.9480, 6.9180), "München": (48.1500, 11.5700), "Stuttgart": (48.7700, 9.1700)}
+          def punkt(ebene, fmt, ort, n=2500):
+              la, lo = ORTE[ort]; d = .0012
+              p = {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetFeatureInfo", "LAYERS": ebene, "QUERY_LAYERS": ebene, "STYLES": "", "CRS": "EPSG:4326", "BBOX": f"{la-d},{lo-d},{la+d},{lo+d}", "WIDTH": 101, "HEIGHT": 101, "I": 50, "J": 50, "FORMAT": "image/png", "INFO_FORMAT": fmt, "FEATURE_COUNT": 10}
+              log(f"-- {ort} | {ebene} | {fmt}"); s, t = hole(WMS + "?" + urllib.parse.urlencode(p)); log(re.sub(r"\s+", " ", t)[:n])
+          for f in formate: punkt(ebenen[0][0] if ebenen else "0", f, "Frankfurt Innenstadt", 1500)
+          gut = next((f for f in formate if "json" in f), next((f for f in formate if "xml" in f or "gml" in f), "text/html"))
+          for n, _ in ebenen[:12]: punkt(n, gut, "Frankfurt Bornheim", 1800)
+          for o in list(ORTE)[2:]: punkt(",".join(n for n, _ in ebenen[:12]) or "0", gut, o)
+          log("== 2. Nordrhein-Westfalen, Dateien zum Herunterladen")
+          for j in (2025, 2026): hole(f"https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/BRW/BRW_{j}_EPSG25832_Shape.zip", "HEAD")
+          log("== 3. Hessen")
+          for j in (2024, 2026):
+              s, t = hole(f"https://www.gds.hessen.de/wfs2/boris/cgi-bin/brw/{j}/wfs?SERVICE=WFS&REQUEST=GetCapabilities"); log("  ", re.findall(r"<(?:wfs:)?Name>([^<]+)", t)[:12], re.findall(r"json[^<]{0,40}", t)[:3])
+          log("== 4. Adresssuche und Hintergrundkarte")
+          for u in ("https://photon.komoot.io/api/?q=Bornheim%20Frankfurt&limit=2&lang=de", "https://nominatim.openstreetmap.org/search?q=Coesfeld&format=json&limit=1&countrycodes=de", "https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/14/5549/8587.png"):
+              log(u); s, t = hole(u); log("  ", t[:300] if u.find("png") < 0 else "Bild")
+          open("ergebnis.txt", "w", encoding="utf-8").write("\n".join(aus) + "\n")
+          ENDE
+          python3 -u test.py
+      - name: Ergebnis im Zweig "test" ablegen
+        run: |
+          git config user.name "daten-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -q --orphan test
+          git rm -rfq --cached .
+          cp /tmp/t/ergebnis.txt ergebnis.txt
+          git add ergebnis.txt
+          git commit -q -m "Testergebnis"
+          git push -q --force origin test
