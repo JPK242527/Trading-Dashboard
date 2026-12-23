@@ -1,0 +1,40 @@
+== 1. Gemeinsamer Dienst BORIS-D
+  FEHLER URLError <urlopen error timed out>
+  Ebenen: []
+  Formate: []
+  Bedingungen: []
+  Maßstab: []
+  Zeit: []
+-- Coesfeld NRW | 0 | text/html
+  FEHLER URLError <urlopen error timed out>
+
+-- Warendorf NRW | 0 | text/html
+  FEHLER URLError <urlopen error timed out>
+
+-- Köln Ehrenfeld | 0 | text/html
+  FEHLER URLError <urlopen error timed out>
+
+-- München | 0 | text/html
+  FEHLER URLError <urlopen error timed out>
+
+-- Stuttgart | 0 | text/html
+  FEHLER URLError <urlopen error timed out>
+
+== 2. Nordrhein-Westfalen, Dateien zum Herunterladen
+  FEHLER URLError <urlopen error timed out>
+  FEHLER URLError <urlopen error timed out>
+== 3. Hessen
+  Status 200 | Browser erlaubt: * | Art: text/xml; charset=utf-8 | Größe: 21523 
+   ['adv:AP_PTO', 'boris:BR_BodenrichtwertLagetypisch', 'boris:BR_BodenrichtwertZonal', 'boris:BR_UmrechnungstabelleDatei', 'boris:BR_UmrechnungstabelleWerte', 'boris:BR_Verfahren'] []
+  Status 404 | Browser erlaubt: * | Art: text/html; charset=iso-8859-1 | Größe: 196 
+   [] []
+== 4. Adresssuche und Hintergrundkarte
+https://photon.komoot.io/api/?q=Bornheim%20Frankfurt&limit=2&lang=de
+  Status 200 | Browser erlaubt: * | Art: application/json | Größe: 807 
+   {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"osm_type":"R","osm_id":4206767,"osm_key":"place","osm_value":"suburb","type":"district","name":"Bornheim","city":"Frankfurt am Main","state":"Hessen","country":"Deutschland","postcode":"60385","countrycode":"DE","extra":{"admin
+https://nominatim.openstreetmap.org/search?q=Coesfeld&format=json&limit=1&countrycodes=de
+  Status 200 | Browser erlaubt: * | Art: application/json; charset=utf-8 | Größe: 459 
+   [{"place_id":113728797,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"relation","osm_id":157769,"lat":"51.9458943","lon":"7.1691108","class":"boundary","type":"administrative","place_rank":16,"importance":0.50671205607384,"addresstype":"town","name":"Co
+https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/14/5549/8587.png
+  FEHLER URLError <urlopen error timed out>
+   Bild
