@@ -216,6 +216,8 @@ const pct=(x,d=1)=>x==null||!isFinite(x)?'–':(x>0&&+(x*100).toFixed(d)!==0?'+'
 const pc0=(x,d=1)=>x==null||!isFinite(x)?'–':num(x*100,d)+' %';
 const cls=x=>x==null?'':x<0?'neg':'pos';
 const SYMB={EUR:'€',USD:'$',CHF:'CHF',GBP:'£',JPY:'¥',HKD:'HK$'};
+// Börsenwert: me ist in Mio. Euro
+const gross=m=>m==null?'–':m>=1e6?num(m/1e6,2)+' Bio. €':m>=1000?num(m/1000,m>=1e5?0:1)+' Mrd. €':m>=1?num(m,0)+' Mio. €':'unter 1 Mio. €';
 const geld=(x,cur='EUR',d=0)=>x==null||!isFinite(x)?'–':num(x,d)+' '+(SYMB[cur]||cur||'Punkte');
 const kurs=(x,cur)=>x==null?'–':num(x,x<1?4:x<10?3:x<10000?2:0)+(cur?' '+(SYMB[cur]||cur):'');
 const DAY=864e5,YEAR=365.25*DAY;
@@ -225,7 +227,13 @@ const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','D
 const dauer=ms=>{const d=Math.round(ms/DAY);if(d<60)return d+(d===1?' Tag':' Tage');const m=Math.round(d/30.44);if(m<24)return m+' Monate';return num(d/365.25,1)+' Jahre'};
 const q=k=>`<button type="button" class="q" data-g="${k}" aria-label="Was heißt das?">?</button>`;
 const SEKT={TEC:'Technologie',KOM:'Kommunikation',ZYK:'Zyklischer Konsum',BAS:'Basiskonsum',GES:'Gesundheit',FIN:'Finanzen',IND:'Industrie',ENE:'Energie',GRU:'Grundstoffe',IMM:'Immobilien',VER:'Versorger',ETF:'ETF'};
-const LAND={EUR:'Euro',USD:'US-Dollar',CHF:'Schweizer Franken',GBP:'Britische Pfund',JPY:'Yen',HKD:'Hongkong-Dollar'};
+const LAND={EUR:'Euro',USD:'US-Dollar',CHF:'Schweizer Franken',GBP:'Britische Pfund',JPY:'Yen',HKD:'Hongkong-Dollar',SEK:'Schwedische Kronen',NOK:'Norwegische Kronen',DKK:'Dänische Kronen',PLN:'Zloty',CAD:'Kanadische Dollar',AUD:'Australische Dollar',KRW:'Won',SGD:'Singapur-Dollar'};
+const THEMA={WEL:'Welt',USA:'USA & Nordamerika',EUR:'Europa',DEU:'Deutschland',SCH:'Schwellenländer',ASI:'Asien & Pazifik',THE:'Branchen & Themen',DIV:'Dividenden',ANL:'Anleihen',GEL:'Geldmarkt',ROH:'Rohstoffe & Gold',IMM:'Immobilien',KRY:'Krypto',MIX:'Mischfonds',HEB:'Hebel & Short',SON:'Sonstige'};
+const STAAT={DE:'Deutschland',US:'USA',GB:'Großbritannien',FR:'Frankreich',CH:'Schweiz',AT:'Österreich',NL:'Niederlande',BE:'Belgien',LU:'Luxemburg',IT:'Italien',ES:'Spanien',PT:'Portugal',IE:'Irland',SE:'Schweden',NO:'Norwegen',DK:'Dänemark',FI:'Finnland',PL:'Polen',GR:'Griechenland',CA:'Kanada',CN:'China',HK:'Hongkong',JP:'Japan',KR:'Südkorea',TW:'Taiwan',IN:'Indien',SG:'Singapur',AU:'Australien',NZ:'Neuseeland',IL:'Israel',BR:'Brasilien',MX:'Mexiko',AR:'Argentinien',CL:'Chile',PE:'Peru',CO:'Kolumbien',ZA:'Südafrika',TR:'Türkei',BM:'Bermuda',MC:'Monaco',MT:'Malta',CY:'Zypern',IS:'Island',ID:'Indonesien',MY:'Malaysia',TH:'Thailand',PH:'Philippinen',KZ:'Kasachstan',AE:'V. A. Emirate',PR:'Puerto Rico',UY:'Uruguay',PA:'Panama',CR:'Costa Rica'};
+const EUROPA='DE GB FR CH AT NL BE LU IT ES PT IE SE NO DK FI PL GR IS MT CY MC'.split(' '),ASIEN='CN HK JP KR TW IN SG ID MY TH PH KZ'.split(' ');
+const KLASSE=['Kleinstwert (unter 50 Mio. $)','Sehr klein (50 bis 300 Mio. $)','Klein (300 Mio. bis 2 Mrd. $)','Mittelgroß (2 bis 10 Mrd. $)','Groß (10 bis 200 Mrd. $)','Riese (über 200 Mrd. $)'];
+const BOERSE={DE:'Xetra (Frankfurt)',F:'Frankfurt',PA:'Paris',AS:'Amsterdam',BR:'Brüssel',MI:'Mailand',MC:'Madrid',LS:'Lissabon',VI:'Wien',SW:'Schweiz (SIX)',L:'London',IR:'Dublin',ST:'Stockholm',HE:'Helsinki',CO:'Kopenhagen',OL:'Oslo',AT:'Athen',WA:'Warschau',T:'Tokio',HK:'Hongkong',KS:'Seoul',KQ:'Seoul',AX:'Sydney',TO:'Toronto',SI:'Singapur'};
+const boerse=s=>s.includes('.')?BOERSE[s.split('.').pop()]||'–':'USA (New York)';
 
 // ---------- Zustand ----------
 const KEY='jpeak3';
@@ -234,7 +242,7 @@ const DEF=()=>({
   mk:'dax',cmp:['m:dax','m:spx','m:world'],crash:{m:'spx',min:20},sai:{m:'dax',from:2000},
   kor:['m:dax','m:spx','m:n225','m:gold','m:tlt','m:btc'],rol:{m:'spx',y:10},
   det:'1J',
-  list:{q:'',typ:'A',idx:'dax',sec:'',sort:'n'},top:{tf:'d1',idx:'',sec:''},div:{idx:'dax',sec:'',sort:'dy'},sek:{idx:'spx',tf:'ytd',sel:''},
+  list:{q:'',typ:'A',idx:'dax',sec:'',land:'',g:'',th:'',an:'',ert:'',sort:'me'},top:{tf:'d1',idx:'',sec:''},div:{idx:'dax',sec:'',sort:'dy'},sek:{idx:'spx',tf:'ytd',sel:''},
   ein:{refs:['m:world'],amt:10000,from:'2010',infl:2},
   spar:{mode:'rueck',ref:'m:world',rate:100,start:0,from:'2010',dyn:0,fee:0,jahre:20,rend:6},
   pf:{rows:[{r:'m:spx',w:60},{r:'m:tlt',w:30},{r:'m:gold',w:10}],from:'2010',reb:'j',amt:10000},
@@ -261,8 +269,8 @@ function sanitize(){
   S.watch=refs(S.watch,60,[]);S.cmp=refs(S.cmp,8,DEF().cmp);S.kor=refs(S.kor,8,DEF().kor);
   for(const k of ['crash','sai','rol','bt'])if(!okId(S[k].m))S[k].m='dax';
   S.crash.min=oneOf(+S.crash.min,[10,20,30],20);S.sai.from=oneOf(+S.sai.from,[1995,2000,2010,2015],2000);S.rol.y=oneOf(+S.rol.y,[1,3,5,10,15],10);
-  const ix=v=>typeof v==='string'&&/^[a-z0-9]{0,6}$/.test(v)?v:'',se=v=>typeof v==='string'&&Object.keys(SEKT).includes(v)?v:'';
-  S.list={q:String(S.list.q||'').slice(0,40),typ:oneOf(S.list.typ,['A','E'],'A'),idx:ix(S.list.idx),sec:se(S.list.sec),sort:oneOf(S.list.sort,['n','d1','ytd','y1','dy'],'n')};
+  const ix=v=>typeof v==='string'&&/^([a-z0-9]{0,6}|\*)$/.test(v)?v:'',se=v=>typeof v==='string'&&Object.keys(SEKT).includes(v)?v:'';
+  S.list={q:String(S.list.q||'').slice(0,40),typ:oneOf(S.list.typ,['A','E'],'A'),idx:ix(S.list.idx),sec:se(S.list.sec),land:/^([A-Z]{2}|~EU|~AS)$/.test(S.list.land)?S.list.land:'',g:oneOf(String(S.list.g),['0','1','2','3','4','5'],''),th:typeof S.list.th==='string'&&Object.keys(THEMA).includes(S.list.th)?S.list.th:'',an:String(S.list.an||'').slice(0,24),ert:oneOf(S.list.ert,['T','A'],''),sort:oneOf(S.list.sort,['me','n','d1','ytd','y1','y5','dy'],'me')};
   S.top={tf:oneOf(S.top.tf,tf,'d1'),idx:ix(S.top.idx),sec:se(S.top.sec)};
   S.div={idx:ix(S.div.idx),sec:se(S.div.sec),sort:oneOf(S.div.sort,['dy','n','dex','dn'],'dy')};
   S.sek={idx:ix(S.sek.idx),tf:oneOf(S.sek.tf,tf,'ytd'),sel:se(S.sek.sel)};
@@ -310,15 +318,35 @@ const getMarket=id=>load('m:'+id,async()=>{
   if(dates.length<30)throw new Error('Zu wenige Daten für '+m.name);
   return{id,name:m.name,cur:m.cur,ret:m.ret,group:m.group,dates,open,close,tr:tr&&trs<tr.length-30?tr:null,trs};
 });
-const getCat=()=>load('cat',async()=>{const c=await get('aktien.json',true);c.by=Object.fromEntries(c.w.map(e=>[e.s,e]));return c});
-const getSec=s=>load('a:'+s,async()=>{
-  const c=await getCat(),e=c.by[s];if(!e)throw new Error('Diesen Wert gibt es hier nicht (mehr).');
-  const d=await get('aktien/'+encodeURIComponent(s)+'.json',true),cut=d.t[0][0],k=d.w[0].findIndex(x=>x>=cut),n=k<0?d.w[0].length:k;
-  const mix=j=>d.w[j].slice(0,n).concat(d.t[j]);
-  return{e,dates:mix(0).map(x=>x*DAY),close:mix(1),tr:mix(2),div:d.div.map(([a,b])=>[Date.parse(a),b])};
+const getCat=()=>load('cat',async()=>{const c=await get('aktien.json',true);c.by=Object.fromEntries(c.w.map(e=>[e.s,e]));c.alle=c.w;return c});
+// Die große Auswahl wird erst geladen, wenn sie gebraucht wird
+const needAll=()=>load('alle',async()=>{
+  const c=await needCat();let o;
+  try{o=await get('weitere.json',true)}catch(e){c.voll=true;return c}
+  const f=o.f,n=f.length,w=o.w.map(z=>{const e={};for(let i=0;i<n;i++){const v=z[i];if(v!=null)e[f[i]]=v}if(e.ind!=null)e.ind=o.ind[e.ind];if(e.d===0)e.d=o.asof;if(e.md===0)e.md=o.asof;return e}).filter(e=>!c.by[e.s]);
+  for(const e of w)c.by[e.s]=e;
+  c.alle=c.w.concat(w);c.voll=true;return c;
 });
-const getFx=()=>load('fx',async()=>{
-  const L=(await get('fx.csv')).split('\n'),h=L[0].trim().split(',').slice(1),t=[],o={};h.forEach(c=>o[c]=[]);
+// Katalog so weit laden, dass alle genannten Werte bekannt sind
+async function needRefs(refs){const c=await needCat();if(!c.voll&&refs.some(r=>r[0]==='a'&&!c.by[r.slice(2)]))await needAll();return c}
+const getSec=s=>load('a:'+s,async()=>{
+  const c=await needRefs(['a:'+s]),e=c.by[s];if(!e)throw new Error('Diesen Wert gibt es hier nicht (mehr).');
+  const d=await get('aktien/'+encodeURIComponent(s)+'.json',true);
+  if(d.v===2){
+    const les=p=>{let t=p[0];const T=[t],n=p[1].length;for(let i=0;i<n;i++)T.push(t+=p[1][i]);return T},w=les(d.w),t=les(d.t),n=w.findIndex(x=>x>=t[0]),k=n<0?w.length:n;
+    const T=w.slice(0,k).concat(t),C=d.w[2].slice(0,k).concat(d.t[2]),z=Math.round(Date.parse(e.d)/DAY);
+    if(z>T[T.length-1]){T.push(z);C.push(e.p)}
+    // Dividenden rechnerisch wieder anlegen
+    const A=new Array(T.length);let f=1,j=d.div.length-1;for(let i=T.length-1;i>=0;i--){while(j>=0&&d.div[j][0]>T[i]){f*=Math.max(0,1-d.div[j][1]/C[i]);j--}A[i]=C[i]*f}
+    return{e,dates:T.map(x=>x*DAY),close:C,tr:A,div:d.div.map(([a,b])=>[a*DAY,b]),st:d.st||{}};
+  }
+  const cut=d.t[0][0],k=d.w[0].findIndex(x=>x>=cut),n=k<0?d.w[0].length:k;
+  const mix=j=>d.w[j].slice(0,n).concat(d.t[j]);
+  return{e,dates:mix(0).map(x=>x*DAY),close:mix(1),tr:mix(2),div:d.div.map(([a,b])=>[Date.parse(a),b]),st:{ort:e.hq,f:e.f,info:e.info}};
+});
+const FXH=['USD','GBP','CHF','JPY','HKD'];
+const getFx=cur=>load(FXH.includes(cur)?'fx':'fx2',async()=>{
+  const L=(await get(FXH.includes(cur)?'fx.csv':'fx2.csv')).split('\n'),h=L[0].trim().split(',').slice(1),t=[],o={};h.forEach(c=>o[c]=[]);
   for(let i=1;i<L.length;i++){const p=L[i].trim().split(',');if(p.length<2)continue;const d=Date.parse(p[0]);if(!isFinite(d))continue;t.push(d);h.forEach((c,j)=>{const v=+p[j+1];o[c].push(v>0?v:(o[c][o[c].length-1]??null))})}
   return{t,o};
 });
@@ -334,12 +362,12 @@ async function ser(ref,o={}){
     const D=await getMarket(ref.slice(2));name=D.name;cur=D.cur;
     if(tr&&D.tr){t=D.dates.slice(D.trs);v=D.tr.slice(D.trs);inkl=true}else{t=D.dates;v=D.close;inkl=D.ret==='tr'?true:D.ret==='pr'?false:null}
   }else{
-    await needCat();const D=await getSec(ref.slice(2));name=D.e.n;cur=D.e.c;t=D.dates;v=tr?D.tr:D.close;
+    const D=await getSec(ref.slice(2));name=D.e.n;cur=D.e.c;t=D.dates;v=tr?D.tr:D.close;
     inkl=tr||D.e.ert==='T'?true:D.div.length?false:null;
   }
   let conv=false;
   if(eur&&cur&&cur!=='EUR'){
-    let F=null;try{F=await getFx()}catch(e){}
+    let F=null;try{F=await getFx(cur)}catch(e){}
     const f=F&&F.o[cur];
     if(f){
       const T=[],V=[];let j=0;
@@ -641,11 +669,14 @@ function refList(path,max){
 }
 const star=r=>`<button type="button" class="star" data-star="${esc(r)}" aria-pressed="${S.watch.includes(r)}" aria-label="Auf die Beobachtungsliste"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/></svg></button>`;
 const secOpts=cur=>opt('','Alle Sektoren',cur)+Object.entries(SEKT).filter(([k])=>k!=='ETF').map(([k,v])=>opt(k,v,cur)).join('');
-const idxOpts=cur=>opt('','Alle Indizes',cur)+(CAT?.idx||[]).map(([k,v])=>opt(k,v,cur)).join('');
+const idxOpts=(cur,alle='Alle großen Indizes')=>opt('',alle,cur)+(CAT?.idx||[]).map(([k,v])=>opt(k,v,cur)).join('')+opt('*','Alle Aktien, auch kleine',cur);
 const yearOpts=(t0,cur)=>{const y0=new Date(t0),a=y0.getUTCMonth()===0&&y0.getUTCDate()<8?y0.getUTCFullYear():y0.getUTCFullYear()+1,y=new Date().getFullYear();let o=opt('max','Ganz von Anfang ('+fmtMon(t0)+')',cur);for(let i=a;i<=y;i++)o+=opt(i,'Januar '+i,cur);return o};
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
-const filt=(w,f)=>w.filter(e=>(!f.idx||(e.x||[]).includes(f.idx))&&(!f.sec||e.sec===f.sec));
+const ix=()=>[...CAT.idx,['','Alle großen'],['*','Alle, auch kleine']];
+// Kaum gehandelte Werte verzerren Ranglisten, deshalb zählen in der großen Auswahl nur Aktien mit mindestens 0,3 Mio. Euro Umsatz am Tag
+const pool=async i=>{if(i==='*'){const c=await needAll();return c.alle.filter(e=>e.k==='A'&&((e.x||[]).length||e.u>=.3))}return(await needCat()).w.filter(e=>e.k==='A')};
+const filt=(w,f)=>w.filter(e=>(!f.idx||f.idx==='*'||(e.x||[]).includes(f.idx))&&(!f.sec||e.sec===f.sec));
 const DISC='<p class="disc">Nur Information, keine Anlageberatung. Vergangene Ergebnisse sagen nichts über die Zukunft. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>';
 // ---------- Lexikon ----------
 // [Schlüssel, Kapitel, Begriff, Erklärung]
@@ -664,6 +695,14 @@ const GLOSS=[
 ['wkn','Grundlagen','WKN','Die Wertpapierkennnummer, eine deutsche Kennung mit 6 Zeichen. Sie meint dasselbe Papier wie die ISIN, ist aber kürzer.'],
 ['kuerzel','Grundlagen','Kürzel (Ticker)','Die Abkürzung, unter der ein Wert gehandelt wird, zum Beispiel AAPL für Apple oder SAP.DE für SAP an Xetra.'],
 ['sektor','Grundlagen','Sektor','Eine Gruppe von Unternehmen mit ähnlichem Geschäft, zum Beispiel Technologie, Gesundheit oder Energie. Sektoren entwickeln sich oft sehr unterschiedlich.'],
+['mcap','Kennzahlen','Börsenwert (Marktkapitalisierung)','Was alle Aktien eines Unternehmens zusammen kosten: Kurs mal Zahl der Aktien. Hier in Euro umgerechnet. Er sagt, wie groß ein Unternehmen an der Börse ist, nicht ob es günstig oder teuer ist.'],
+['kgv','Kennzahlen','KGV (Kurs-Gewinn-Verhältnis)','Der Kurs geteilt durch den Gewinn je Aktie der letzten zwölf Monate. Ein KGV von 20 heißt: Man zahlt das 20-Fache des Jahresgewinns. Junge oder schwankende Unternehmen lassen sich damit schlecht vergleichen, bei Verlusten gibt es kein KGV.'],
+['umsatz','Kennzahlen','Handelsumsatz','Wie viel Geld an einem Tag in einem Wert gehandelt wird. Bei geringem Umsatz ist der Unterschied zwischen Kauf- und Verkaufskurs oft groß, und schon kleine Aufträge bewegen den Kurs.'],
+['volumen','Anlegen','Fondsvolumen','Wie viel Geld insgesamt in einem Fonds steckt. Sehr kleine Fonds werden eher geschlossen oder zusammengelegt. Das Geld der Anleger geht dabei nicht verloren, aber man muss sich neu entscheiden.'],
+['hedge','Anlegen','Währungsgesichert (Hedged)','Der Fonds gleicht Wechselkursschwankungen zum Teil aus. Das kostet etwas und nimmt nicht nur das Risiko, sondern auch mögliche Gewinne aus der Währung.'],
+['etc','Grundlagen','ETC und ETN','Börsengehandelte Produkte auf Rohstoffe oder Kryptowerte. Rechtlich sind sie meist Schuldverschreibungen und kein Fonds. Geht der Herausgeber pleite, kann Geld verloren gehen, auch wenn vieles besichert ist.'],
+['nebenwert','Risiko','Nebenwerte und Kleinstwerte','Aktien kleiner Unternehmen. Sie können stark steigen, aber auch schnell fast alles verlieren. Oft wird wenig gehandelt, und in sozialen Netzwerken werden solche Werte gern gezielt beworben.'],
+['hebel','Risiko','Hebel- und Short-Produkte','Sie vervielfachen die Tagesbewegung eines Marktes oder drehen sie um. Weil jeden Tag neu gerechnet wird, frisst ein Auf und Ab das Ergebnis auf. Beispiel: Markt −10 %, dann +11,1 %, er steht wieder bei null. Mit 3-fachem Hebel bleibt ein Minus von rund 7 %.'],
 ['rendite','Kennzahlen','Rendite','Der Gewinn oder Verlust im Verhältnis zum eingesetzten Geld. Aus 100 Euro werden 110 Euro, das sind 10 % Rendite.'],
 ['pa','Kennzahlen','p. a. (pro Jahr)','Die durchschnittliche Rendite je Jahr, Zinseszins eingerechnet. Sie macht verschieden lange Zeiträume vergleichbar. In einzelnen Jahren lag das Ergebnis meist deutlich darüber oder darunter.'],
 ['drawdown','Kennzahlen','Drawdown (Max. DD)','Der Rückgang vom bisherigen Höchststand. Der maximale Drawdown ist der schlimmste Einbruch im Zeitraum. Bei −50 % braucht es danach +100 %, um wieder bei null zu stehen.'],
@@ -712,7 +751,7 @@ const GLOSS=[
 ['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
 ['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
 ];
-const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Regel-Status“. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz, Gründungsjahr) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt), ISIN von US-Werten aus Wikidata. ISIN und WKN werden mit OpenFIGI abgeglichen, soweit möglich.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Inhalte von Drittanbietern ein. Auch Schriftarten und Kursdaten werden von derselben Seite geladen.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Regel-Status“. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz, Gründungsjahr) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance, die Aktienzahl von US-Unternehmen ersatzweise aus Meldungen an die US-Börsenaufsicht SEC. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Inhalte von Drittanbietern ein. Auch Schriftarten und Kursdaten werden von derselben Seite geladen.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
 // ---------- Seiten ----------
 const V={};
 const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
@@ -720,17 +759,17 @@ const put=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
 const txt=(id,h)=>{const e=$(id);if(e)e.textContent=h};
 const tile=(t,b,x='',g='',c='')=>`<div class="tile"><small>${t}${g?q(g):''}</small><b class="${c}">${b}</b><span>${x}</span></div>`;
 const hrefOf=r=>r[0]==='m'?'#/maerkte/markt/'+r.slice(2):'#/aktien/wert/'+encodeURIComponent(r.slice(2));
-const sekName=e=>e.k==='E'?'ETF · '+(e.ind||''):(SEKT[e.sec]||'Ohne Sektor')+(e.ind?' · '+e.ind:'');
+const sekName=e=>e.k==='E'?(THEMA[e.th]||e.ind||'ETF')+(e.ert==='T'?' · thesaurierend':e.ert==='A'?' · ausschüttend':''):(SEKT[e.sec]||'Ohne Sektor')+(e.ind?' · '+e.ind:'');
 
 // ----- Start -----
 V['start']={
- html:()=>`<div class="warn" role="note"><b>Keine Anlageberatung.</b> Hier kannst du nachschlagen, vergleichen und durchrechnen, wie sich Märkte in der Vergangenheit entwickelt haben. Es gibt keine Empfehlung zum Kauf oder Verkauf. Verluste bis zum Totalverlust sind möglich, du entscheidest auf eigenes Risiko. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></div>
- <div id="w-watch"></div>
+ html:()=>`<div id="w-watch"></div>
  <section class="card"><p class="ct">Märkte im Überblick</p><div id="w-mkt"></div><p class="hint" id="w-date"></p><a class="btn" style="margin-top:10px" href="#/maerkte/uebersicht">Alle Märkte ansehen</a></section>
  <h2 style="margin-top:18px">Neu an der Börse?</h2>
  <div class="start">
   <a href="#/rechner/einmal"><b>Was wäre aus 10.000 € geworden?</b><span>Betrag, Markt und Startjahr wählen</span></a>
   <a href="#/rechner/sparplan"><b>Sparplan ausrechnen</b><span>Zum Beispiel 100 € im Monat seit 2010</span></a>
+  <a href="#/aktien/suche"><b>Aktie oder ETF nachschlagen</b><span>Kurs, Börsenwert, Dividende, ISIN und WKN</span></a>
   <a href="#/maerkte/crashs"><b>Wie schlimm waren die Crashs?</b><span>Tiefe und Dauer bis zur Erholung</span></a>
   <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Aktie bis Volatilität</span></a>
  </div>
@@ -740,13 +779,14 @@ V['start']={
   <a href="#/rechner/portfolio"><b>Portfolio mischen</b><span>Mit Umschichten, Rückgang und Jahresrenditen</span></a>
   <a href="#/maerkte/korrelation"><b>Korrelationen</b><span>Was läuft gleich, was gegeneinander?</span></a>
   <a href="#/aktien/dividenden"><b>Dividenden vergleichen</b><span>DAX, S&amp;P 500 und weitere Indizes</span></a>
- </div>`,
+ </div>
+ <p class="disc">JPeaK Markets ist zum Nachschlagen und Ausprobieren da. Die Seite gibt keine Anlageberatung und keine Empfehlungen zum Kauf oder Verkauf. Verluste bis zum Totalverlust sind möglich. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>`,
  async upd(st){
   const top=['dax','spx','ndx','world','sx5e','gold','btc','eurusd'].map(metaOf).filter(Boolean);
   put('w-mkt','<ul class="li">'+top.map(mktLi).join('')+'</ul>');
-  txt('w-date','Schlusskurse vom '+fmtDay(ASOF)+'. Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr.');
+  const u=new Date(IDX.updated);txt('w-date','Schlusskurse vom letzten Handelstag, '+fmtDay(ASOF)+'. Abgerufen am '+u.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' um '+u.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr. Neue Schlusskurse kommen von Montag bis Freitag jeweils gegen Mitternacht. Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr.');
   if(!S.watch.length){put('w-watch','<section class="card"><p class="ct">Deine Beobachtungsliste</p><p class="hint" style="margin:0">Tippe bei einem Markt oder einer Aktie auf den Stern. Die Liste bleibt nur auf deinem Gerät gespeichert.</p></section>');return}
-  let c=null;if(S.watch.some(r=>r[0]==='a'))try{c=await needCat()}catch(e){}
+  let c=null;if(S.watch.some(r=>r[0]==='a'))try{c=await needRefs(S.watch)}catch(e){}
   if(st())return;
   put('w-watch','<section class="card"><p class="ct">Deine Beobachtungsliste</p><ul class="li">'+S.watch.map(r=>r[0]==='m'?(metaOf(r.slice(2))?mktLi(metaOf(r.slice(2))):''):(c?.by[r.slice(2)]?secLi(c.by[r.slice(2)]):`<li>${star(r)}<span>${esc(r.slice(2))}<small>Zurzeit keine Daten</small></span><span></span></li>`)).join('')+'</ul></section>');
  }
@@ -787,24 +827,28 @@ const kv=(l,v)=>`<tr><th>${l}</th><td class="${cls(v)}">${pct(v)}</td></tr>`;
 const range=e=>e.hi>e.lo?`<div class="range"><i style="left:${Math.max(0,Math.min(100,(e.p-e.lo)/(e.hi-e.lo)*100)).toFixed(1)}%"></i></div><div class="row mut" style="justify-content:space-between;font-size:13px"><span>Tief ${kurs(e.lo)}</span><span>Hoch ${kurs(e.hi)}</span></div>`:'';
 
 V['aktien/wert']={
- sub:'aktien/suche',share:['det','tr'],cat:true,
+ sub:'aktien/suche',share:['det','tr'],cat:'wert',
  html(id){const e=CAT?.by[id];if(!e)return'<p class="msg">Diesen Wert gibt es hier nicht (mehr). <a href="#/aktien/suche">Zur Suche</a></p>';
   const idx=(e.x||[]).map(x=>(CAT.idx.find(i=>i[0]===x)||[])[1]).filter(Boolean),E=e.k==='E';
-  const satz=E?`${e.n}. Inhalt: ${e.info}. ${e.ert==='T'?'Erträge bleiben im Produkt (thesaurierend).':'Erträge werden ausgezahlt (ausschüttend).'}`
-   :`${e.n} ${SEKT[e.sec]?'gehört zum Sektor '+SEKT[e.sec]+(e.ind?' ('+e.ind+')':''):'ist ein börsennotiertes Unternehmen'}${e.hq?', Sitz: '+e.hq:''}${e.f?', gegründet '+e.f:''}.`;
   const id2=(l,v,g)=>`<tr><th>${l} ${q(g)}</th><td>${v?`${esc(v)} <button type="button" class="chip" style="min-height:28px;padding:2px 9px;margin-left:6px" data-copy="${esc(v)}">kopieren</button>`:'<span class="mut">nicht hinterlegt</span>'}</td></tr>`;
   return`<div class="row" style="flex-wrap:nowrap"><h2 style="flex:1">${esc(e.n)}</h2>${star('a:'+id)}</div>
   <p class="lead">${esc(e.s)} · Stand ${fmtDay(Date.parse(e.d))} · <b style="color:var(--tx)">${kurs(e.p,e.c)}</b> <span class="${cls(e.d1)}">${pct(e.d1,2)}</span></p>
-  <section class="card"><p class="ct">Steckbrief</p><p style="margin:0 0 8px;font-size:15px">${esc(satz)}</p>
-   <table class="kv">${id2('ISIN',e.i,'isin')}${id2('WKN',e.w,'wkn')}${E?`<tr><th>Themenfeld</th><td>${esc(e.ind)}</td></tr><tr><th>Erträge ${q('thes')}</th><td>${e.ert==='T'?'thesaurierend':'ausschüttend'}</td></tr>`:`<tr><th>Sektor ${q('sektor')}</th><td>${esc(SEKT[e.sec]||'–')}</td></tr><tr><th>Branche</th><td>${esc(e.ind||'–')}</td></tr><tr><th>Im Index</th><td>${esc(idx.join(', ')||'–')}</td></tr>`}<tr><th>Kurswährung</th><td>${esc(LAND[e.c]||e.c)}</td></tr></table>
-   <p class="hint"><a href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(e.n.replace(/\(.*\)/,'').trim())}" target="_blank" rel="noopener noreferrer">Bei Wikipedia nachlesen</a>. Prüfe ISIN und WKN immer noch einmal bei deiner Bank.</p></section>
+  ${e.th==='HEB'?'<div class="warn"><b>Achtung, Hebel- oder Short-Produkt.</b> Der Hebel wirkt jeden Tag neu. Über Wochen und Monate kann das Ergebnis stark vom Markt abweichen, auch wenn der Markt sich kaum bewegt. Ein Totalverlust ist möglich. '+q('hebel')+'</div>':''}${!E&&e.g<=1?'<div class="warn"><b>Sehr kleines Unternehmen.</b> Solche Aktien schwanken oft extrem, werden wenig gehandelt und Informationen sind rar. '+q('nebenwert')+'</div>':''}
+  <section class="tiles">${E?(e.me?tile('Fondsvolumen',gross(e.me),'laut Yahoo','volumen'):''):tile('Börsenwert',gross(e.me),e.me?'mit dem Kurs vom '+fmtDay(Date.parse(e.d)).slice(0,6):'zurzeit nicht verfügbar','mcap')}${E?'':tile('KGV',e.pe?num(e.pe,1):'–',e.pe?'Kurs geteilt durch Gewinn':'kein Gewinn oder keine Daten','kgv')}${tile(E?'Ausschüttung':'Dividende',e.dy?pc0(e.dy,2):'–',e.dy?'pro Jahr, vor Steuern':e.ert==='T'?'wird wieder angelegt':'zurzeit keine','dy')}${e.u?tile('Handelsumsatz',gross(e.u),'pro Tag, im Mittel','umsatz'):''}</section>
+  <section class="card"><p class="ct">Steckbrief</p><p style="margin:0 0 8px;font-size:15px" id="d-satz"></p>
+   <table class="kv">${id2('ISIN',e.i,'isin')}${id2('WKN',e.w,'wkn')}${E?`<tr><th>Thema</th><td>${esc(THEMA[e.th]||e.ind||'–')}</td></tr>${e.an?`<tr><th>Anbieter</th><td>${esc(e.an)}</td></tr>`:''}<tr><th>Erträge ${q('thes')}</th><td>${e.ert==='T'?'thesaurierend':e.ert==='A'?'ausschüttend':'nicht angegeben'}</td></tr>${/hedged|hdg|hedge/i.test(e.n)?`<tr><th>Währung ${q('hedge')}</th><td>abgesichert</td></tr>`:''}`:`<tr><th>Sektor ${q('sektor')}</th><td>${esc(SEKT[e.sec]||'–')}</td></tr><tr><th>Branche</th><td>${esc(e.ind||'–')}</td></tr>${e.l&&STAAT[e.l]?`<tr><th>Land</th><td>${esc(STAAT[e.l])}</td></tr>`:''}${e.g!=null?`<tr><th>Größe ${q('mcap')}</th><td>${KLASSE[e.g]}</td></tr>`:''}${idx.length?`<tr><th>Im Index</th><td>${esc(idx.join(', '))}</td></tr>`:''}`}<tr><th>Kurs von</th><td>${esc(boerse(id))}</td></tr><tr><th>Kurswährung</th><td>${esc(LAND[e.c]||e.c)}</td></tr></table>
+   <p class="hint" id="d-links"></p></section>
   <section class="card">${periodChips('det').replace(/<button[^>]*data-v="20J".*?<\/button>/,'').replace(/<button[^>]*data-v="Max".*?<\/button>/,'')}<div class="block">${toggles('tr')}</div><div class="chart block" id="c1"></div><p class="hint" id="d-m"></p></section>
   <section class="tiles" id="d-t"></section>
   <section class="card" id="d-div"></section>
-  <section class="card"><p class="ct">Letzte 12 Monate ${q('hoch52')}</p>${range(e)}<table class="kv block">${kv('Woche',e.w1)}${kv('Monat',e.m1)}${kv('3 Monate',e.m3)}${kv('Seit Jahresanfang',e.ytd)}${kv('1 Jahr',e.y1)}${kv('5 Jahre',e.y5)}</table><p class="hint">Reine Kursveränderung ohne Dividenden.</p></section>
+  <section class="card"><p class="ct">Letzte 12 Monate ${q('hoch52')}</p><div id="d-range"></div><table class="kv block">${kv('Woche',e.w1)}${kv('Monat',e.m1)}${kv('3 Monate',e.m3)}${kv('Seit Jahresanfang',e.ytd)}${kv('1 Jahr',e.y1)}${kv('5 Jahre',e.y5)}</table><p class="hint">Reine Kursveränderung ohne Dividenden.</p></section>
   <section class="card"><p class="ct">Damit weiterrechnen</p><div class="row"><button type="button" class="btn" data-go="ein" data-r="a:${esc(id)}">Was wäre wenn?</button><button type="button" class="btn" data-go="spar" data-r="a:${esc(id)}">Sparplan</button><button type="button" class="btn" data-go="cmp" data-r="a:${esc(id)}">Zum Vergleich</button></div></section>`+DISC},
  async upd(st,id){
-  const e=CAT?.by[id];if(!e)return;await detail('a:'+id,st);const D=await getSec(id);if(st())return;
+  const e=CAT?.by[id];if(!e)return;await detail('a:'+id,st);const D=await getSec(id);if(st())return;const E=e.k==='E',T=D.st;
+  {const n=D.dates.length,a=D.close.slice(firstGE(D.dates,D.dates[n-1]-YEAR));put('d-range',range({p:e.p,hi:Math.max(...a),lo:Math.min(...a)}))}
+  txt('d-satz',E?e.n+(T.info?'. Inhalt: '+T.info:'')+'. '+(e.ert==='T'?'Erträge bleiben im Produkt (thesaurierend).':e.ert==='A'?'Erträge werden ausgezahlt (ausschüttend).':''):e.n+(SEKT[e.sec]?' gehört zum Sektor '+SEKT[e.sec]+(e.ind?' ('+e.ind+')':''):' ist ein börsennotiertes Unternehmen')+(T.ort?', Sitz: '+T.ort:'')+(T.f?', gegründet '+T.f:'')+'.');
+  const web=/^https?:\/\/[^\s"<>]+$/.test(T.web||'')?T.web:'',ext=(h,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  put('d-links',(E?(e.i?ext('https://www.justetf.com/de/etf-profile.html?isin='+e.i,'Kosten und Zusammensetzung bei justETF')+' (fremde Seite). ':''):(web?ext(web,'Webseite des Unternehmens')+' · ':'')+ext('https://de.wikipedia.org/w/index.php?search='+encodeURIComponent(e.n.replace(/\(.*\)/,'').trim()),'Wikipedia')+'. ')+'Prüfe ISIN und WKN immer noch einmal bei deiner Bank.');
   const y=new Date(D.dates[D.dates.length-1]).getUTCFullYear(),J={};for(const[t,a]of D.div){const k=new Date(t).getUTCFullYear();J[k]=(J[k]||0)+a}
   const first=new Date(D.dates[0]).getUTCFullYear()+1,rows=[];for(let k=Math.max(first,y-9);k<=y;k++)rows.push({l:"'"+String(k).slice(2),v:J[k]||0,t:k+': '+geld(J[k]||0,e.c,2)});
   const F={12:'monatlich',4:'vierteljährlich',2:'halbjährlich',1:'jährlich'};
@@ -924,27 +968,61 @@ V['maerkte/haltedauer']={
 let listN=40;
 V['aktien/suche']={
  share:['list'],cat:true,
- html:()=>head('Aktien und ETFs nachschlagen','Sektor, ISIN, WKN, Kursverlauf und Dividende. Suche nach Name, Kürzel, ISIN oder WKN.')+`<section class="card"><input type="search" data-txt="list.q" value="${esc(S.list.q)}" placeholder="z. B. Allianz, AAPL oder 840400" aria-label="Aktie oder ETF suchen" autocomplete="off"><div class="block">${chips('list.typ',[['A','Aktien'],['E','ETFs']])}</div><div class="grid" id="fl">${select('list.idx','Index',idxOpts(S.list.idx),'index')}${select('list.sec','Sektor',secOpts(S.list.sec),'sektor')}${select('list.sort','Sortieren nach',opt('n','Name',S.list.sort)+opt('d1','Veränderung heute',S.list.sort)+opt('ytd','Seit Jahresanfang',S.list.sort)+opt('y1','1 Jahr',S.list.sort)+opt('dy','Dividendenrendite',S.list.sort))}</div></section>
- <section class="card"><p class="hint" id="h1" style="margin:0 0 4px"></p><ul class="li" id="l1"></ul><button type="button" class="btn" id="more" data-act="more" style="margin-top:10px">Mehr anzeigen</button></section>`,
- async upd(){
-  const f=S.list,s=f.q.trim().toLowerCase();$('fl').hidden=f.typ==='E'&&!s;
-  let a=s?CAT.w.filter(e=>hit(e,s)):filt(CAT.w.filter(e=>e.k===f.typ),f.typ==='E'?{}:f);
-  if(!s||f.sort!=='n')a=[...a].sort(f.sort==='n'?(x,y)=>x.n.localeCompare(y.n,'de'):(x,y)=>(y[f.sort]??-9)-(x[f.sort]??-9));
-  const k=['ytd','y1'].includes(f.sort)?f.sort:'d1';
-  put('l1',a.slice(0,listN).map(e=>f.sort==='dy'?`<li>${star('a:'+e.s)}<a href="${hrefOf('a:'+e.s)}">${esc(e.n)}<small>${esc(sekName(e))}</small></a><span class="r"><b>${pc0(e.dy,2)}</b><small class="mut">Dividende</small></span></li>`:secLi(e,k)).join('')||'<li><span></span><span class="mut">Nichts gefunden. Diese Seite kennt die Werte aus DAX, MDAX, Euro Stoxx 50, SMI, S&amp;P 500, Nasdaq 100 und Dow Jones sowie einige bekannte ETFs.</span><span></span></li>');
-  txt('h1',(s?a.length+' Treffer in allen Aktien und ETFs. ':a.length+(f.typ==='E'?' bekannte ETFs. ':' Aktien. '))+'Prozent: '+({d1:'Veränderung zum Vortag',ytd:'seit Jahresanfang',y1:'letztes Jahr',dy:'Dividendenrendite'}[f.sort==='dy'?'dy':k])+'.');$('more').hidden=a.length<=listN;
+ html(){const f=S.list,E=f.typ==='E';return head('Aktien und ETFs nachschlagen',(IDX.weitere?'Rund '+num(Math.round((IDX.weitere+CAT.w.length)/100)*100,0)+' Werte':'Viele Werte')+' aus aller Welt. Suche nach Name, Kürzel, ISIN oder WKN und tippe auf einen Wert für alle Details.')+`<section class="card"><input type="search" data-txt="list.q" value="${esc(f.q)}" placeholder="${E?'z. B. MSCI World iShares oder A0RPWH':'z. B. GameStop, Evotec oder 840400'}" aria-label="Aktie oder ETF suchen" autocomplete="off"><div class="block">${chips('list.typ',[['A','Aktien'],['E','ETFs']])}</div><div class="grid" id="fl">${E?
+  select('list.th','Thema',opt('','Alle Themen',f.th)+Object.entries(THEMA).map(([k,v])=>opt(k,v,f.th)).join(''))+`<div><label class="lb" for="f-list.an">Anbieter</label><select id="f-list.an" data-sel="list.an">${opt(f.an,f.an||'Alle Anbieter',f.an)}</select></div>`+select('list.ert','Erträge',opt('','Alle',f.ert)+opt('T','thesaurierend (legt wieder an)',f.ert)+opt('A','ausschüttend (zahlt aus)',f.ert),'thes')
+  :select('list.idx','Index',idxOpts(f.idx),'index')+select('list.sec','Sektor',secOpts(f.sec),'sektor')+`<div><label class="lb" for="f-list.land">Land</label><select id="f-list.land" data-sel="list.land">${opt(f.land,f.land?STAAT[f.land]||'Auswahl':'Alle Länder',f.land)}</select></div>`+select('list.g','Größe',opt('','Alle Größen',f.g)+[5,4,3,2,1,0].map(g=>opt(g,KLASSE[g],f.g)).join(''),'mcap')}${select('list.sort','Sortieren nach',opt('me',E?'Fondsvolumen':'Börsenwert',f.sort)+opt('n','Name',f.sort)+opt('d1','Veränderung heute',f.sort)+opt('ytd','Seit Jahresanfang',f.sort)+opt('y1','1 Jahr',f.sort)+opt('y5','5 Jahre',f.sort)+opt('dy','Dividendenrendite',f.sort))}</div></section>
+ <section class="card"><p class="hint" id="h1" style="margin:0 0 4px"></p><ul class="li" id="l1"></ul><button type="button" class="btn" id="more" data-act="more" style="margin-top:10px">Mehr anzeigen</button></section>`},
+ async upd(st){
+  const f=S.list,s=f.q.trim(),E=f.typ==='E',gross=!!s||E||f.idx==='*'||!!f.land||f.g!=='';
+  if(gross&&!CAT.voll){V['aktien/suche'].zeig(true);await needAll();if(st())return}
+  V['aktien/suche'].zeig(false);
+ },
+ zeig(laedt){
+  const f=S.list,s=f.q.trim(),E=f.typ==='E',W=CAT.alle.filter(e=>e.k===f.typ);
+  const zahl=(k,n)=>{const c={};for(const e of W)if(e[k])c[e[k]]=(c[e[k]]||0)+1;return Object.keys(c).sort((a,b)=>n?c[b]-c[a]:(STAAT[a]||a).localeCompare(STAAT[b]||b,'de')).map(x=>[x,c[x]])};
+  if(E&&document.activeElement!==$('f-list.an'))put('f-list.an',opt('','Alle Anbieter',f.an)+zahl('an',1).map(([k,n])=>opt(k,k+' ('+n+')',f.an)).join(''));
+  if(!E&&document.activeElement!==$('f-list.land'))put('f-list.land',opt('','Alle Länder',f.land)+opt('~EU','Europa gesamt',f.land)+opt('~AS','Asien gesamt',f.land)+zahl('l').filter(x=>STAAT[x[0]]).map(([k,n])=>opt(k,STAAT[k]+' ('+n+')',f.land)).join(''));
+  $('fl').hidden=!!s;
+  // Ohne Angaben zum Fondsvolumen hilft der Handelsumsatz, bekannte ETFs nach oben zu bringen
+  const so=E&&f.sort==='me'&&!W.some(e=>e.me)?'u':f.sort;let a;
+  if(s)a=finde(CAT.alle,s);
+  else{
+   a=E?W.filter(e=>(!f.th||e.th===f.th)&&(!f.an||e.an===f.an)&&(!f.ert||e.ert===f.ert))
+    :filt(f.idx==='*'||f.land||f.g!==''?W:CAT.w.filter(e=>e.k==='A'),f).filter(e=>(!f.land||(f.land==='~EU'?EUROPA.includes(e.l):f.land==='~AS'?ASIEN.includes(e.l):e.l===f.land))&&(f.g===''||e.g===+f.g));
+   const nm=(x,y)=>x.n.localeCompare(y.n,'de');
+   a=[...a].sort(so==='n'?nm:(x,y)=>(y[so]??-9)-(x[so]??-9)||nm(x,y));
+  }
+  const k=!s&&['ytd','y1','y5'].includes(f.sort)?f.sort:'d1',z=!s&&['dy','me','u'].includes(so)?so:'';
+  put('l1',a.slice(0,listN).map(e=>z?`<li>${star('a:'+e.s)}<a href="${hrefOf('a:'+e.s)}">${esc(e.n)}<small>${esc(sekName(e))}</small></a><span class="r"><b>${z==='dy'?pc0(e.dy,2):gross(e[z])}</b><small class="mut">${kurs(e.p,e.c)}</small></span></li>`:secLi(e,k)).join('')||(laedt?'':'<li><span></span><span class="mut">Nichts gefunden. Probiere einen kürzeren Namen, das Kürzel oder die ISIN.</span><span></span></li>'));
+  txt('h1',laedt?'Lade die große Auswahl …':(s?num(a.length,0)+' Treffer. ':num(a.length,0)+(E?' ETFs und ähnliche Produkte. ':' Aktien. '))+({d1:'Prozent: Veränderung zum Vortag.',ytd:'Prozent: seit Jahresanfang.',y1:'Prozent: letztes Jahr.',y5:'Prozent: letzte 5 Jahre.'}[z?'':k]||(z==='dy'?'Prozent: Dividendenrendite.':z==='u'?'Rechts: Handelsumsatz pro Tag, weil das Fondsvolumen gerade nicht verfügbar ist.':E?'Rechts: Fondsvolumen, soweit bekannt.':'Rechts: Börsenwert, soweit bekannt.'))+(!E&&!s&&f.idx===''&&!f.land&&f.g===''?' Gezeigt werden nur Aktien aus großen Indizes. Für alle wähle unter Index „Alle Aktien, auch kleine“.':''));
+  $('more').hidden=a.length<=listN;
  }
 };
-function hit(e,s){return e.n.toLowerCase().includes(s)||e.s.toLowerCase().startsWith(s)||(e.i||'').toLowerCase().startsWith(s)||(e.w||'').toLowerCase().startsWith(s)}
+// Suche über alle Wörter, die besten Treffer zuerst: genaue Kennung, dann Namensanfang, dann Größe
+function finde(L,q){
+  const s=q.toLowerCase().trim(),w=s.split(/\s+/),R=[];if(!s)return[];
+  for(const e of L){
+    const n=e._n||(e._n=(e.n+' '+(e.an||'')).toLowerCase()),y=e.s.toLowerCase(),i=(e.i||'').toLowerCase(),k=(e.w||'').toLowerCase();
+    let p=0;
+    if(s===y||s===y.split('.')[0]||s===i||s===k)p=5;
+    else if(n.startsWith(s))p=4;
+    else if(w.every(x=>n.includes(x)))p=n.includes(' '+w[0])||n.startsWith(w[0])?3:2;
+    else if(y.startsWith(s)||s.length>3&&i.startsWith(s))p=1;
+    if(p)R.push([p+((e.x||[]).length?.5:0),e]);
+  }
+  return R.sort((a,b)=>b[0]-a[0]||(b[1].me||b[1].u||0)-(a[1].me||a[1].u||0)||a[1].n.length-b[1].n.length).map(x=>x[1]);
+}
 
 // ----- Top & Flop -----
 V['aktien/topflop']={
  share:['top'],cat:true,
- html:()=>head('Top und Flop 20','Die größten Gewinner und Verlierer unter allen Aktien auf dieser Seite, auf Wunsch je Index oder Sektor.')+`<section class="card"><span class="lb">Zeitraum</span>${chips('top.tf',TFS)}<div class="grid">${select('top.idx','Index',idxOpts(S.top.idx))}${select('top.sec','Sektor',secOpts(S.top.sec))}</div><p class="hint" id="h1"></p></section>
+ html:()=>head('Top und Flop 20','Die größten Gewinner und Verlierer, auf Wunsch je Index oder Sektor. Für wildere Werte wähle „Alle Aktien, auch kleine“.')+`<section class="card"><span class="lb">Zeitraum</span>${chips('top.tf',TFS)}<div class="grid">${select('top.idx','Index',idxOpts(S.top.idx))}${select('top.sec','Sektor',secOpts(S.top.sec))}</div><p class="hint" id="h1"></p></section>
  <div class="two"><section class="card"><p class="ct pos">Top 20</p><ul class="li" id="l1"></ul></section><section class="card"><p class="ct neg">Flop 20</p><ul class="li" id="l2"></ul></section></div>`+DISC,
- async upd(){
-  const k=S.top.tf,a=filt(CAT.w.filter(e=>e.k==='A'),S.top).filter(e=>e[k]!=null&&(k!=='d1'||e.d===CAT.asof)).sort((x,y)=>y[k]-x[k]),n=Math.min(20,Math.floor(a.length/2));
-  txt('h1',a.length+' Aktien im Vergleich, Stand '+fmtDay(Date.parse(CAT.asof))+'. Reine Kursveränderung ohne Dividenden, in der jeweiligen Währung.');
+ async upd(st){
+  if(S.top.idx==='*'&&!CAT.voll)txt('h1','Lade die große Auswahl …');
+  const P=await pool(S.top.idx);if(st())return;
+  const k=S.top.tf,a=filt(P,S.top).filter(e=>e[k]!=null&&(k!=='d1'||e.d>=CAT.asof)).sort((x,y)=>y[k]-x[k]),n=Math.min(20,Math.floor(a.length/2));
+  txt('h1',a.length+' Aktien im Vergleich, Stand '+fmtDay(Date.parse(CAT.asof))+'. Reine Kursveränderung ohne Dividenden, in der jeweiligen Währung.'+(S.top.idx==='*'?' Kaum gehandelte Aktien (unter 0,3 Mio. € am Tag) sind ausgeblendet. Kleine Werte schwanken besonders stark, einzelne Kurse können fehlerhaft sein.':''));
   put('l1',a.slice(0,n).map((e,i)=>secLi(e,k,i+1)).join('')||'<li><span></span><span class="mut">Zu wenige Werte in dieser Auswahl.</span><span></span></li>');
   put('l2',n?a.slice(-n).reverse().map((e,i)=>secLi(e,k,i+1)).join(''):'');
  }
@@ -954,12 +1032,13 @@ V['aktien/topflop']={
 let divN=40;
 V['aktien/dividenden']={
  share:['div'],cat:true,
- html:()=>head('Dividenden','Was schütten die Unternehmen in den großen Indizes aus? Tippe auf einen Namen für alle Zahlungen der letzten 10 Jahre.')+`<section class="card"><span class="lb">Index</span>${chips('div.idx',[...CAT.idx,['','Alle']])}<div class="grid">${select('div.sec','Sektor',secOpts(S.div.sec))}${select('div.sort','Sortieren nach',opt('dy','Höchste Rendite',S.div.sort)+opt('dn','Am längsten nicht gesenkt',S.div.sort)+opt('dex','Letzter Ex-Tag',S.div.sort)+opt('n','Name',S.div.sort))}</div></section>
+ html:()=>head('Dividenden','Was schütten die Unternehmen in den großen Indizes aus? Tippe auf einen Namen für alle Zahlungen der letzten 10 Jahre.')+`<section class="card"><span class="lb">Index</span>${chips('div.idx',ix())}<div class="grid">${select('div.sec','Sektor',secOpts(S.div.sec))}${select('div.sort','Sortieren nach',opt('dy','Höchste Rendite',S.div.sort)+opt('dn','Am längsten nicht gesenkt',S.div.sort)+opt('dex','Letzter Ex-Tag',S.div.sort)+opt('n','Name',S.div.sort))}</div></section>
  <section class="tiles" id="k1"></section>
  <div class="warn"><b>Eine hohe Rendite ist kein Gütesiegel.</b> Oft ist sie hoch, weil der Kurs gefallen ist und der Markt mit einer Kürzung rechnet. Oder es steckt eine einmalige Sonderdividende darin.</div>
  <section class="card"><div class="tw"><table id="t1"></table></div><button type="button" class="btn" id="more" data-act="dmore" style="margin-top:10px">Mehr anzeigen</button><p class="hint">Alle Angaben brutto ${q('brutto')}. Die Rendite rechnet mit den Zahlungen eines Jahres und dem aktuellen Kurs. „Nicht gesenkt“ zählt volle Kalenderjahre in Folge, höchstens so weit die Daten reichen (rund 9 Jahre). Quelle: Yahoo Finance.</p></section>`+DISC,
- async upd(){
-  const all=filt(CAT.w.filter(e=>e.k==='A'),S.div),a=all.filter(e=>e.dy>0),k=S.div.sort,ys=a.map(e=>e.dy).sort((x,y)=>x-y);
+ async upd(st){
+  const P=await pool(S.div.idx);if(st())return;
+  const all=filt(P,S.div),a=all.filter(e=>e.dy>0&&(S.div.idx!=='*'||e.dy<=.3)),k=S.div.sort,ys=a.map(e=>e.dy).sort((x,y)=>x-y);
   a.sort(k==='n'?(x,y)=>x.n.localeCompare(y.n,'de'):k==='dex'?(x,y)=>y.dex.localeCompare(x.dex):(x,y)=>(y[k]||0)-(x[k]||0)||y.dy-x.dy);
   put('k1',tile('Zahlen Dividende',a.length+' von '+all.length,'Unternehmen')+tile('Mittlere Rendite',ys.length?pc0(ys[Math.floor(ys.length/2)],2):'–','der Zahler (Median)','dy')+tile('Mindestens 5 Jahre nicht gesenkt',a.filter(e=>e.dn>=5).length,'Unternehmen')+tile('Zuletzt Ex-Tag',a.length?esc([...a].sort((x,y)=>y.dex.localeCompare(x.dex))[0].n):'–',a.length?fmtDay(Date.parse([...a].sort((x,y)=>y.dex.localeCompare(x.dex))[0].dex)):'','extag'));
   put('t1',`<tr><th>Unternehmen</th><th>Rendite${q('dy')}</th><th>Je Aktie</th><th>Ex-Tag${q('extag')}</th><th class="hide-m">Nicht gesenkt</th></tr>`+a.slice(0,divN).map(e=>`<tr><td><a href="${hrefOf('a:'+e.s)}">${esc(e.n)}</a><small>${esc(SEKT[e.sec]||'')}${e.dn>=5?` · ${e.dn} J. nicht gesenkt`:''}</small></td><td><b>${pc0(e.dy,2)}</b>${e.dy>.12?'<small>prüfen</small>':''}</td><td>${geld(e.dps,e.c,2)}<small>${{12:'monatlich',4:'4 × im Jahr',2:'2 × im Jahr',1:'1 × im Jahr'}[e.df]}</small></td><td>${fmtDay(Date.parse(e.dex))}</td><td class="hide-m">${e.dn?e.dn+(e.dn===1?' Jahr':' Jahre'):'–'}</td></tr>`).join(''));
@@ -970,10 +1049,11 @@ V['aktien/dividenden']={
 // ----- Sektoren -----
 V['aktien/sektoren']={
  share:['sek'],cat:true,
- html:()=>head('Sektoren','Welche Branchen laufen gerade, welche nicht? Tippe auf einen Balken für die Aktien dahinter.')+`<section class="card"><span class="lb">Index</span>${chips('sek.idx',[...CAT.idx,['','Alle']])}<div class="block"><span class="lb">Zeitraum</span>${chips('sek.tf',TFS)}</div></section>
+ html:()=>head('Sektoren','Welche Branchen laufen gerade, welche nicht? Tippe auf einen Balken für die Aktien dahinter.')+`<section class="card"><span class="lb">Index</span>${chips('sek.idx',ix())}<div class="block"><span class="lb">Zeitraum</span>${chips('sek.tf',TFS)}</div></section>
  <section class="card"><p class="ct">Durchschnitt je Sektor ${q('sektor')}</p><div id="b1"></div><p class="hint">Einfacher Durchschnitt aller Aktien im Sektor, jede zählt gleich viel. Der Index selbst gewichtet große Unternehmen stärker.</p></section><div id="s1"></div>`+DISC,
- async upd(){
-  const k=S.sek.tf,a=filt(CAT.w.filter(e=>e.k==='A'&&e[k]!=null),{idx:S.sek.idx}),G={};for(const e of a)if(SEKT[e.sec])(G[e.sec]||(G[e.sec]=[])).push(e);
+ async upd(st){
+  const P=await pool(S.sek.idx);if(st())return;
+  const k=S.sek.tf,a=filt(P.filter(e=>e[k]!=null),{idx:S.sek.idx}),G={};for(const e of a)if(SEKT[e.sec])(G[e.sec]||(G[e.sec]=[])).push(e);
   const R=Object.entries(G).map(([s,w])=>({l:SEKT[s],sub:w.length+(w.length===1?' Aktie':' Aktien'),v:w.reduce((x,e)=>x+e[k],0)/w.length,act:'sek:'+s,on:S.sek.sel===s})).sort((x,y)=>y.v-x.v);
   put('b1',R.length?bars(R):'<p class="hint">Keine Daten.</p>');
   const w=G[S.sek.sel];
@@ -1138,7 +1218,7 @@ const NAV=[['start','Start',[]],
 ['rechner','Rechner',[['einmal','Was wäre wenn?'],['sparplan','Sparplan'],['portfolio','Portfolio-Mix']]],
 ['strategien','Strategien',[['backtest','Backtest'],['status','Regel-Status'],['erklaert','Erklärt']]],
 ['wissen','Wissen',[['lexikon','Lexikon'],['rechtliches','Rechtliches']]]];
-let cur={key:'start',arg:null},tok=0,fatal=false;
+let letzte='',cur={key:'start',arg:null},tok=0,fatal=false;
 function parseHash(){
   const [path,qs]=(location.hash.replace(/^#\/?/,'')||'start').split('?'),a=path.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return''}}),n=NAV.find(x=>x[0]===a[0]);
   let key=V[a.slice(0,2).join('/')]?a.slice(0,2).join('/'):V[a[0]]?a[0]:n&&n[2].length?a[0]+'/'+n[2][0][0]:'start';
@@ -1148,7 +1228,8 @@ function applyParams(key,qs){
   try{const p=new URLSearchParams(qs);for(const k of V[key].share||[])if(p.has(k)){const v=JSON.parse(p.get(k)),d=DEF()[k];if(d!==undefined&&typeof v===typeof d)S[k]=v}}catch(e){}
   sanitize();
 }
-const wantCat=v=>v.cat===true||typeof v.cat==='string'&&[].concat(getP(v.cat.slice(5)).rows||getP(v.cat.slice(5))).some(r=>(r.r||r)[0]==='a');
+const refsOf=v=>[].concat(getP(v.cat.slice(5)).rows||getP(v.cat.slice(5))).map(r=>r.r||r);
+const wantCat=(v,arg)=>v.cat===true?!CAT:v.cat==='wert'?!CAT||!CAT.by[arg]&&!CAT.voll:typeof v.cat==='string'&&refsOf(v).some(r=>r[0]==='a'&&!(CAT&&CAT.by[r.slice(2)]))&&!(CAT&&CAT.voll);
 async function route(){
   const h=parseHash(),v=V[h.key],my=++tok;
   if(h.qs){applyParams(h.key,h.qs);saveS();history.replaceState(null,'','#/'+h.path)}
@@ -1158,11 +1239,11 @@ async function route(){
   $('sub').hidden=!n[2].length;$('sub').innerHTML=n[2].map(([k,l])=>`<a href="#/${a}/${k}"${a+'/'+k===act?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const on=$('sub').querySelector('[aria-current]');if(on)$('sub').scrollLeft=on.offsetLeft-60;
   $('share').hidden=fatal;
-  listN=divN=40;window.scrollTo(0,0);
+  listN=divN=40;const wo=cur.key+(cur.arg||'');if(wo!==letzte)window.scrollTo(0,0);letzte=wo;
   if(fatal&&a!=='wissen'){$('view').innerHTML='';return}
-  if(wantCat(v)&&!CAT){
+  if(wantCat(v,h.arg)){
     $('view').innerHTML='<p class="msg">Lade Aktien …</p>';
-    try{await needCat()}catch(e){if(my!==tok)return;if(v.cat===true){$('view').innerHTML='<div class="alert"><b>Die Aktiendaten sind gerade nicht verfügbar.</b><br>Entweder läuft die tägliche Aktualisierung zum ersten Mal, oder es gibt eine kurze Störung. Bitte versuche es später noch einmal.</div>';return}}
+    try{await(v.cat===true?needCat():needRefs(v.cat==='wert'?['a:'+h.arg]:refsOf(v)))}catch(e){if(my!==tok)return;if(v.cat===true||v.cat==='wert'){$('view').innerHTML='<div class="alert"><b>Die Aktiendaten sind gerade nicht verfügbar.</b><br>Entweder läuft die tägliche Aktualisierung zum ersten Mal, oder es gibt eine kurze Störung. Bitte versuche es später noch einmal.</div>';return}}
     if(my!==tok)return;
   }
   $('view').innerHTML=v.html(h.arg);await run();
@@ -1184,13 +1265,14 @@ async function openPick(path,max){
 function listPick(){
   const s=$('pick-q').value.trim().toLowerCase(),c=getP(PK.path),on=r=>PK.max?c.includes(r):c===r;
   const row=(r,n,x)=>`<button type="button" class="pk" data-ref="${esc(r)}" aria-pressed="${on(r)}"><span>${esc(n)}<small>${esc(x)}</small></span><span class="ok">${on(r)?'✓':''}</span></button>`;
-  const M=META.filter(m=>(PK.fx||m.group!=='Währungen')&&(!s||m.name.toLowerCase().includes(s))),W=CAT?CAT.w:[];
+  const M=META.filter(m=>(PK.fx||m.group!=='Währungen')&&(!s||m.name.toLowerCase().includes(s))),W=CAT?CAT.alle:[];
   let h=s?'':groups().filter(g=>M.some(m=>m.group===g)).map(g=>`<p class="grp">${esc(g)}</p>`+M.filter(m=>m.group===g).map(m=>row('m:'+m.id,m.name,g)).join('')).join('');
-  if(s)h=M.map(m=>row('m:'+m.id,m.name,m.group)).join('')+W.filter(e=>hit(e,s)).slice(0,40).map(e=>row('a:'+e.s,e.n,e.s+' · '+sekName(e)+' · 10 Jahre Daten')).join('')||'<p class="msg" style="margin-top:12px">Nichts gefunden.</p>';
-  else if(W.length)h+='<p class="grp">Weitere ETFs (10 Jahre Daten)</p>'+W.filter(e=>e.k==='E').map(e=>row('a:'+e.s,e.n,e.ind||'')).join('')+'<p class="hint">Einzelne Aktien findest du über die Suche oben.</p>';
+  if(s)h=M.map(m=>row('m:'+m.id,m.name,m.group)).join('')+finde(W,s).slice(0,40).map(e=>row('a:'+e.s,e.n,e.s+' · '+sekName(e)+' · 10 Jahre Daten')).join('')||'<p class="msg" style="margin-top:12px">Nichts gefunden.</p>';
+  if(s&&CAT&&!CAT.voll)h='<p class="msg" style="margin-top:10px">Lade die große Auswahl …</p>'+h;
+  else if(!s&&W.length)h+='<p class="grp">Bekannte ETFs (10 Jahre Daten)</p>'+CAT.w.filter(e=>e.k==='E').map(e=>row('a:'+e.s,e.n,e.ind||'')).join('')+'<p class="hint">Tausende weitere Aktien und ETFs findest du über die Suche oben.</p>';
   $('pick-l').innerHTML=h;
 }
-$('pick-q').oninput=listPick;
+$('pick-q').oninput=()=>{listPick();if($('pick-q').value.trim().length>1&&CAT&&!CAT.voll)needAll().then(()=>{if($('pick').open)listPick()},()=>{})};
 $('pick-l').onclick=e=>{
   const b=e.target.closest('[data-ref]');if(!b)return;const r=b.dataset.ref;
   if(PK.max){
@@ -1214,7 +1296,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-close]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.close!==undefined){b.closest('dialog').close();return}
   if(d.g!==undefined){e.preventDefault();const g=GLOSS.find(x=>x[0]===d.g);if(g){$('info-t').textContent=g[2];$('info-p').textContent=g[3];$('info').showModal()}return}
-  if(d.set){setP(d.set,d.v);if(d.set==='spar.mode'){sanitize();saveS();route();return}if(d.set==='list.typ')listN=40;b.parentNode.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change();return}
+  if(d.set){setP(d.set,d.v);if(d.set==='spar.mode'||d.set==='list.typ'){sanitize();saveS();route();return}b.parentNode.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change();return}
   if(d.tog){S[d.tog]=!S[d.tog];b.setAttribute('aria-pressed',String(S[d.tog]));change();return}
   if(d.star){const i=S.watch.indexOf(d.star);if(i>=0)S.watch.splice(i,1);else if(S.watch.length>=60)return toast('Die Liste ist voll (60 Werte).');else S.watch.push(d.star);saveS();document.querySelectorAll('[data-star]').forEach(x=>x.setAttribute('aria-pressed',String(S.watch.includes(x.dataset.star))));toast(i>=0?'Von der Beobachtungsliste entfernt':'Auf der Beobachtungsliste');if(cur.key==='start')run();return}
   if(d.pick){openPick(d.pick,d.max);return}
@@ -1254,6 +1336,13 @@ addEventListener('hashchange',route);
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(redraw,80)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);
 
+// Bleibt die App im Hintergrund offen, holt sie beim Zurückkehren neue Daten
+let geladen=Date.now();
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||Date.now()-geladen<6e5)return;geladen=Date.now();
+  try{const n=await get('index.json',true);if(n.updated!==(IDX&&IDX.updated)){saveS();location.reload()}}catch(e){}
+});
+
 // ---------- Start ----------
 async function init(){
   loadS();
@@ -1261,7 +1350,7 @@ async function init(){
     IDX=await get('index.json',true);META=IDX.series||[];
     if(!META.length||!META[0].d)throw Object.assign(new Error('alt'),{alt:true});
     const c={};for(const m of META)c[m.d]=(c[m.d]||0)+1;ASOF=Date.parse(Object.entries(c).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0][0]);
-    $('datatag').textContent='Stand '+fmtDay(ASOF);
+    $('datatag').textContent='Börsenschluss '+fmtDay(ASOF).slice(0,6);$('datatag').title='Letzter Handelstag: '+fmtDay(ASOF);
     if(Date.now()-ASOF>6*DAY){$('stale').hidden=false;$('stale').innerHTML='<b>Achtung, die Daten sind nicht mehr aktuell.</b> Der letzte Stand ist vom '+fmtDay(ASOF)+'. Die automatische Aktualisierung scheint zu stehen.'}
   }catch(e){
     fatal=true;META=[];$('datatag').textContent='Keine Daten';$('fatal').hidden=false;

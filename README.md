@@ -16,5 +16,11 @@ Actions → Daten aktualisieren → Run workflow
 - Änderung in DAX, MDAX, Euro Stoxx 50 oder SMI: Zeile in `FIRMEN` anpassen (S&P 500, Nasdaq 100 und Dow Jones kommen automatisch von Wikipedia)
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
+## Auswahl
+- Hauptwerte: alle Aktien aus DAX, MDAX, Euro Stoxx 50, SMI, S&P 500, Nasdaq 100, Dow Jones und einige bekannte ETFs
+- Weitere Werte: mehrere Tausend Aktien weltweit und alle ETFs an Xetra. Die Liste erneuert sich wöchentlich von selbst.
+- Reicht die Zeit eines Laufs nicht, kommen die ältesten Werte beim nächsten Lauf zuerst dran.
+- `data/protokoll.txt` zeigt, was beim letzten Lauf geklappt hat und was nicht
+
 ## Quellen
-Yahoo Finance (Kurse, Dividenden), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia und Wikidata (Stammdaten), OpenFIGI (Prüfung der Kennnummern)
+Yahoo Finance (Kurse, Dividenden, Börsenwert), FRED, EZB und Coinbase (Ersatz und Wechselkurse), Wikipedia (Indexlisten), FinanceDatabase von Jeroen Bouma (Auswahl, MIT-Lizenz), Deutsche Börse (ISIN und WKN), SEC (Aktienzahl)

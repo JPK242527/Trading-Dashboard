@@ -3,16 +3,20 @@
 1. Märkte (Indizes, ETFs, Rohstoffe, Krypto, Währungen)      ->  data/<id>.csv
    Quelle: Yahoo Finance. Fällt Yahoo aus, ergänzen FRED (US-Notenbank),
    EZB und Coinbase die fehlenden Tage, soweit sie den Markt führen.
-2. Wechselkurse der EZB für die Umrechnung in Euro           ->  data/fx.csv
-3. Aktien und ETFs: Übersicht mit Sektor, ISIN, Dividende    ->  data/aktien.json
-   und je Wert Kursverlauf und Dividendenliste               ->  data/aktien/<Symbol>.json
-4. data/index.json sagt der Seite, was es gibt.
+2. Wechselkurse der EZB für die Umrechnung in Euro           ->  data/fx.csv, data/fx2.csv
+3. Hauptwerte: Aktien der großen Indizes, bekannte ETFs      ->  data/aktien.json
+4. Weitere Aktien weltweit und alle ETFs an Xetra            ->  data/weitere.json
+   Liste: FinanceDatabase (MIT-Lizenz), ISIN und WKN: Deutsche Börse
+   Je Wert Kursverlauf und Dividenden                        ->  data/aktien/<Symbol>.json
+5. data/index.json sagt der Seite, was es gibt, data/protokoll.txt enthält das Protokoll.
 
 Nur Python-Standardbibliothek, keine Installation nötig.
 Neue Märkte: Zeile in MARKETS ergänzen. Neue Aktien: Zeile in FIRMEN ergänzen.
 """
+import bz2
 import csv
 import datetime as dt
+import gzip
 import io
 import json
 import pathlib
@@ -25,6 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
@@ -67,6 +72,10 @@ MARKETS = [
     ("Krypto", "btc", "Bitcoin", "BTC-USD", "USD", "na"),
     ("Krypto", "eth", "Ethereum", "ETH-USD", "USD", "na"),
     ("Krypto", "sol", "Solana", "SOL-USD", "USD", "na"),
+    ("Krypto", "xrp", "XRP", "XRP-USD", "USD", "na"),
+    ("Krypto", "bnb", "BNB", "BNB-USD", "USD", "na"),
+    ("Krypto", "doge", "Dogecoin", "DOGE-USD", "USD", "na"),
+    ("Krypto", "ada", "Cardano", "ADA-USD", "USD", "na"),
     ("Währungen", "eurusd", "Euro / US-Dollar", "EURUSD=X", "", "na"),
     ("Währungen", "usdjpy", "US-Dollar / Yen", "USDJPY=X", "", "na"),
     ("Währungen", "eurchf", "Euro / Franken", "EURCHF=X", "", "na"),
@@ -80,9 +89,10 @@ TOTAL_RETURN_SYMBOL = {"spx": "^SP500TR", "ndx": "^XNDX", "dji": "^DJITR"}
 
 # Ersatzquellen, falls Yahoo ausfällt
 FRED = {"spx": "SP500", "dji": "DJIA", "ndx": "NASDAQ100", "ixic": "NASDAQCOM"}
-COINBASE = {"btc": "BTC-USD", "eth": "ETH-USD", "sol": "SOL-USD"}
+COINBASE = {"btc": "BTC-USD", "eth": "ETH-USD", "sol": "SOL-USD", "xrp": "XRP-USD", "doge": "DOGE-USD", "ada": "ADA-USD"}
 EZB = {"eurusd": ("USD", None), "eurchf": ("CHF", None), "usdjpy": ("JPY", "USD")}
 FX = ["USD", "GBP", "CHF", "JPY", "HKD"]
+FX2 = ["SEK", "NOK", "DKK", "PLN", "CAD", "AUD", "KRW", "SGD"]  # nur für einzelne Aktien, ab 2015
 
 INDEXNAMEN = {
     "dax": "DAX 40", "mdax": "MDAX", "sx5e": "Euro Stoxx 50", "smi": "SMI",
@@ -270,24 +280,6 @@ IQQH.DE|iShares Global Clean Energy|IE00B1XNHC34|A0MW0M|Themen|Unternehmen aus d
 4GLD.DE|Xetra-Gold (kein ETF, sondern Gold-Wertpapier)|DE000A0S9GB0|A0S9GB|Gold|Schuldverschreibung, die mit Gold hinterlegt ist|T
 """
 
-# WKN-Vorschläge für US-Werte. Sie werden NUR angezeigt, wenn OpenFIGI bestätigt,
-# dass die WKN wirklich zu diesem Kürzel gehört.
-US_WKN = """
-AAPL 865985 MSFT 870747 AMZN 906866 NVDA 918422 GOOGL A14Y6F GOOG A14Y6H META A1JWVX TSLA A1CX3T
-BRK-B A0YJQ2 JPM 850628 V A0NC7B MA A0F602 JNJ 853260 WMT 860853 PG 852062 XOM 852549 CVX 852552
-KO 850663 PEP 851995 MCD 856958 DIS 855686 NFLX 552484 INTC 855681 AMD 863186 CSCO 878841 IBM 851399
-ORCL 871460 CRM A0B87V ADBE 871981 PYPL A14R7U NKE 866993 BA 850471 CAT 850598 MMM 851745 PFE 852009
-MRK A0YD8Q ABBV A1J84E LLY 858560 BAC 858388 GS 920332 MS 885836 C A1H92V WFC 857949 T A0HL9Z
-VZ 868402 HD 866953 COST 888351 UNH 869561 QCOM 883121 TXN 852654 AVGO A2JG9Z SBUX 884437 F 502391
-GM A1C9CM PLTR A2QA4J UBER A2PHHG ABNB A2QG35 COIN A2QP7J MU 869020 AMAT 865177 SPGI A2AHZ7
-AXP 850226 MO 200417 PM A0NDBJ MDT A14M2J TMO 857209 ABT 850103 HON 870153 LMT 894648 RTX A2PZ0R
-GILD 885823 AMGN 867900 BMY 850501 UPS 929198 FDX 912029 BKNG A2JEXP NOW A1JX4P INTU 886053 ISRG 888024
-O 899744 CMCSA 157484 CVS 859034 DE 850866 DUK A1J0EV EBAY 916529 EMR 850981 GD 851143 GIS 853862
-HPQ A142VP KHC A14TU4 KMB 855178 LIN A3D7VW LOW 859545 MAR 913070 MET 934623 MDLZ A1J4U0 MRNA A2N9D9
-NEE A1CZ4H NEM 853823 PANW A1JZ0Q REGN 881535 SO 852523 TGT 856243 TMUS A1T7LU UNP 858144 USB 917523
-VRTX 882807 WM 893579 ZTS A1KBYX ACN A0YAQA ADI 862485 ADP 850347 BLK A40PW4 CL 850667 COP 575302
-""".split()
-
 # Nasdaq-100-Werte, die nicht im S&P 500 sind: Symbol | Name | Sektor | Branche
 NASDAQ_EXTRA = """
 ALNY|Alnylam Pharmaceuticals|GES|Biotechnologie
@@ -456,6 +448,9 @@ Wireless Telecommunication Services=Mobilfunk
 # ---------------------------------------------------------------------------
 # Netzwerk
 # ---------------------------------------------------------------------------
+BREMSE = {"bis": 0.0, "zahl": 0}
+
+
 def http(url, data=None, headers=None, tries=3, timeout=40):
     last = None
     for attempt in range(tries):
@@ -466,16 +461,27 @@ def http(url, data=None, headers=None, tries=3, timeout=40):
                 headers={
                     "User-Agent": UA if "yahoo" in url else UA_OFFEN,
                     "Accept": "*/*",
+                    "Accept-Encoding": "gzip",
                     **(headers or {}),
                 },
             )
+            if "yahoo" in url:
+                warte = BREMSE["bis"] - time.time()
+                if warte > 0:
+                    time.sleep(warte)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                raw = r.read()
+                return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403, 404):
                 raise
             last = e
-            time.sleep((8 if e.code == 429 else 2) * (attempt + 1))
+            if e.code == 429 and "yahoo" in url:  # zu viele Anfragen: alle warten gemeinsam
+                if time.time() >= BREMSE["bis"]:
+                    BREMSE["zahl"] += 1
+                    BREMSE["bis"] = time.time() + 30
+            else:
+                time.sleep((8 if e.code == 429 else 2) * (attempt + 1))
         except Exception as e:  # Netzwerkfehler
             last = e
             time.sleep(2 * (attempt + 1))
@@ -599,7 +605,56 @@ def zeilen(res):
             if (v > 0.3 and n > 0.3) or (v < -0.3 and n < -0.3):
                 continue
         gut.append(r)
-    return gut
+    return mit_schlusskurs(res, gut, zone)
+
+
+def mit_schlusskurs(res, rows, zone):
+    """Letzten Handelstag richtigstellen (nur Aktien, ETFs und Indizes).
+
+    Nachts fehlt bei europäischen Werten oft der letzte Tag in der Kursliste. Der Schlusskurs
+    steht dann trotzdem in den Kopfdaten. Umgekehrt ist ein laufender Handelstag noch kein Schlusskurs.
+    """
+    meta = res.get("meta", {})
+    if not rows or meta.get("instrumentType") not in ("EQUITY", "ETF", "INDEX", "MUTUALFUND"):
+        return rows
+    sitzung = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    offen = None
+    if sitzung.get("start") and sitzung["start"] <= time.time() < sitzung.get("end", 0):
+        offen = tag(sitzung["start"], zone)
+        res["offen"] = offen
+        while len(rows) > 1 and rows[-1][0] >= offen:
+            rows = rows[:-1]
+    preis, zeit = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if preis and zeit:
+        d, (ld, _, lc, la) = tag(zeit, zone), rows[-1]
+        if d > ld and d != offen and abs(preis / lc - 1) < 0.4:
+            rows = rows + [(d, lc, preis, preis * la / lc if la else None)]
+    return rows
+
+
+def luecken_fuellen(rows, alt, offen=None):
+    """Tage, die Yahoo heute auslässt, aber schon einmal geliefert hat, bleiben erhalten."""
+    if not rows or not alt:
+        return rows
+    neu = {r[0]: r for r in rows}
+    letzte = alt[-60:]
+    abw = [abs(neu[r[0]][2] / r[2] - 1) for r in letzte if r[0] in neu]
+    if len(abw) < 5 or statistics.median(abw) > 0.005:
+        return rows  # zum Beispiel nach einem Aktiensplit
+    for d, o, c, _ in letzte:
+        if d not in neu and d > rows[0][0] and not (offen and d >= offen):
+            davor = max((r for r in rows if r[0] < d), key=lambda r: r[0])
+            neu[d] = (d, o, c, c * davor[3] / davor[2] if davor[3] else None)
+    return [neu[d] for d in sorted(neu)]
+
+
+KALENDER = []  # Handelstage des DAX, um Lücken bei deutschen Werten zu erkennen
+
+
+def tagesveraenderung_pruefen(eintrag, davor):
+    """Fehlen dazwischen Handelstage, wäre die Veränderung zum Vortag falsch."""
+    if sum(davor < d <= eintrag["d"] for d in KALENDER) > 1:
+        eintrag["d1"] = None
 
 
 def lies_csv(path):
@@ -694,7 +749,7 @@ def ezb_kurse():
             text = z.read(z.namelist()[0]).decode("utf-8")
             for r in csv.DictReader(io.StringIO(text)):
                 kurse = {}
-                for w in FX:
+                for w in FX + FX2:
                     try:
                         kurse[w] = float((r.get(w) or "").strip())
                     except ValueError:
@@ -787,9 +842,13 @@ def do_market(m):
     alt = lies_csv(path)
     quelle, rows, mit_adj = "Yahoo Finance", None, False
     try:
-        rows = zeilen(yahoo(symbol, FIRST_DAY))
+        res = yahoo(symbol, FIRST_DAY)
+        rows = zeilen(res)
         if len(rows) < 100:
             raise ValueError("zu wenige Zeilen")
+        rows = luecken_fuellen(rows, alt, res.get("offen"))
+        if res.get("offen"):  # der laufende Tag zählt noch nicht als Schlusskurs
+            alt = [r for r in alt if r[0] < res["offen"]]
         # Schutz: Eine verkürzte oder ältere Lieferung darf die gute Datei nicht überschreiben
         if alt and (len(rows) < 0.95 * len(alt) or rows[-1][0] < alt[-1][0]):
             raise ValueError(
@@ -830,9 +889,12 @@ def do_market(m):
         mit_adj = any(r[3] for r in alt)
     else:
         return None
+    kz = kennzahlen(rows)
+    if symbol.endswith(".DE"):
+        kz["davor"] = rows[-2][0]
     return {
         "id": sid, "name": name, "group": gruppe, "file": f"{sid}.csv", "cur": cur,
-        "ret": ret, "adj": mit_adj, "src": quelle, "from": rows[0][0], **kennzahlen(rows),
+        "ret": ret, "adj": mit_adj, "src": quelle, "from": rows[0][0], **kz,
     }
 
 
@@ -847,6 +909,12 @@ def do_fx():
             w.writerow(["Date"] + FX)
             for d in sorted(kurse):
                 w.writerow([d] + [kurse[d].get(x, "") for x in FX])
+        with open(OUT / "fx2.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["Date"] + FX2)
+            for d in sorted(kurse):
+                if d >= "2015":
+                    w.writerow([d] + [kurse[d].get(x, "") for x in FX2])
         print(f"OK     Wechselkurse der EZB: {len(kurse)} Tage")
     except Exception as e:
         print("FEHLER Wechselkurse der EZB:", e, "(alte Datei bleibt)")
@@ -1042,9 +1110,6 @@ def universum(alt):
     return u
 
 
-# ---------------------------------------------------------------------------
-# ISIN und WKN
-# ---------------------------------------------------------------------------
 def isin_ok(i):
     """Prüfziffer der ISIN (Luhn-Verfahren)"""
     if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", i or ""):
@@ -1057,124 +1122,505 @@ def isin_ok(i):
     return summe % 10 == 0
 
 
-def wikidata_isins():
-    """ISIN-Kandidaten für Werte an NYSE und Nasdaq: {Symbol: {ISIN, ...}}"""
-    frage = (
-        "SELECT ?t ?i WHERE { VALUES ?b { wd:Q13677 wd:Q82059 } "
-        "?f p:P414 ?s . ?s ps:P414 ?b ; pq:P249 ?t . ?f wdt:P946 ?i . }"
-    )
-    raw = http(
-        "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(frage), timeout=90
-    )
+# ---------------------------------------------------------------------------
+# Große Auswahl: weitere Aktien weltweit und alle ETFs an Xetra
+# Quelle der Liste: FinanceDatabase (MIT-Lizenz), ISIN und WKN: Deutsche Börse
+# ---------------------------------------------------------------------------
+FD_URL = "https://raw.githubusercontent.com/JerBouma/FinanceDatabase/main/compression/"
+BOERSE = "https://www.cashmarket.deutsche-boerse.com"
+MINUTEN_WEITERE = 20  # so lange dürfen die weiteren Werte je Lauf höchstens laden
+START = time.time()
+
+LAENDER = {
+    # Land: (Kürzel, Name, Heimatbörsen in der Datenbank, kleinste Größe)
+    "Germany": ("DE", "Deutschland", ("GER",), 0), "France": ("FR", "Frankreich", ("PAR",), 2),
+    "Netherlands": ("NL", "Niederlande", ("AMS", "MIL", "PAR", "GER"), 2), "Belgium": ("BE", "Belgien", ("BRU",), 2),
+    "Italy": ("IT", "Italien", ("MIL",), 2), "Spain": ("ES", "Spanien", ("MCE",), 2),
+    "Portugal": ("PT", "Portugal", ("LIS",), 2), "Austria": ("AT", "Österreich", ("VIE",), 1),
+    "Switzerland": ("CH", "Schweiz", ("EBS",), 2), "United Kingdom": ("GB", "Großbritannien", ("LSE",), 2),
+    "Ireland": ("IE", "Irland", ("ISE", "LSE"), 2), "Sweden": ("SE", "Schweden", ("STO",), 2),
+    "Finland": ("FI", "Finnland", ("HEL",), 2), "Denmark": ("DK", "Dänemark", ("CPH",), 2),
+    "Norway": ("NO", "Norwegen", ("OSL",), 2), "Luxembourg": ("LU", "Luxemburg", ("GER", "AMS", "PAR"), 2),
+    "Greece": ("GR", "Griechenland", ("ATH",), 3), "Poland": ("PL", "Polen", ("WSE",), 3),
+    "Japan": ("JP", "Japan", ("JPX",), 4), "Hong Kong": ("HK", "Hongkong", ("HKG",), 4),
+    "China": ("CN", "China", ("HKG",), 4), "South Korea": ("KR", "Südkorea", ("KSC",), 4),
+    "Australia": ("AU", "Australien", ("ASX",), 4), "Canada": ("CA", "Kanada", ("TOR",), 3),
+    "Singapore": ("SG", "Singapur", ("SES",), 4),
+}
+LAND_NAME = {v[0]: v[1] for v in LAENDER.values()}
+LAND_US = {
+    "United States": "US", "Israel": "IL", "Taiwan": "TW", "Brazil": "BR", "India": "IN", "Argentina": "AR",
+    "Mexico": "MX", "South Africa": "ZA", "Chile": "CL", "Bermuda": "BM", "Indonesia": "ID", "Peru": "PE",
+    "Colombia": "CO", "Turkey": "TR", "Uruguay": "UY", "Monaco": "MC", "Malta": "MT", "Cyprus": "CY",
+    "Kazakhstan": "KZ", "Philippines": "PH", "Malaysia": "MY", "Thailand": "TH", "New Zealand": "NZ",
+    "Iceland": "IS", "Puerto Rico": "PR", "United Arab Emirates": "AE", "Panama": "PA", "Costa Rica": "CR",
+    **{k: v[0] for k, v in LAENDER.items()},
+}
+GROESSE = {"Mega Cap": 5, "Large Cap": 4, "Mid Cap": 3, "Small Cap": 2, "Micro Cap": 1, "Nano Cap": 0}
+US_BOERSEN = {"NMS", "NYQ", "NCM", "NGM", "ASE"}
+KEINE_AKTIE = re.compile(
+    r"\b(Acquisitions?|Units?|Warrants?|Rights?|Preferred|Pref|Notes|Debentures?|Subordinated|SPAC|Depositary Shares? Each)\b"
+    r"|\d+(\.\d+)?\s?%", re.I)
+FONDS = re.compile(
+    r"\b(Funds?|Trusts?|Municipal|Muni|ETF|ETN|Closed.End|Term|Opportunit(y|ies)|Income|Securities|VCT|Portfolio|Series)\b", re.I)
+
+BRANCHE_FD = {k.strip(): v.strip() for k, v in (z.split("=") for z in """
+Aerospace & Defense=Luftfahrt und Rüstung
+Airlines=Fluggesellschaften
+Apparel & Luxury Goods=Mode und Luxusgüter
+Auto Parts=Autozulieferer
+Automobiles=Autohersteller
+Banks=Banken
+Beverages=Getränke
+Biotechnology=Biotechnologie
+Building Materials=Baustoffe
+Building Products=Bauprodukte
+Capital Markets=Kapitalmarkt und Vermögensverwaltung
+Chemicals=Chemie
+Commercial Services=Unternehmensdienste
+Computers & Hardware=Computer und Speicher
+Conglomerates=Mischkonzerne
+Construction & Engineering=Bau und Anlagenbau
+Consumer Lending=Verbraucherkredite
+Consumer Services=Dienstleistungen
+Diversified REITs=Gemischte Immobilien
+Electric Utilities=Stromversorger
+Electrical Equipment=Elektrotechnik
+Electronic Components & Instruments=Elektronik und Messtechnik
+Entertainment=Unterhaltung
+Fixed & Integrated Telecom=Telekommunikation
+Food Products=Lebensmittel
+Freight & Logistics=Logistik
+Gas Utilities=Gasversorger
+General & Online Retail=Handel und Online-Handel
+Grocery & Drug Retail=Supermärkte und Drogerien
+Health Care Providers=Kliniken und Gesundheitsdienste
+Health Care REITs=Gesundheitsimmobilien
+Health Care Technology=Gesundheits-IT
+Hospitality & Leisure=Hotels, Restaurants und Freizeit
+Hotel REITs=Hotelimmobilien
+Household Durables=Haushaltsgeräte und Hausbau
+Household Products=Haushaltswaren
+IT Services=IT-Dienstleistungen
+Industrial Distribution & Rental=Handel und Vermietung für die Industrie
+Industrial REITs=Logistikimmobilien
+Insurance=Versicherung
+Internet Media & Services=Internetdienste
+Leisure Products=Freizeitprodukte
+Life Science Tools=Laborausrüstung
+Machinery=Maschinenbau
+Media=Medien
+Medical Devices & Supplies=Medizintechnik
+Mining & Metals=Bergbau und Metalle
+Mortgage Finance=Hypothekenfinanzierung
+Mortgage REITs=Hypotheken-Immobilien
+Multi-Utilities=Versorger
+Networking & Communications Equipment=Netzwerktechnik
+Office REITs=Büroimmobilien
+Oil, Gas & Fuels=Öl und Gas
+Oilfield Services & Equipment=Ausrüster für Öl und Gas
+Packaging=Verpackungen
+Paper & Wood Products=Papier und Holz
+Payments & Specialty Finance=Zahlungsdienste
+Personal Care=Körperpflege
+Pharmaceuticals=Pharma
+Power Producers & Renewables=Stromerzeuger und erneuerbare Energien
+Professional Services=Beratung und Dienstleistungen
+Rail & Road Transport=Bahn und Straßentransport
+Real Estate Development & Services=Immobilienentwicklung
+Residential REITs=Wohnimmobilien
+Retail REITs=Einkaufszentren
+Semiconductors & Chip Equipment=Halbleiter
+Shipping=Schifffahrt
+Software=Software
+Specialty REITs=Spezialimmobilien
+Specialty Retail=Fachhandel
+Tobacco=Tabak
+Transport Infrastructure=Verkehrsinfrastruktur
+Water Utilities=Wasserversorger
+Wholesale Distributors=Großhandel
+Wireless Telecom=Mobilfunk
+""".strip().splitlines())}
+
+# ETF-Themen: Kürzel -> Name. Die erste passende Regel zählt.
+THEMEN = {
+    "HEB": "Hebel & Short", "KRY": "Krypto", "GEL": "Geldmarkt", "ANL": "Anleihen", "ROH": "Rohstoffe & Gold",
+    "IMM": "Immobilien", "DIV": "Dividenden", "THE": "Branchen & Themen", "DEU": "Deutschland",
+    "SCH": "Schwellenländer", "ASI": "Asien & Pazifik", "USA": "USA & Nordamerika", "EUR": "Europa", "WEL": "Welt",
+    "MIX": "Mischfonds",
+    "SON": "Sonstige",
+}
+_R = lambda t: re.compile(t, re.I)
+REGELN = [
+    ("HEB", _R(r"(?<![\d.])[2-9]x\b|\(?-[1-9]x\)?|\b1x (daily )?short|leveraged|\bLevDAX|ShortDAX|daily short|short daily|\binverse\b|\bbear\b|\bshort (?!duration|term|dated|maturity|ultra|treasury|bond|eur|usd|gbp|corporate|government|credit|high)")),
+    ("KRY", _R(r"bitcoin|ether(eum)?\b|\bcrypto(?!graph)|solana|cardano|\bxrp\b|ripple|polkadot|avalanche|litecoin|dogecoin|chainlink|staking|\bbnb\b|uniswap|aave|algorand|tezos|stellar|\bsui\b|\btron\b|coinshares physical")),
+    ("GEL", _R(r"overnight|money market|\bestr\b|€str|\bsofr\b|\bsonia\b|\bcash\b(?! flow)|liquid(ity)? management|ultrashort|smart cash")),
+    ("ANL", _R(r"\bbonds?\b|treasur|gilts?\b|fixed income|corporate|govies?|government|sovereign|\bcredit\b|high yield (?!div)|aggregate|\bemb?i\b|covered|inflation|\btips\b|floating rate|fallen angel|mortgage|maturity|\brenten\b|\bbunds?\b|pfandbrief|\bclo\b|coco|\bdebt\b|convertible|eurozone gov|btp|\bat1\b|jumbo|loan")),
+    ("THE", _R(r"\bminers?\b|\bmining\b")),
+    ("ROH", _R(r"\bgold\b(?!man| miner| produc)|\bsilver\b(?! miner)|silber|platin|pallad|palad|rhodium|copper(?! miner)|kupfer|\boil\b(?! &| and)|crude|brent|\bwti\b|gasoil|gasoline|natural gas|erdgas|wheat|weizen|\bcorn\b|soy|sugar|coffee|kaffee|cocoa|cotton|cattle|hogs|commodit|rohstoff|\bmetalle?\b|precious metals|industrial metals|nickel|\bzinc|\btin\b|\blead\b etc|alumini?um|carbon (?!transition|neutral|reduc|control)|emission allowance|agriculture (eur|usd|gbp)?\s?(daily|etc)|grains|livestock|softs|petroleum|\betc\b")),
+    ("IMM", _R(r"real estate|reits?\b|property|\bepra\b|immobilien")),
+    ("DIV", _R(r"dividend|divdax|high income|equity (premium )?income|income advantage|covered call|aristocrat")),
+    ("THE", _R(r"technolog|software|semiconduct|artificial|\bai\b|robot|automat|cyber|cloud|digital|blockchain|gaming|esport|metaverse|battery|lithium|electric|mobility|autonomous|clean|solar|wind\b|hydrogen|water\b|energy|energie|nuclear|uranium|health|biotech|pharma|medic|genom|ageing|aging|defen[cs]e|aerospace|space\b|infrastruct|financ|bank|insur|industri|utilit|telecom|communic|consumer|luxury|food|agri|timber|mining|miners|producers|materials|resources|chemic|construct|auto(s|mob)|travel|leisure|media|retail|smart cit|innovat|disrupt|millennial|fintech|data cent|big data|quantum|commerce|internet|steel|rare earth|circular|sustainable energy|oil &|transport|healthy|pet |gender|megatrend|future|staples|discretionary|information")),
+    ("MIX", _R(r"lifestrategy|allocation|balanced?\b|strategic (defensive|dynamic)|altersvorsorge|\bportfolio\b|multi.?asset|lifecycle|life ?cycle")),
+    ("DEU", _R(r"\bdax\b|\bm-?dax\b|\bs-?dax\b|\btecdax\b|germany|deutschland")),
+    ("WEL", _R(r"\bworld\b|all.?world|all country|acwi|\bglobal\b|international|developed(?! europe| asia| pacific)|gerd kommer|welt\b")),
+    ("SCH", _R(r"emerging|\bem\b|china|chinese|\bcsi\b|csi ?\d|hang seng|india|nifty|chinext|brazil|mexico|korea|taiwan|turkey|south africa|indonesia|vietnam|thailand|malaysia|philippin|pakistan|saudi|kuwait|latin|bric|russia|poland|frontier|africa|egypt|chile|star 50|asean|gulf|qatar")),
+    ("ASI", _R(r"japan|nikkei|topix|pacific|\bpac\b|\basx\b|asia|australia|singapore|hong kong|new zealand")),
+    ("USA", _R(r"\busa?\b|u\.s\.|s ?& ?p ?\d|s&p midcap|s&p smallcap|nasdaq|russell|dow jones (indust|us)|\bdjia|america|canada|\btsx\b|\bnyse\b|crsp")),
+    ("EUR", _R(r"europ|euro(zone)?\b|stoxx|\bemu\b|ftse ?(100|250|mib|uk|all.share)|france|\bcac\b|italy|spain|ibex|swiss|switzerland|\bsmi\b|\bsli\b|\bspi\b|nordic|sweden|omx|netherlands|\baex\b|belgi|austria|\batx\b|portugal|greece|athex|united kingdom|\buk\b|bulgaria|croatia|romania|czech|hungary|slovak|sloven|baltic|serbia|macedonia|sofix|eastern")),
+]
+ANBIETER = [
+    ("iShares", r"^ishares"), ("Xtrackers", r"^(db )?x-?trackers"), ("Amundi", r"^amundi"), ("Lyxor", r"^lyxor|^multi units"),
+    ("Vanguard", r"^vanguard"), ("Invesco", r"^invesco|^powershares"), ("SPDR", r"^spdr|^state street"), ("UBS", r"^ubs"),
+    ("WisdomTree", r"^wisdomtree|^boost|^etfs "), ("VanEck", r"^vaneck"), ("BNP Paribas", r"^bnp"), ("HSBC", r"^hsbc"),
+    ("JPMorgan", r"^jpm|^jp ?morgan"), ("L&G", r"^l&g|^legal & general"), ("Franklin", r"^franklin"), ("Fidelity", r"^fidelity"),
+    ("Deka", r"^deka"), ("Global X", r"^global x"), ("First Trust", r"^first trust"), ("Goldman Sachs", r"^goldman"),
+    ("Ossiam", r"^ossiam"), ("HANetf", r"^hanetf"), ("PIMCO", r"^pimco"), ("Janus Henderson", r"^janus|^tabula"),
+    ("21Shares", r"^21 ?shares"), ("CoinShares", r"^coinshares"), ("ETC Group", r"^etc group|^bitwise"),
+    ("Leverage Shares", r"^leverage shares"), ("GraniteShares", r"^graniteshares"), ("VanEck", r"^van eck"),
+    ("AXA IM", r"^axa"), ("Robeco", r"^robeco"), ("ARK", r"^ark "), ("KraneShares", r"^kraneshares"),
+]
+
+
+def etf_name(n):
+    n = " ".join(n.split())
+    # "Amundi Index Solutions - Amundi Index MSCI Japan ..." -> hinterer Teil genügt
+    n = re.sub(r"^JPMorgan ETFs \(Ireland\) ICAV ?[–-] ?", "JPM ", n)
+    n = re.sub(r"^UBS ?\((Lux|Irl)\) ?(Fund Solutions( plc)?|ETF plc|ETF)? ?[–-] ?", "UBS ", n)
+    n = re.sub(r"^Amundi Index Solutions - (?!Amundi)", "Amundi ", n)
+    m = re.match(r"^(.{4,60}?) - (.{8,})$", n)
+    if m and re.match(r"(Amundi|Lyxor|Xtrackers|iShares|UBS|Invesco|SPDR|HSBC|BNP|L&G|Deka|VanEck|WisdomTree|JPM)", m.group(2)):
+        n = m.group(2)
+    n = re.sub(r"\bUCITS\s+ETF\b", "ETF", n, flags=re.I)
+    n = re.sub(r"\bUCITS\b\s*", "", n, flags=re.I)
+    return re.sub(r"\s{2,}", " ", n).strip(" -")[:90]
+
+
+def etf_thema(name, gruppe=""):
+    fest = {"Commodities": "ROH", "Fixed Income": "ANL"}.get(gruppe)
+    for k, r in REGELN:
+        if r.search(name):
+            if fest and k not in ("HEB", "KRY", "GEL", "ANL", "ROH") and not re.search(r"min(ers?|ing)\b", name, re.I):
+                return fest
+            return k
+    return {
+        "Fixed Income": "ANL", "Commodities": "ROH", "Cash": "GEL", "Real Estate": "IMM", "Equities": "SON",
+    }.get(gruppe, "THE" if gruppe and gruppe not in ("Derivatives", "Alternatives") else "SON")
+
+
+def etf_ertrag(name):
+    if re.search(r"\b(acc|accu|accum\w*|thesaur\w*|capitali[sz]ation|cap)\b|\(C\)|\b\d[CT]\b", name, re.I):
+        return "T"
+    if re.search(r"\b(dist\w*|dis|inc|aussch\w*)\b|\(D\)|\b\dD\b", name, re.I):
+        return "A"
+    return ""
+
+
+def etf_anbieter(name):
+    for n, r in ANBIETER:
+        if re.search(r, name, re.I):
+            return n
+    return ""
+
+
+def fd_lesen(datei):
+    """Liest eine Datei der FinanceDatabase (bz2-gepackte CSV) zeilenweise."""
+    csv.field_size_limit(10 ** 9)
+    raw = http(FD_URL + datei, timeout=180)
+    return csv.DictReader(io.TextIOWrapper(io.BytesIO(bz2.decompress(raw)), encoding="utf-8"))
+
+
+def boerse_liste():
+    """Amtliche Listen der Deutschen Börse: {ISIN: (WKN, Kürzel an Xetra, Art, Name)}"""
+    quellen = [
+        ("/cash-en/trading/Tradable-Instruments-Xetra/Downloads", r"/resource/blob/\d+/[0-9a-f]+/data/t7-xetr-allTradableInstruments\.csv", True),
+        ("/cash-en/trading/Tradable-Instruments-Xetra/boersefrankfurt/4085964!search", r"/resource/blob/\d+/[0-9a-f]+/data/t7-xfra-BF-allTradableInstruments\.csv", False),
+    ]
     out = {}
-    for b in json.loads(raw)["results"]["bindings"]:
-        s = b["t"]["value"].strip().upper().replace(".", "-").replace("/", "-")
-        i = b["i"]["value"].strip().upper()
-        if isin_ok(i):
-            out.setdefault(s, set()).add(i)
+    for seite, muster, xetra in quellen:
+        try:
+            m = re.search(muster, http(BOERSE + seite).decode("utf-8", "replace"))
+            if not m:
+                raise ValueError("Link zur Datei nicht gefunden")
+            text = http(BOERSE + m.group(0), timeout=180).decode("cp1252", "replace")
+            zeilen_ = text.splitlines()
+            k = next(i for i, z in enumerate(zeilen_[:12]) if "ISIN" in z and "WKN" in z)
+            kopf = [x.strip().lower() for x in next(csv.reader([zeilen_[k]], delimiter=";"))]
+            sp = {f: kopf.index(f) for f in ("isin", "wkn", "mnemonic", "instrument type", "instrument") if f in kopf}
+            n = 0
+            for z in csv.reader(zeilen_[k + 1:], delimiter=";"):
+                if len(z) <= max(sp.values()):
+                    continue
+                isin = z[sp["isin"]].strip()
+                art = z[sp["instrument type"]].strip().upper() if "instrument type" in sp else ""
+                if not isin_ok(isin) or art in ("BOND", "WAR", "WARRANT", "CERT", "FND"):
+                    continue
+                w = z[sp["wkn"]].strip().upper()
+                w = w[-6:] if len(w) >= 6 and re.fullmatch(r"[A-Z0-9]{6,9}", w) else ""
+                alt = out.get(isin)
+                if alt is None or (xetra and not alt[1]):
+                    out[isin] = (w, z[sp["mnemonic"]].strip() if xetra else "", art, z[sp["instrument"]].strip())
+                    n += 1
+            print(f"OK     Deutsche Börse, {'Xetra' if xetra else 'Frankfurt'}: {n} Wertpapiere")
+        except Exception as e:
+            print(f"FEHLER Deutsche Börse, {'Xetra' if xetra else 'Frankfurt'}: {e}")
     return out
 
 
-def openfigi(auftraege):
-    """Fragt für [(idTyp, Kennung)] die zugehörigen Kürzel ab. Ohne Schlüssel: 25 Anfragen je Minute."""
-    erg = []
-    # Laut Anleitung sind ohne Schlüssel 10 Kennungen je Anfrage erlaubt
-    for k in range(0, len(auftraege), 10):
-        teil = auftraege[k:k + 10]
-        raw = http(
-            "https://api.openfigi.com/v3/mapping",
-            data=json.dumps([{"idType": t, "idValue": v} for t, v in teil]).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        for antwort in json.loads(raw):
-            erg.append({
-                (d.get("ticker") or "").upper().replace("/", "-").replace(".", "-")
-                for d in antwort.get("data", [])
-            })
-        if k + 10 < len(auftraege):
-            time.sleep(PAUSE_FIGI)
-    return erg
+def auswahl(kern, boerse):
+    """Stellt die Liste der weiteren Werte zusammen. kern: {Symbol: ISIN} wird ausgelassen."""
+    kern_isin = {i for i in kern.values() if i}
+    stamm, W = {}, []
+    gesehen = set(kern_isin)
+    kand = []
+    for r in fd_lesen("equities.bz2"):
+        if r.get("delisted") == "True":
+            continue
+        s, isin = r["symbol"], (r["isin"] or "").strip()
+        isin = isin if isin_ok(isin) else ""
+        g = GROESSE.get(r["market_cap"], -1)
+        if s in kern:
+            stamm[s] = {"i": isin, "web": r["website"], "g": g, "l": LAND_US.get(r["country"], ""), "ort": r["city"]}
+            continue
+        land, bo, name = r["country"], r["exchange"], " ".join(r["name"].split())
+        if not name or not r["currency"] or KEINE_AKTIE.search(name):
+            continue
+        if r["industry"] in ("Capital Markets", "") and FONDS.search(name):
+            continue
+        us = bo in US_BOERSEN
+        if us:
+            if not re.fullmatch(r"[A-Z]{1,5}(-[AB])?", s) or g == 0 or (g < 2 and r["sector"] in ("Financials", "")):
+                continue
+            prio = 1 if g >= 3 else 2 if g == 2 else 3
+        else:
+            L = LAENDER.get(land)
+            if not L:
+                continue
+            nur_ffm = land == "Germany" and bo == "FRA" and g >= 1 and isin.startswith("DE")
+            if (bo not in L[2] or g < L[3]) and not nur_ffm:
+                continue
+            if bo == "TOR" and re.search(r"-P[A-Z]?\.|-UN|-DB|-WT", s):
+                continue
+            if bo == "LSE" and not re.fullmatch(r"[A-Z]{2,4}\.L", s):
+                continue
+            prio = 1 if land == "Germany" or g >= 3 else 2
+            if nur_ffm:
+                prio = 2
+        # gleiche Firma mehrfach? Heimatbörse und größerer Wert zuerst
+        # (bei China und Hongkong ist die US-Notierung bekannter)
+        zweit = us != (land in ("United States", "China", "Hong Kong"))
+        rang = (1 if land == "Germany" and bo == "FRA" else 0, 1 if zweit else 0, -g)
+        kand.append((rang, prio, s, name, isin, r, g, land))
+    kand.sort(key=lambda k: (k[0], k[2]))
+    for rang, prio, s, name, isin, r, g, land in kand:
+        if isin:
+            if isin in gesehen:
+                continue
+            gesehen.add(isin)
+        W.append({
+            "s": s, "k": "A", "n": name[:70], "i": isin, "sec": SEKTOR_US.get(r["sector"], ""),
+            "ind": BRANCHE_FD.get(r["industry"], r["industry"]), "g": g, "l": LAND_US.get(land, ""),
+            "ort": r["city"], "web": r["website"], "p": prio,
+        })
+    # ETFs: Liste der Deutschen Börse, Namen aus der Datenbank
+    etf, zeilen_ = {}, []
+    for r in fd_lesen("etfs.bz2"):
+        if r["exchange"] == "GER" and r["symbol"].endswith(".DE") and r["delisted"] != "True":
+            zeilen_.append(r)
+    zeilen_.sort(key=lambda r: (r["currency"] != "EUR", r["symbol"]))
+    for r in zeilen_:
+        isin = r["isin"] if isin_ok(r["isin"]) else ""
+        if r["symbol"] in kern or (isin and (isin in gesehen or isin in etf)):
+            continue
+        etf[isin or r["symbol"]] = (r["symbol"], r["name"], r["category_group"])
+    amtlich = {i: b for i, b in boerse.items() if b[1] and b[2] in ("ETF", "ETC", "ETN")}
+    if len(amtlich) > 1500:
+        alt = len(etf)
+        etf = {i: v for i, v in etf.items() if i in amtlich}  # nicht mehr gehandelte weglassen
+        for i, b in amtlich.items():
+            if i not in etf and i not in gesehen and b[1] + ".DE" not in kern:
+                etf[i] = (b[1] + ".DE", b[3], "")
+        print(f"       ETF-Liste abgeglichen: {alt} in der Datenbank, {len(etf)} an Xetra handelbar")
+    for i, (s, name, gruppe) in etf.items():
+        n = etf_name(name)
+        th = etf_thema(name, gruppe)
+        W.append({"s": s, "k": "E", "n": n, "i": i if isin_ok(i) else "", "sec": "ETF", "th": th,
+                  "ert": etf_ertrag(name), "an": etf_anbieter(n), "p": 1})
+    return stamm, W
 
 
-PAUSE_FIGI = 2.6
+# ---------------------------------------------------------------------------
+# Börsenwert und KGV
+# ---------------------------------------------------------------------------
+GRENZEN = [50, 300, 2000, 10000, 200000]  # Mio. US-Dollar: Kleinst-, Klein-, Neben-, Mittel-, Groß-, Riesenwert
 
 
-def stammdaten(u):
-    """Ergänzt ISIN (i) und WKN (w). Was nicht geprüft werden kann, bleibt leer."""
-    path = OUT / "stammdaten.json"
+def groesse_von(mio_usd):
+    return sum(mio_usd >= g for g in GRENZEN)
+
+
+def yahoo_kennzahlen(symbole):
+    """Börsenwert, KGV und Fondsvolumen über die Kurszeilen von Yahoo. {Symbol: {...}}"""
+    jar = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+    jar.addheaders = [("User-Agent", UA), ("Accept", "*/*")]
     try:
-        cache = json.loads(path.read_text())
+        jar.open("https://fc.yahoo.com", timeout=20).read()
+    except urllib.error.HTTPError:
+        pass  # Die Seite antwortet mit 404, setzt aber das nötige Cookie
+    crumb = jar.open("https://query1.finance.yahoo.com/v1/test/getcrumb", timeout=20).read().decode()
+    if not crumb or len(crumb) > 40 or "<" in crumb:
+        raise ValueError("Yahoo gibt keinen Zugang")
+    out = {}
+    for k in range(0, len(symbole), 150):
+        url = ("https://query1.finance.yahoo.com/v7/finance/quote?symbols="
+               + urllib.parse.quote(",".join(symbole[k:k + 150])) + "&crumb=" + urllib.parse.quote(crumb))
+        for q in json.loads(jar.open(url, timeout=40).read())["quoteResponse"]["result"]:
+            out[q["symbol"]] = q
+        time.sleep(0.4)
+    return out
+
+
+def yahoo_einzeln(s):
+    """Börsenwert und KGV eines Wertes aus der Yahoo-Zeitreihe (zweiter Weg)"""
+    jetzt = int(time.time())
+    raw = http(
+        "https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
+        f"{urllib.parse.quote(s)}?symbol={urllib.parse.quote(s)}&type=trailingMarketCap%2CtrailingPeRatio"
+        f"&period1={jetzt - 40 * 86400}&period2={jetzt}", tries=2, timeout=20)
+    out = {}
+    for r in json.loads(raw)["timeseries"]["result"]:
+        for art, ziel in (("trailingMarketCap", "marketCap"), ("trailingPeRatio", "trailingPE")):
+            werte = [x for x in r.get(art) or [] if x and (x.get("reportedValue") or {}).get("raw")]
+            if werte:
+                out[ziel] = werte[-1]["reportedValue"]["raw"]
+                out["tag"] = werte[-1].get("asOfDate", "")
+                if art == "trailingMarketCap":
+                    out["currency"] = werte[-1].get("currencyCode")
+    return out
+
+
+def sec_aktienzahl():
+    """Zahl der Aktien laut Pflichtmeldungen an die US-Börsenaufsicht SEC: {Symbol: Anzahl}"""
+    kopf = {"User-Agent": "JPeaKMarkets jpk242527@users.noreply.github.com"}
+    kurz = json.loads(http("https://www.sec.gov/files/company_tickers.json", headers=kopf))
+    cik = {}
+    for z in kurz.values():
+        cik.setdefault(z["cik_str"], []).append(z["ticker"].replace(".", "-"))
+    zahl = {}
+    j, q = heute().year, (heute().month - 1) // 3 + 1
+    for _ in range(4):  # die letzten vier Quartale, das neueste gewinnt
+        try:
+            d = json.loads(http(
+                f"https://data.sec.gov/api/xbrl/frames/dei/EntityCommonStockSharesOutstanding/shares/CY{j}Q{q}I.json",
+                headers=kopf))
+            for z in d["data"]:
+                if z["cik"] in cik and str(z.get("loc", "")).startswith("US-") and z["val"] > 1000:
+                    zahl.setdefault(z["cik"], z["val"])
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+        j, q = (j - 1, 4) if q == 1 else (j, q - 1)
+    # mehrere Aktiengattungen je Firma: Zahl wäre unvollständig
+    return {cik[c][0]: v for c, v in zahl.items() if len(cik[c]) == 1}
+
+
+def euro_je(cur):
+    """Wie viele Einheiten der Währung kostet ein Euro (letzter EZB-Kurs)?"""
+    if cur == "EUR":
+        return 1.0
+    try:
+        k = ezb_kurse()
+        for d in sorted(k, reverse=True)[:10]:
+            if k[d].get(cur):
+                return k[d][cur]
     except Exception:
-        cache = {}
-    stand = cache.get("_stand", "")
-    faellig = not stand or (heute() - dt.date.fromisoformat(stand)).days >= 7
-    for s, e in u.items():
-        if e.get("i"):
-            if not isin_ok(e["i"]):
-                print("HINWEIS ISIN mit falscher Prüfziffer:", s)
-                e.pop("i")
-            elif e["i"].startswith("DE000"):
-                e["w"] = e["i"][5:11]  # in deutschen ISIN steckt die WKN
-    if faellig:
-        kand = {}
+        pass
+    return None
+
+
+def boersenwerte(eintraege, alt, kern):
+    """Ergänzt me (Börsenwert oder Fondsvolumen in Mio. Euro), pe (KGV) und g (Größenklasse).
+
+    1. Weg: Yahoo-Kurszeilen für alle Werte auf einmal.
+    2. Weg: Yahoo-Zeitreihe einzeln, zuerst alle Hauptwerte, dann reihum die übrigen Aktien.
+    3. Weg: Aktienzahl der US-Börsenaufsicht mal aktueller Kurs.
+    Bleibt alles aus, wird der letzte bekannte Wert mit dem neuen Kurs fortgeschrieben.
+    """
+    try:
+        yq = yahoo_kennzahlen([e["s"] for e in eintraege])
+        print(f"OK     Börsenwerte von Yahoo: {len(yq)} Werte")
+    except Exception as e:
+        yq = {}
+        print("HINWEIS Börsenwerte von Yahoo nicht verfügbar:", e)
+    fehlt = [e for e in eintraege if e["k"] == "A" and not yq.get(e["s"], {}).get("marketCap")]
+    fehlt.sort(key=lambda e: (e["s"] not in kern, alt.get(e["s"], {}).get("md", ""), -e.get("g", -1)))
+    nachholen = [e for e in fehlt if e["s"] in kern or alt.get(e["s"], {}).get("md", "")
+                 < (heute() - dt.timedelta(days=6)).isoformat()]
+
+    def einzeln(e):
+        grenze = 30 if e["s"] in kern else 27
+        if time.time() - START > grenze * 60 or BREMSE["zahl"] > 20:
+            return e["s"], None
         try:
-            wd = wikidata_isins()
-            for s, e in u.items():
-                if not e.get("i") and s in wd:
-                    kand[s] = sorted(wd[s])
-            print(f"OK     Wikidata: ISIN für {len(kand)} US-Werte gefunden")
-        except Exception as e:
-            print("FEHLER Wikidata:", e)
-        wkn = dict(zip(US_WKN[::2], US_WKN[1::2]))
-        jobs = [(s, "ID_ISIN", i) for s, li in kand.items() for i in li
-                if cache.get(s, {}).get("i") != i]
-        for s, e in u.items():
-            w = e.get("wv") or wkn.get(s)
-            if w and not e.get("w") and cache.get(s, {}).get("w") != w:
-                jobs.append((s, "ID_WERTPAPIER", w))
-        geprueft = False
+            return e["s"], yahoo_einzeln(e["s"])
+        except Exception:
+            return e["s"], None
+
+    if nachholen:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            einz = {s: r for s, r in ex.map(einzeln, nachholen) if r and r.get("marketCap")}
+        yq.update(einz)
+        print(f"OK     Börsenwerte einzeln: {len(einz)} von {len(nachholen)}")
+    sec = {}
+    if any(e["k"] == "A" and e.get("c") == "USD" and not yq.get(e["s"], {}).get("marketCap") for e in eintraege):
         try:
-            for (s, typ, wert), kuerzel in zip(jobs, openfigi([(t, v) for _, t, v in jobs])):
-                basis = s if "." not in s else s.rsplit(".", 1)[0].split("-")[0]
-                if basis in kuerzel:
-                    cache.setdefault(s, {})["i" if typ == "ID_ISIN" else "w"] = wert
-            geprueft = True
-            print(f"OK     OpenFIGI: {len(jobs)} Kennungen geprüft")
+            sec = sec_aktienzahl()
+            print(f"OK     Aktienzahl von der SEC: {len(sec)} US-Unternehmen")
         except Exception as e:
-            print("FEHLER OpenFIGI:", e, "(WKN fehlen dann bei ausländischen Werten)")
-        if not geprueft:
-            # Ohne Gegenprobe nur eindeutige Treffer übernehmen
-            for s, li in kand.items():
-                if len(li) == 1:
-                    cache.setdefault(s, {}).setdefault("i", li[0])
-        elif kand:
-            cache["_stand"] = heute().isoformat()
-        path.write_text(json.dumps(cache, sort_keys=True))
-    for s, e in u.items():
-        c = cache.get(s, {})
-        if not e.get("i") and c.get("i"):
-            e["i"] = c["i"]
-        if not e.get("w") and c.get("w"):
-            e["w"] = c["w"]
-    a = [e for e in u.values() if e["k"] == "A"]
-    print(f"       ISIN bei {sum('i' in e for e in a)}, WKN bei {sum('w' in e for e in a)} von {len(a)} Aktien")
+            print("HINWEIS SEC nicht verfügbar:", e)
+    usd = euro_je("USD")
+    jetzt, zu_alt = heute().isoformat(), (heute() - dt.timedelta(days=120)).isoformat()
+    for e in eintraege:
+        q, me, stand = yq.get(e["s"], {}), None, jetzt
+        if e["k"] == "A" and q.get("marketCap"):
+            f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(q.get("currency"), q.get("currency")))
+            me = q["marketCap"] / 1e6 / f if f else None
+        elif e["k"] == "E" and q.get("netAssets"):
+            f = euro_je(q.get("currency"))
+            me = q["netAssets"] / 1e6 / f if f else None
+        elif e["s"] in sec and e.get("c") == "USD" and usd:
+            mio = sec[e["s"]] * e["p"] / 1e6
+            if e.get("g", -1) < 0 or abs(groesse_von(mio) - e["g"]) <= 1:  # Gegenprobe
+                me = mio / usd
+        a = alt.get(e["s"], {})
+        if me is None and a.get("me") and a.get("p") and a.get("md", "") > zu_alt:
+            me = a["me"] * e["p"] / a["p"]  # alter Wert, mit dem Kurs fortgeschrieben
+            stand = a["md"]
+        if me and me > 0:
+            e["me"] = float(f"{me:.4g}")
+            e["md"] = stand
+            if e["k"] == "A" and usd:
+                e["g"] = groesse_von(me * usd)
+        pe = q.get("trailingPE")
+        if e["k"] == "A" and pe and 0 < pe < 2000:
+            e["pe"] = round(pe, 1)
+        elif e["k"] == "A" and not q and a.get("pe") and a.get("p") and stand != jetzt:
+            e["pe"] = round(a["pe"] * e["p"] / a["p"], 1)
+        if e.get("g", 0) < 0:
+            e.pop("g")
+    a = [e for e in eintraege if e["k"] == "A"]
+    k = [e for e in a if e["s"] in kern]
+    print(f"       Börsenwert bei {sum('me' in e for e in k)} von {len(k)} Hauptwerten und "
+          f"{sum('me' in e for e in a) - sum('me' in e for e in k)} von {len(a) - len(k)} weiteren Aktien")
 
 
 # ---------------------------------------------------------------------------
-# Aktien und ETFs
+# Aktien und ETFs laden
 # ---------------------------------------------------------------------------
-def dividenden(res, rows):
-    zone = zone_von(res)
-    ev = (res.get("events") or {}).get("dividends") or {}
-    tage = {}
-    for x in ev.values():
-        if x.get("amount") and x["amount"] > 0:
-            d = tag(x["date"], zone)
-            tage[d] = tage.get(d, 0) + x["amount"]
-    liste = sorted((d, r5(a)) for d, a in tage.items())
+def dividenden(liste, rows):
     info = {}
     if not liste:
-        return liste, info
+        return info
     d2 = [dt.date.fromisoformat(d) for d, _ in liste]
     abst = [(b - a).days for a, b in zip(d2, d2[1:])][-8:]
     gap = statistics.median(abst) if abst else 365
@@ -1198,76 +1644,234 @@ def dividenden(res, rows):
     while y - 1 >= erstes and jahre.get(y) and jahre.get(y - 1) and jahre[y] >= jahre[y - 1] * 0.99:
         folge += 1
         y -= 1
-    if info.get("dy"):
+    if info.get("dy") and folge:
         info["dn"] = folge
-    return liste, info
+    return info
+
+
+def dividendenliste(res):
+    zone = zone_von(res)
+    tage = {}
+    for x in ((res.get("events") or {}).get("dividends") or {}).values():
+        if x.get("amount") and x["amount"] > 0:
+            d = tag(x["date"], zone)
+            tage[d] = tage.get(d, 0) + x["amount"]
+    return sorted((d, r5(a)) for d, a in tage.items())
+
+
+def in_pfund(res):
+    """London notiert in Pence. Kurse in Pfund umrechnen, Dividenden je nach Schreibweise."""
+    meta = res.get("meta", {})
+    if meta.get("currency") not in ("GBp", "GBX"):
+        return res
+    q = res["indicators"]["quote"][0]
+    kurs = next((c for c in reversed(q["close"]) if c), None)
+    for f in ("open", "close"):
+        q[f] = [x / 100 if x else x for x in q[f]]
+    for a in res["indicators"].get("adjclose") or []:
+        a["adjclose"] = [x / 100 if x else x for x in a["adjclose"]]
+    for x in ((res.get("events") or {}).get("dividends") or {}).values():
+        if x.get("amount") and kurs and x["amount"] / kurs >= 0.0008:  # Betrag steht in Pence
+            x["amount"] /= 100
+    if meta.get("regularMarketPrice"):
+        meta["regularMarketPrice"] /= 100
+    meta["currency"] = "GBP"
+    return res
+
+
+EPOCHE = dt.date(1970, 1, 1)
 
 
 def tagnr(d):
-    return (dt.date.fromisoformat(d) - dt.date(1970, 1, 1)).days
+    return (dt.date.fromisoformat(d) - EPOCHE).days
 
 
-def do_stock(e):
+def nr_tag(n):
+    return (EPOCHE + dt.timedelta(days=n)).isoformat()
+
+
+def reihe_packen(rows):
+    """[erster Tag, Abstände in Tagen, Schlusskurse]"""
+    t = [tagnr(r[0]) for r in rows]
+    return [t[0], [b - a for a, b in zip(t, t[1:])], [float(f"{r[2]:.5g}") for r in rows]]
+
+
+def reihe_lesen(p):
+    t, out = p[0], []
+    for k, c in enumerate(p[2]):
+        if k:
+            t += p[1][k - 1]
+        d = nr_tag(t)
+        out.append((d, c, c, None))
+    return out
+
+
+def alter_verlauf(s):
+    """(Wochenkurse, Tageskurse, Dividenden) aus der gespeicherten Datei"""
     try:
-        start = (heute() - dt.timedelta(days=3660)).isoformat()
-        try:
-            res = yahoo(e["s"], start)
-        except Exception:
-            if e["s"] not in ALTERNATIV:
-                raise
-            res = yahoo(ALTERNATIV[e["s"]], start)
-        rows = zeilen(res)
-        if len(rows) < 30:
+        d = json.loads((OUT / "aktien" / f"{s}.json").read_text())
+        if d.get("v") == 2:
+            return reihe_lesen(d["w"]), reihe_lesen(d["t"]), [(nr_tag(a), b) for a, b in d["div"]]
+        t = [(nr_tag(x), c, c, None) for x, c in zip(d["t"][0], d["t"][1])]
+        w = [(nr_tag(x), c, c, None) for x, c in zip(d["w"][0], d["w"][1])]
+        return w, t, [tuple(x) for x in d["div"]]
+    except Exception:
+        return [], [], []
+
+
+def lade_yahoo(s, start):
+    try:
+        return in_pfund(yahoo(s, start))
+    except Exception:
+        if s not in ALTERNATIV:
+            raise
+        return in_pfund(yahoo(ALTERNATIV[s], start))
+
+
+def streuung(s, n):
+    """Feste Zahl 0..n-1 je Symbol, um Arbeit gleichmäßig auf die Tage zu verteilen"""
+    return (zlib.crc32(s.encode()) + heute().toordinal()) % n
+
+
+FELDER = ("s", "k", "n", "sec", "ind", "x", "i", "w", "g", "l", "ert", "th", "an")
+
+
+def do_stock(e, kern=True):
+    try:
+        s = e["s"]
+        w_alt, t_alt, div_alt = alter_verlauf(s)
+        rows = None
+        frisch = kern or not t_alt or streuung(s, 30) == 0
+        if not frisch:
+            # Weitere Werte: nur die letzten Monate holen und an den Bestand anhängen
+            res = lade_yahoo(s, (heute() - dt.timedelta(days=130)).isoformat())
+            neu = zeilen(res)
+            bekannt = {r[0]: r[2] for r in t_alt}
+            abw = [abs(r[2] / bekannt[r[0]] - 1) for r in neu if r[0] in bekannt]
+            split = (res.get("events") or {}).get("splits")
+            if len(abw) >= 5 and statistics.median(abw) < 0.005 and not split:
+                neu = luecken_fuellen(neu, t_alt, res.get("offen"))
+                tage = [r for r in t_alt if r[0] < neu[0][0]] + neu
+                rows = [r for r in w_alt if r[0] < tage[0][0]] + tage
+                div = [x for x in div_alt if x[0] < neu[0][0]] + [x for x in dividendenliste(res) if x[0] >= neu[0][0]]
+            else:
+                frisch = True
+        if frisch:
+            res = lade_yahoo(s, (heute() - dt.timedelta(days=3660)).isoformat())
+            tage = rows = luecken_fuellen(zeilen(res), t_alt, res.get("offen"))
+            div = dividendenliste(res)
+        if len(rows) < 12:
             raise ValueError("zu wenige Daten")
         meta = res.get("meta", {})
-        div, info = dividenden(res, rows)
         k = kennzahlen(rows)
-        spark = k.pop("spark")
-        name = e["n"]
-        if name == e["s"]:
-            name = meta.get("shortName") or meta.get("longName") or name
-        eintrag = {key: e[key] for key in ("s", "k", "sec", "ind", "hq", "f", "x", "i", "w", "info", "ert") if e.get(key)}
-        eintrag.update({"n": name, "c": meta.get("currency") or "", **k, **info})
-        # Verlauf: Wochenschlusskurse über 10 Jahre, dazu das letzte Jahr täglich
-        wochen = {}
-        for d, _, c, a in rows:
-            j, w, _ = dt.date.fromisoformat(d).isocalendar()
-            wochen[(j, w)] = (d, c, a or c)
-        w = list(wochen.values())
-        t = rows[-275:]
-        with open(OUT / "aktien" / f"{e['s']}.json", "w") as f:
-            json.dump({
-                "w": [[tagnr(d) for d, _, _ in w], [r5(c) for _, c, _ in w], [r5(a) for _, _, a in w]],
-                "t": [[tagnr(d) for d, _, _, _ in t], [r5(c) for _, _, c, _ in t], [r5(a or c) for _, _, c, a in t]],
-                "div": div,
-            }, f, separators=(",", ":"))
-        eintrag["sp"] = [float(f"{v:.4g}") for v in spark[::2]]
+        for weg in ("spark", "hi", "lo"):
+            k.pop(weg)
+        if s.endswith(".DE"):
+            tagesveraenderung_pruefen(k, rows[-2][0])
+        eintrag = {f: e[f] for f in FELDER if e.get(f) not in (None, "", [])}
+        if eintrag.get("n") in (None, s):
+            eintrag["n"] = meta.get("longName") or meta.get("shortName") or s
+        elif e["k"] == "E" and not e.get("an") and not re.search(r"[a-z]", e["n"]) and meta.get("longName"):
+            # Börsenkürzel wie "AM.GL.EL.INF. DLA" durch den vollen Namen ersetzen
+            eintrag["n"] = etf_name(meta["longName"])
+            eintrag.update({"th": etf_thema(meta["longName"]), "ert": etf_ertrag(meta["longName"]), "an": etf_anbieter(eintrag["n"])})
+        eintrag["c"] = meta.get("currency") or ""
+        eintrag.update({a: b for a, b in k.items() if b is not None})
+        eintrag.update(dividenden(div, rows))
+        if e["k"] == "E" and not eintrag.get("ert") and eintrag.get("dy"):
+            eintrag["ert"] = "A"
+        # Handelsumsatz je Tag (mittlerer Wert der letzten 20 Tage, in Mio. Euro)
+        q = res["indicators"]["quote"][0]
+        ums = [a * b for a, b in zip(q["close"], q.get("volume") or []) if a and b][-20:]
+        kurs_eur = euro_je(eintrag["c"])
+        if ums and kurs_eur:
+            eintrag["u"] = float(f"{statistics.median(ums) / 1e6 / kurs_eur:.2g}")
+        if kern or frisch or streuung(s, 5) == 0 or len(div) != len(div_alt):
+            wochen = {}
+            for r in rows:
+                j, w, _ = dt.date.fromisoformat(r[0]).isocalendar()
+                wochen[(j, w)] = r
+            steck = {f: e[f] for f in ("ort", "f", "web", "info") if e.get(f)}
+            with open(OUT / "aktien" / f"{s}.json", "w") as f:
+                json.dump({
+                    "v": 2, "w": reihe_packen(list(wochen.values())), "t": reihe_packen(tage[-275:]),
+                    "div": [[tagnr(d), a] for d, a in div], "st": steck,
+                }, f, ensure_ascii=False, separators=(",", ":"))
         return eintrag
     except Exception as ex:
         return {"s": e["s"], "fehler": str(ex)[:80]}
 
 
-def do_stocks(index):
-    path = OUT / "aktien.json"
+def lies_uebersicht(name):
     try:
-        alt = {e["s"]: e for e in json.loads(path.read_text())["w"]}
+        return {e["s"]: e for e in auspacken(json.loads((OUT / name).read_text(encoding="utf-8")))}
     except Exception:
-        alt = {}
-    (OUT / "aktien").mkdir(exist_ok=True)
-    u = universum(alt)
+        return {}
+
+
+def stamm_und_auswahl(u):
+    """ISIN, WKN und die Liste der weiteren Werte. Wird wöchentlich erneuert, dazwischen aus dem Speicher."""
+    path = OUT / "universum.json"
     try:
-        stammdaten(u)
-    except Exception as e:
-        print("FEHLER Stammdaten:", e)
+        c = json.loads(path.read_text())
+    except Exception:
+        c = {}
+    alt = not c.get("stand") or (heute() - dt.date.fromisoformat(c["stand"])).days >= 7
+    if alt:
+        boerse = boerse_liste()
+        try:
+            stamm, W = auswahl({s: e.get("i", "") for s, e in u.items()}, boerse)
+            if len(W) < 2000:
+                raise ValueError(f"nur {len(W)} Werte")
+            print(f"OK     Auswahl: {sum(x['k'] == 'A' for x in W)} weitere Aktien, {sum(x['k'] == 'E' for x in W)} weitere ETFs")
+            isins = {x["i"] for x in W} | {x["i"] for x in stamm.values()} | {e.get("i") for e in u.values()}
+            wkn = {i: b[0] for i, b in boerse.items() if i in isins and b[0]} or c.get("wkn", {})
+            amtlich = [i for i in isins if i in boerse]
+            c = {"stand": heute().isoformat() if boerse else "", "stamm": stamm, "w": W, "wkn": wkn, "amtlich": len(amtlich)}
+            path.write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        except Exception as e:
+            print("FEHLER Auswahl der weiteren Werte:", e, "(alte Liste bleibt)")
+    stamm, wkn = c.get("stamm", {}), c.get("wkn", {})
+    try:  # Kennnummern aus der vorigen Version, einzeln geprüft
+        frueher = json.loads((OUT / "stammdaten.json").read_text())
+    except Exception:
+        frueher = {}
+
+    def nummern(e, vorschlag=""):
+        i, f = e.get("i") or "", frueher.get(e["s"], {})
+        if not isin_ok(i):
+            i = f.get("i") or vorschlag
+        if vorschlag and vorschlag != i and i not in wkn and vorschlag in wkn:
+            i = vorschlag  # nur die neue Nummer ist an der Börse gelistet
+        e["i"] = i
+        e["w"] = i[5:11] if i.startswith("DE000") else wkn.get(i) or (f.get("w") if f.get("i", i) == i else "") or ""
+
+    for s, e in u.items():
+        z = stamm.get(s, {})
+        nummern(e, z.get("i", ""))
+        e.setdefault("web", z.get("web", ""))
+        e.setdefault("ort", e.pop("hq", "") or z.get("ort", ""))
+        if e["k"] == "A":
+            e["g"], e["l"] = z.get("g", -1), z.get("l", "")
+        else:
+            e.update({"th": etf_thema(e["n"]), "an": etf_anbieter(e["n"])})
+    W = c.get("w", [])
+    for e in W:
+        nummern(e)
+    return W
+
+
+def do_kern(index, u, alt):
+    path = OUT / "aktien.json"
     with ThreadPoolExecutor(max_workers=6) as ex:
         erg = list(ex.map(do_stock, u.values()))
     gut = [e for e in erg if "fehler" not in e]
     schlecht = [e for e in erg if "fehler" in e]
-    print(f"Aktien und ETFs: {len(gut)} von {len(erg)} geladen")
+    print(f"Hauptwerte: {len(gut)} von {len(erg)} geladen")
     for e in schlecht[:25]:
         print("       fehlt:", e["s"], e["fehler"])
     if len(gut) < 0.6 * len(erg):
-        print("FEHLER Zu wenige Aktien geladen. Die alte Übersicht bleibt.")
+        print("FEHLER Zu wenige Werte geladen. Die alte Übersicht bleibt.")
         return path.exists()
     asof = statistics.mode(e["d"] for e in gut)
     # Einzelne Ausfälle: letzten Stand behalten, wenn er nicht zu alt ist
@@ -1276,37 +1880,149 @@ def do_stocks(index):
     gut = [e for e in gut if e["d"] >= grenze]
     gut.sort(key=lambda e: e["n"].lower())
     benutzt = {x for e in gut for x in e.get("x", [])}
-    with open(path, "w") as f:
-        json.dump({
-            "updated": index["updated"], "asof": asof,
-            "idx": [[k, v] for k, v in INDEXNAMEN.items() if k in benutzt], "w": gut,
-        }, f, ensure_ascii=False, separators=(",", ":"))
-    behalten = {e["s"] for e in gut}
-    for datei in (OUT / "aktien").glob("*.json"):
-        if datei.stem not in behalten:
-            datei.unlink()
-    return True
+    index["asof"] = asof
+    return {"updated": index["updated"], "asof": asof,
+            "idx": [[k, v] for k, v in INDEXNAMEN.items() if k in benutzt],
+            "themen": THEMEN, "w": gut}
+
+
+def do_weitere(W, alt):
+    """Weitere Aktien und ETFs. Reicht die Zeit nicht, kommen die ältesten beim nächsten Lauf zuerst dran."""
+    pfad = OUT / "ausfall.json"
+    try:
+        ausfall = json.loads(pfad.read_text())
+    except Exception:
+        ausfall = {}
+    jetzt = heute().isoformat()
+    pause = (heute() - dt.timedelta(days=30)).isoformat()
+    W = [e for e in W if not (e["s"] in ausfall and ausfall[e["s"]][0] >= 3 and ausfall[e["s"]][1] > pause)]
+    alt_grenze = (heute() - dt.timedelta(days=6)).isoformat()
+    W.sort(key=lambda e: (alt.get(e["s"], {}).get("d", "") > alt_grenze, e["p"], alt.get(e["s"], {}).get("d", ""), e["s"]))
+
+    def einer(e):
+        if time.time() - START > MINUTEN_WEITERE * 60 or BREMSE["zahl"] > 14:
+            return None
+        return do_stock(e, kern=False)
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        erg = list(ex.map(einer, W))
+    out, neu, offen, fehl = [], 0, 0, []
+    for e, r in zip(W, erg):
+        s = e["s"]
+        if r is None:
+            offen += 1
+        elif "fehler" in r:
+            fehl.append(r)
+            if "404" in r["fehler"] or "zu wenige" in r["fehler"]:  # nur echte Lücken zählen
+                ausfall[s] = [ausfall.get(s, [0, ""])[0] + 1, jetzt]
+        else:
+            neu += 1
+            ausfall.pop(s, None)
+            out.append(r)
+            continue
+        if s in alt:
+            out.append(alt[s])
+    tot = (heute() - dt.timedelta(days=45)).isoformat()
+    out = [e for e in out if e["d"] >= tot]
+    pfad.write_text(json.dumps(ausfall, separators=(",", ":")))
+    print(f"Weitere Werte: {neu} geladen, {len(fehl)} ohne Daten, {offen} für den nächsten Lauf übrig, "
+          f"{BREMSE['zahl']} Mal von Yahoo gebremst, insgesamt {len(out)} in der Übersicht")
+    gruende = {}
+    for r in fehl:
+        gruende.setdefault(re.sub(r"\d+", "#", r["fehler"])[:50], []).append(r["s"])
+    for g, l in sorted(gruende.items(), key=lambda x: -len(x[1]))[:8]:
+        print(f"       {len(l)} × {g}: {', '.join(l[:12])}")
+    out.sort(key=lambda e: e["n"].lower())
+    return out
+
+
+PACK = ["s", "k", "n", "sec", "ind", "i", "w", "g", "l", "ert", "th", "an", "c", "p", "d", "me", "md", "pe", "u",
+        "d1", "w1", "m1", "m3", "ytd", "y1", "y5", "dy", "dps", "dex", "df", "dn"]
+
+
+def packen(liste, asof):
+    """Spart rund zwei Drittel Platz: Werte als Listen, Branchen als Nummern, Datum nur bei Abweichung."""
+    branchen = sorted({e["ind"] for e in liste if e.get("ind")})
+    nr = {b: i for i, b in enumerate(branchen)}
+    zeilen_ = []
+    for e in liste:
+        z = []
+        for f in PACK:
+            v = e.get(f)
+            if f == "ind" and v:
+                v = nr[v]
+            elif f in ("d", "md") and v == asof:
+                v = 0
+            elif f in ("d1", "w1", "m1", "m3", "ytd", "y1", "y5", "dy") and v is not None:
+                v = round(v, 4)
+            z.append(v)
+        while z and z[-1] is None:
+            z.pop()
+        zeilen_.append(z)
+    return {"asof": asof, "f": PACK, "ind": branchen, "w": zeilen_}
+
+
+def auspacken(o):
+    if "f" not in o:
+        return o["w"]
+    out = []
+    for z in o["w"]:
+        e = {f: v for f, v in zip(o["f"], z) if v is not None}
+        if "ind" in e:
+            e["ind"] = o["ind"][e["ind"]]
+        for f in ("d", "md"):
+            if e.get(f) == 0:
+                e[f] = o["asof"]
+        out.append(e)
+    return out
+
+
+def schreibe(name, daten):
+    (OUT / name).write_text(json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def main():
     OUT.mkdir(exist_ok=True)
+    (OUT / "aktien").mkdir(exist_ok=True)
     fx = do_fx()
     with ThreadPoolExecutor(max_workers=5) as ex:
         series = [s for s in ex.map(do_market, MARKETS) if s]
     if not series:
         sys.exit("Keine Marktdaten verfügbar")
+    KALENDER[:] = [r[0] for r in lies_csv(OUT / "dax.csv")][-60:]
+    for x in series:
+        if x.get("davor"):
+            tagesveraenderung_pruefen(x, x.pop("davor"))
     index = {
         "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "fx": fx, "series": series,
     }
-    index["aktien"] = do_stocks(index)
-    with open(OUT / "index.json", "w") as f:
-        json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
-    alt = OUT / "movers.json"  # aus einer früheren Version, wird nicht mehr gebraucht
-    if alt.exists():
-        alt.unlink()
-    print("Fertig.")
-
+    alt_k, alt_w = lies_uebersicht("aktien.json"), lies_uebersicht("weitere.json")
+    u = universum(alt_k)
+    try:
+        W = stamm_und_auswahl(u)
+    except Exception as e:
+        print("FEHLER Stammdaten:", e)
+        W = []
+    kern = do_kern(index, u, alt_k)
+    weitere = do_weitere([e for e in W if e["s"] not in u], alt_w) if W and isinstance(kern, dict) else None
+    if isinstance(kern, dict):
+        try:
+            boersenwerte(kern["w"] + (weitere or []), {**alt_w, **alt_k}, {e["s"] for e in kern["w"]})
+        except Exception as e:
+            print("FEHLER Börsenwerte:", e)
+        schreibe("aktien.json", kern)
+        if weitere:
+            schreibe("weitere.json", packen(weitere, kern["asof"]))
+            behalten = {e["s"] for e in kern["w"]} | {e["s"] for e in weitere}
+            for datei in (OUT / "aktien").glob("*.json"):
+                if datei.stem not in behalten:
+                    datei.unlink()
+    index["aktien"] = bool(kern)
+    index["weitere"] = len(weitere) if weitere else len(alt_w)
+    index.pop("asof", None)
+    schreibe("index.json", index)
+    print(f"Fertig nach {(time.time() - START) / 60:.1f} Minuten.")
 
 class Protokoll:
     """Schreibt alle Ausgaben zusätzlich in data/protokoll.txt, damit Fehler leicht zu finden sind."""
