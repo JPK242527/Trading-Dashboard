@@ -168,7 +168,8 @@ def vortag_waehlen(symbol, tag_, kopf, eigene, tage):
         return kopf, "yahoo"
     # Rohstoffe: Springt Yahoo auf den nächsten Terminkontrakt, passt der Verlauf nicht mehr zum Kurs. Dann gilt der Vortag
     # des neuen Kontrakts, außer die Angabe ist nur ein alter Schlusskurs aus unseren Daten.
-    if symbol.endswith("=F") and not any(abs(kopf / e - 1) < 0.001 for e in eigene.values()):
+    if symbol.endswith("=F") and not any(
+            abs(kopf / e - 1) < 0.001 for t, e in eigene.items() if t < davor):
         return kopf, "kontraktwechsel"
     return fd.r5(probe), "verlauf"
 
