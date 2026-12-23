@@ -20,8 +20,8 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News u
 - Änderung in DAX, MDAX, Euro Stoxx 50 oder SMI: Zeile in `FIRMEN` anpassen (S&P 500, Nasdaq 100 und Dow Jones kommen automatisch von Wikipedia)
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
-## Steuern und Einlagensicherung
-Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
+## Steuern, Kaufnebenkosten und Einlagensicherung
+Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
 
 ## Termine
 Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMINE` und `const FREI`. Ende 2027 müssen die neuen Kalender eingetragen werden.
