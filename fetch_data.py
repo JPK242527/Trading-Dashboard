@@ -1572,7 +1572,8 @@ def yahoo_kennzahlen(symbole):
 
 
 YAHOO_ARTEN = ("trailingMarketCap", "quarterlyMarketCap", "trailingPeRatio", "quarterlyPeRatio",
-               "quarterlyOrdinarySharesNumber", "annualOrdinarySharesNumber")
+               "quarterlyOrdinarySharesNumber", "annualOrdinarySharesNumber",
+               "trailingNetIncomeCommonStockholders", "annualNetIncomeCommonStockholders")
 PROBEN = []  # erste Antworten ohne brauchbaren Inhalt, für das Protokoll
 
 
@@ -1586,7 +1587,7 @@ def yahoo_einzeln(s):
     out = {}
     for r in (json.loads(raw).get("timeseries") or {}).get("result") or []:
         for art in YAHOO_ARTEN:
-            ziel = "me" if "MarketCap" in art else "pe" if "PeRatio" in art else "n"
+            ziel = "me" if "MarketCap" in art else "pe" if "PeRatio" in art else "ni" if "NetIncome" in art else "n"
             for x in r.get(art) or []:
                 wert = ((x or {}).get("reportedValue") or {}).get("raw")
                 if wert and x.get("asOfDate", "") > out.get(ziel, ("", 0))[0]:
@@ -1596,7 +1597,7 @@ def yahoo_einzeln(s):
         if r.get("shares_out") and r.get("timestamp"):
             t, n = max(zip(r["timestamp"], r["shares_out"]))
             out["n"] = (tag(t), n, None)
-    if not out and len(PROBEN) < 4:
+    if not any(f in out for f in ("me", "n", "pe")) and len(PROBEN) < 4:
         PROBEN.append(f"{s}: {raw[:260].decode('utf-8', 'replace')}")
     return out
 
@@ -1674,8 +1675,9 @@ def kurs_am(verlauf, tag_):
 
 
 def passt_zur_klasse(e, mio_usd):
-    """Gegenprobe mit der Größenklasse der Datenbank: höchstens eine Klasse Abstand"""
-    return e.get("g", -1) < 0 or abs(groesse_von(mio_usd) - e["g"]) <= 1
+    """Gegenprobe mit der Größenklasse der Datenbank: höchstens Faktor 2 außerhalb ihrer Grenzen"""
+    k = e.get("g", -1)
+    return k < 0 or ([0] + GRENZEN)[k] / 2 <= mio_usd <= (GRENZEN + [math.inf])[k] * 2
 
 
 def wert_aus_yahoo(e, y, usd):
@@ -1712,6 +1714,60 @@ def wert_aus_yahoo(e, y, usd):
             if e.get("c") == "GBP" and pe > 150:  # Pence und Pfund vermischt
                 pe = None
     return me or aus_zahl, pe
+
+
+RECHTSFORM = set("inc incorporated corp corporation plc ab publ sa se ag nv bv asa as oyj ltd limited co company the spa kgaa "
+                 "aktiengesellschaft vorzugsaktie stammaktie group holding holdings depositary shares und and".split())
+
+
+def firmenname(n):
+    """Die ersten beiden Namensteile ohne Rechtsform, um Aktiengattungen derselben Firma zu erkennen"""
+    w = re.sub(r"[^a-z0-9äöüß ]", "", re.sub(r"[/,&]", " ", n.lower())).split()
+    w = [x for x in w if x not in RECHTSFORM and len(x) > 1] or w
+    return tuple(w[:2])
+
+
+def gattungen_angleichen(aktien, klasse):
+    """Mehrere Aktiensorten einer Firma: Es gilt der Börsenwert der Hauptsorte.
+
+    Hauptsorte ist, was zur Größenklasse der Datenbank passt, bei Gleichstand die meistgehandelte Sorte.
+
+    Die Quellen nennen für jede Sorte die Aktienzahl der ganzen Firma. Mit dem Kurs einer Vorzugs- oder
+    Kleinaktie malgenommen käme sonst ein falscher Wert heraus.
+    """
+    def fest(e):  # Vorzugspapiere mit festem Rückzahlungsbetrag
+        return "-PREF." in e["s"] or (e["s"].endswith(".AX") and len(e["s"]) > 6)
+
+    def rang(e):
+        k = klasse.get(e["s"], -1)
+        return not fest(e), "me" in e, -abs(e.get("g", -1) - k) if k >= 0 else 0, e.get("u") or 0
+
+    gruppen = {}
+    for e in aktien:
+        boerse = e["s"].rsplit(".", 1)[1] if "." in e["s"] else ""
+        gruppen.setdefault((boerse, firmenname(e["n"])), []).append(e)
+    n = 0
+    for (boerse, _), g in gruppen.items():
+        haupt = max(g, key=rang)
+        for e in g:
+            if e is haupt or not haupt.get("me"):
+                if fest(e):  # die Firma selbst ist nicht in der Auswahl
+                    for f in ("me", "md", "pe"):
+                        e.pop(f, None)
+                continue
+            if e.get("me"):
+                gleich = abs((e["me"] / e["p"]) / (haupt["me"] / haupt["p"]) - 1) < 0.01  # gleiche Aktienzahl
+            else:  # an der Gegenprobe gescheitert, aber laut Datenbank gleich groß
+                gleich = klasse.get(e["s"], -1) == klasse.get(haupt["s"], -2)
+            if fest(e) or (gleich and abs(e.get("me", 0) / haupt["me"] - 1) > 0.002):
+                e["me"], e["md"] = haupt["me"], haupt["md"]
+                if haupt.get("g") is not None:
+                    e["g"] = haupt["g"]
+                e.pop("pe", None)
+                if haupt.get("pe"):
+                    e["pe"] = haupt["pe"]
+                n += 1
+    return n
 
 
 def boersenwerte(eintraege, alt, kern):
@@ -1760,13 +1816,13 @@ def boersenwerte(eintraege, alt, kern):
             fehler[str(ex_)[:60]] = fehler.get(str(ex_)[:60], 0) + 1
             return e["s"], None
 
-    einz = {}
+    einz, gewinn, klasse = {}, {}, {e["s"]: e.get("g", -1) for e in eintraege}
     if nachholen:
         with ThreadPoolExecutor(max_workers=8) as ex:
             einz = {s: r for s, r in ex.map(einzeln, nachholen) if r is not None}
-        zahl = {f: sum(f in r for r in einz.values()) for f in ("me", "n", "pe")}
+        zahl = {f: sum(f in r for r in einz.values()) for f in ("me", "n", "pe", "ni")}
         print(f"{'OK    ' if zahl['me'] + zahl['n'] else 'HINWEIS'} Kennzahlen einzeln: {len(nachholen)} gefragt, "
-              f"{zahl['me']} × Börsenwert, {zahl['n']} × Aktienzahl, {zahl['pe']} × KGV")
+              f"{zahl['me']} × Börsenwert, {zahl['n']} × Aktienzahl, {zahl['pe']} × KGV, {zahl['ni']} × Gewinn")
         tage = sorted(r["me"][0] for r in einz.values() if "me" in r)
         if tage:
             print(f"       Stichtage der Börsenwerte: {tage[0]} bis {tage[-1]}, Mitte {tage[len(tage) // 2]}")
@@ -1804,6 +1860,8 @@ def boersenwerte(eintraege, alt, kern):
         if me is None and a.get("me") and a.get("p") and a.get("md", "") > zu_alt:
             me = a["me"] * e["p"] / a["p"]  # alter Wert, mit dem Kurs fortgeschrieben
             stand = a["md"]
+            if e["k"] == "A" and not passt_zur_klasse(e, me * usd):
+                me = None
         if me and me > 0:
             e["me"] = float(f"{me:.4g}")
             e["md"] = stand
@@ -1811,10 +1869,25 @@ def boersenwerte(eintraege, alt, kern):
                 e["g"] = groesse_von(me * usd)
         if e["k"] == "A" and pe is None and y is None and not q and a.get("pe") and a.get("p"):
             pe = a["pe"] * e["p"] / a["p"]
-        if e["k"] == "A" and pe and 0 < pe < 2000:
+        if e["k"] == "A" and pe and 1 <= pe <= 1000:
             e["pe"] = round(pe, 1)
+        if y and "ni" in y and e.get("me"):
+            f = euro_je({"GBp": "GBP", "GBX": "GBP"}.get(y["ni"][2], y["ni"][2])) if y["ni"][2] else None
+            if f:
+                gewinn[e["s"]] = y["ni"][1] / 1e6 / f
         if e.get("g", 0) < 0:
             e.pop("g")
+    # Vor allem halbjährlich berichtende Firmen in Europa haben bei Yahoo kein KGV. Dann selbst rechnen:
+    # Börsenwert geteilt durch den letzten Jahresgewinn. Nur wenn die Rechnung sonst zu Yahoos KGV passt.
+    probe = [abs(e["me"] / gewinn[e["s"]] / e["pe"] - 1) for e in eintraege if gewinn.get(e["s"], 0) > 0 and e.get("pe")]
+    if len(probe) > 50:
+        mitte, n = statistics.median(probe), 0
+        for e in eintraege:
+            if mitte < 0.08 and "pe" not in e and gewinn.get(e["s"], 0) > 0 and 1 <= e["me"] / gewinn[e["s"]] <= 1000:
+                e["pe"] = round(e["me"] / gewinn[e["s"]], 1)
+                n += 1
+        print(f"       KGV selbst gerechnet: {n} Mal (Gegenprobe an {len(probe)} Werten: Abweichung in der Mitte {mitte * 100:.1f} %)")
+    print(f"       Aktiengattungen angeglichen: {gattungen_angleichen([e for e in eintraege if e['k'] == 'A'], klasse)}")
     if len(abw) > 20:
         print(f"       Gegenprobe US-Börsenwerte mit Yahoo: mittlere Abweichung {statistics.median(abw) * 100:.1f} %, "
               f"über 15 % bei {sum(x > 0.15 for x in abw)} von {len(abw)}")
