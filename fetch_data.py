@@ -740,6 +740,54 @@ def vortag_nachholen(s, res, rows):
     return sorted(rows + [(fehlt, c, kurs, kurs * a / c if a else None)], key=lambda r: r[0])
 
 
+def tagesverlauf(symbol):
+    """Kurse der letzten fünf Handelstage in Schritten von 15 Minuten: {Tag: (erster, letzter)}"""
+    res = json.loads(http(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}"
+                          "?range=5d&interval=15m&includePrePost=false", tries=2, timeout=20))["chart"]["result"][0]
+    zone, q, tage = zone_von(res), res["indicators"]["quote"][0], {}
+    for t, o, c in zip(res.get("timestamp") or [], q["open"], q["close"]):
+        if c:
+            d = tag(t, zone)
+            tage[d] = (tage[d][0] if d in tage else o or c, c)
+    return tage
+
+
+def fehltage_nachholen(symbol, rows, offen=None):
+    """Märkte: Fehlt in den letzten Tagen ein Werktag, wird er aus dem Tagesverlauf ergänzt.
+
+    An Feiertagen gibt es keinen Verlauf, dann bleibt die Lücke zu Recht.
+    Ergebnis: (Kursliste, ist die Veränderung zum Vortag gesichert?)
+    """
+    if len(rows) < 10 or symbol.endswith(("=F", "=X", "-USD")):
+        return rows, True
+    da, ende = {r[0]: r for r in rows[-15:]}, dt.date.fromisoformat(offen or rows[-1][0])
+    werktage = [d.isoformat() for d in (ende - dt.timedelta(days=i) for i in range(1, 7)) if d.weekday() < 5]
+    leer = [d for d in werktage if d not in da]
+    if not leer:
+        return rows, True
+    vor = [d for d in werktage if d < rows[-1][0]]
+    unsicher = bool(vor) and vor[0] in leer
+    try:
+        verlauf = tagesverlauf(symbol)
+    except Exception:
+        return rows, not unsicher
+    # Der Verlauf zählt nur, wenn er an den bekannten Tagen zum Schlusskurs passt
+    abw = [abs(verlauf[d][1] / r[2] - 1) for d, r in da.items() if d in verlauf and d != ende.isoformat()]
+    if rows[-1][0] not in verlauf or (abw and statistics.median(abw) > 0.004):
+        return rows, not unsicher
+    neu = []
+    for d in leer:
+        davor = [r for r in rows[-15:] if r[0] < d]
+        if d in verlauf and davor and abs(verlauf[d][1] / davor[-1][2] - 1) < 0.15:
+            o, c = verlauf[d]
+            neu.append((d, r5(o), r5(c), r5(c) * davor[-1][3] / davor[-1][2] if davor[-1][3] else None))
+    if neu:
+        print(f"       {symbol}: fehlende Tage aus dem Verlauf ergänzt: {', '.join(sorted(r[0] for r in neu))}")
+    # Ein unglaubwürdiger Wert wird nicht übernommen, die Veränderung zum Vortag ist dann aber auch nicht gesichert
+    offen_geblieben = unsicher and vor[0] in verlauf and vor[0] not in [r[0] for r in neu]
+    return sorted(rows + neu, key=lambda r: r[0]), not offen_geblieben
+
+
 # ---------------------------------------------------------------------------
 # Drei Läufe am Tag: vormittags Asien, abends Europa, nachts der Rest
 # ---------------------------------------------------------------------------
@@ -962,13 +1010,14 @@ def do_market(m):
     gruppe, sid, name, symbol, cur, ret = m
     path = OUT / f"{sid}.csv"
     alt = lies_csv(path)
-    quelle, rows, mit_adj = "Yahoo Finance", None, False
+    quelle, rows, mit_adj, gesichert = "Yahoo Finance", None, False, True
     try:
         res = yahoo(symbol, FIRST_DAY)
         rows = zeilen(res)
         if len(rows) < 100:
             raise ValueError("zu wenige Zeilen")
         rows = vortag_nachholen(symbol, res, luecken_fuellen(rows, alt, res.get("offen")))
+        rows, gesichert = fehltage_nachholen(symbol, rows, res.get("offen"))
         if res.get("offen"):  # der laufende Tag zählt noch nicht als Schlusskurs
             alt = [r for r in alt if r[0] < res["offen"]]
         # Schutz: Eine verkürzte oder ältere Lieferung darf die gute Datei nicht überschreiben
@@ -1014,6 +1063,8 @@ def do_market(m):
     kz = kennzahlen(rows)
     if quelle == "Yahoo Finance" and eroeffnung(res, kz["d"]):
         kz["o"] = eroeffnung(res, kz["d"])
+    if not gesichert:  # vielleicht fehlt der Tag davor: lieber keine Angabe als eine falsche
+        kz["d1"] = None
     if symbol.endswith(".DE"):
         kz["davor"] = rows[-2][0]
     return {
@@ -1963,6 +2014,14 @@ def dividenden(liste, rows):
         summe = sum(a for d, a in liste[-n:] if d > ab)
         info["dps"] = r5(summe)
         info["dy"] = round(summe / rows[-1][2], 5)
+        # Wurde zuletzt deutlich mehr gezahlt als in den drei Jahren davor? Dann steckt oft eine einmalige Zahlung darin.
+        frueher = []
+        for k in (1, 2, 3):
+            s = sum(a for x, (_, a) in zip(d2, liste) if 365 * k - 15 <= (d2[-1] - x).days < 365 * (k + 1) - 15)
+            if s > 0:
+                frueher.append(s)
+        if len(frueher) >= 2 and info["dy"] >= 0.02 and summe >= 1.7 * statistics.median(frueher):
+            info["dh"] = 1
     # Wie viele volle Kalenderjahre in Folge wurde die Dividende nicht gesenkt?
     jahre = {}
     for d, a in liste:
@@ -2387,7 +2446,7 @@ def do_weitere(W, alt):
 
 
 PACK = ["s", "k", "n", "sec", "ind", "i", "w", "g", "l", "ert", "th", "an", "c", "p", "o", "d", "me", "md", "pe", "u",
-        "d1", "w1", "m1", "m3", "ytd", "y1", "y5", "dy", "dps", "dex", "df", "dn"]
+        "d1", "w1", "m1", "m3", "ytd", "y1", "y5", "dy", "dps", "dex", "df", "dn", "dh"]
 
 
 def packen(liste, asof):
