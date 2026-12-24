@@ -260,6 +260,48 @@ details>summary{cursor:pointer;font-size:14.5px;font-weight:600}
 .law h3{font-size:14.5px;margin:14px 0 4px}
 .law p,.law li{font-size:14px;margin:4px 0;max-width:75ch}
 .law ul{padding-left:18px;margin:4px 0}
+/* Finanz-ABC */
+.kneu{border-color:var(--ac)}
+.kneu p{margin:0 0 10px;line-height:1.5}
+.kneu .kp{margin:0 0 12px}
+.keur{font-size:14px;line-height:1.5;margin:10px 0 0!important;padding:9px 11px;border-radius:10px;background:var(--bg)}
+.keur:empty{display:none}
+.kp{height:8px;border-radius:99px;background:var(--bd);overflow:hidden}
+.kp i{display:block;height:100%;border-radius:99px;background:var(--pos)}
+.kl a{padding:5px 0}
+.kn{width:28px;height:28px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:650;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
+.kn.ok{background:var(--pos);border-color:var(--pos);color:var(--card)}
+.kkopf{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mu);margin:0 0 8px}
+.kkopf a{white-space:nowrap}
+.kkopf span{text-align:right}
+.ktext p,.kmerk p:last-child{font-size:16px;line-height:1.6;margin:0 0 12px;max-width:68ch}
+.ktext p:last-child,.kmerk p:last-child{margin-bottom:0}
+.kmerk{border-left:4px solid var(--pos)}
+.kfrage{font-size:16px;line-height:1.5;margin:0 0 10px}
+.kant{display:grid;gap:8px}
+.kant button{text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;font-size:15px;line-height:1.35}
+.kant button:disabled{cursor:default;color:var(--mu)}
+.kant .ja:disabled{border:2px solid var(--pos);color:var(--tx);font-weight:600}
+.kant .nein:disabled{border:2px solid var(--neg);color:var(--tx)}
+.kerkl{font-size:15px;line-height:1.5;margin:12px 0 0;max-width:68ch}
+.knav{margin:0 0 14px}
+.knav .p{flex:1;justify-content:center;text-align:center}
+.kb{display:grid;gap:9px}
+.kb div{display:grid;grid-template-columns:minmax(84px,30%) minmax(0,1fr) auto;gap:9px;align-items:center;font-size:14px}
+.kb i{height:18px;border-radius:0 5px 5px 0;background:var(--s1)}
+.kb i.gut{background:var(--pos)}
+.kb i.rot{background:var(--neg)}
+.kb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ktab td,.ktab th{text-align:left!important;white-space:normal}
+.kr{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:420px}
+.kr i{aspect-ratio:1;border-radius:3px;background:var(--bd)}
+.kr i.an{background:var(--s2)}
+.kskala{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px}
+.kskala i{flex:1;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--neg),var(--s4),var(--pos))}
+.kskala small{display:block;font-weight:400;color:var(--mu);font-size:12.5px}
+.kwarn{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px}
+.kwarn li{display:flex;gap:10px;align-items:center}
+.kwarn li::before{content:"!";flex:none;width:24px;height:24px;border-radius:99px;display:grid;place-items:center;font-weight:700;background:var(--neg);color:var(--card)}
 footer{font-size:12.5px;color:var(--mu);margin-top:18px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:30;width:max-content;max-width:90vw}
 </style>
@@ -337,6 +379,7 @@ const DEF=()=>({
   bk:{art:'rate',preis:350000,land:'NW',nk:2,mk:3.57,ek:80000,amt:300000,mon:1500,til:2,sond:0,bind:10,z:4,za:4},
   kk:{art:'rueck',amt:100,von:2000,jahre:20,inf:2},
   av:{wer:'selbst',geb:1998,alter:67,mon:100,part:150,k:[],kb:18,rend:5,ko:1,inf:2,st:0},
+  kurs:{ok:[],aus:false},
   own:{on:false,ent:[{t:'sma',n:100,m:200,x:40,d:1},{t:'rsi',n:14,m:200,x:40,d:-1}],exit:'tage',tage:20,aus:[{t:'rsi',n:14,m:200,x:60,d:1}]}
 });
 let S=DEF();
@@ -359,7 +402,7 @@ const AVD={s1:360,p1:.5,max:1800,p2:.25,kind:300,bonus:200,alter:25,min:120,ehe:
 function sanitize(){
   const D=DEF(),y=new Date().getFullYear(),pid=PERIODS.map(p=>p[0]),tf=TFS.map(t=>t[0]);
   for(const k in D)if(typeof S[k]!==typeof D[k]||Array.isArray(S[k])!==Array.isArray(D[k])||S[k]===null)S[k]=D[k];
-  for(const k of ['news','kal','crash','sai','rol','list','top','div','sek','ein','spar','pf','bt','own','zs','zu','fg','bk','kk','av'])S[k]=Object.assign(D[k],S[k]);
+  for(const k of ['news','kal','crash','sai','rol','list','top','div','sek','ein','spar','pf','bt','own','zs','zu','fg','bk','kk','av','kurs'])S[k]=Object.assign(D[k],S[k]);
   const refs=(a,n,d)=>{a=(Array.isArray(a)?a:[]).filter(okRef).filter((v,i,l)=>l.indexOf(v)===i).slice(0,n);return a.length?a:d};
   const yr=v=>v==='max'||(/^\d{4}$/.test(v)&&+v>1970&&+v<=y)?String(v):'2010';
   S.kal={b:['','top','eu','am','as',...BOERSEN.map(b=>b[0])].includes(S.kal.b)?S.kal.b:''};
@@ -380,6 +423,7 @@ function sanitize(){
   const f=S.fg;S.fg={art:oneOf(f.art,['fest','tag'],'fest'),amt:clamp(f.amt,0,1e8,10000),rate:clamp(f.rate,0,1e6,100),m:oneOf(+f.m,[3,6,12,18,24,36,48,60,84,120],12),jahre:ra(f.jahre,1,40,5),z:zi(f.z,0,15,2.5),za:zi(f.za,0,15,2.5),tz:zi(f.tz,0,15,1.5),ta:zi(f.ta,0,15,1.5),inf:zi(f.inf,-2,15,2),ia:zi(f.ia,-2,15,2),frei:clamp(f.frei,0,2000,1000)};
   const b=S.bk;S.bk={art:oneOf(b.art,['rate','kauf','summe'],'rate'),preis:clamp(b.preis,1000,1e8,350000),land:oneOf(b.land,GREST.map(x=>x[0]),'NW'),nk:zi(b.nk,0,10,2),mk:zi(b.mk,0,10,3.57),ek:clamp(b.ek,0,1e8,80000),amt:clamp(b.amt,1000,1e8,300000),mon:clamp(b.mon,50,1e5,1500),til:zi(b.til,.5,20,2),sond:clamp(b.sond,0,1e7,0),bind:oneOf(+b.bind,[5,10,15,20,30],10),z:zi(b.z,0,15,4),za:zi(b.za,0,15,4)};
   S.kk={art:oneOf(S.kk.art,['rueck','vor'],'rueck'),amt:clamp(S.kk.amt,1,1e9,100),von:ra(S.kk.von,1991,y,2000),jahre:ra(S.kk.jahre,1,60,20),inf:zi(S.kk.inf,-2,15,2)};
+  S.kurs={ok:(Array.isArray(S.kurs.ok)?S.kurs.ok:[]).filter((x,i,a)=>KL.some(l=>l.id===x)&&a.indexOf(x)===i),aus:S.kurs.aus===true};
   const v=S.av;S.av={wer:oneOf(v.wer,['selbst','ehe'],'selbst'),geb:ra(v.geb,AVD.jb-AVD.bis+1,AVD.jb-15,1998),alter:oneOf(+v.alter,[65,66,67,68,69,70],67),mon:zi(v.mon,1,AVD.ein/12,100),part:zi(v.part,0,AVD.ein/12,150),k:(Array.isArray(v.k)?v.k:[]).slice(0,6).map(x=>ra(x,AVD.jb-26,AVD.jb+20,AVD.jb-3)),kb:oneOf(+v.kb,[18,21,25],18),rend:zi(v.rend,-5,15,5),ko:zi(v.ko,0,5,1),inf:zi(v.inf,-2,15,2),st:oneOf(+v.st,[0,20,25,30,35,42],0)};
   let r=(Array.isArray(S.pf.rows)?S.pf.rows:[]).filter(x=>x&&okRef(x.r)).slice(0,6).map(x=>({r:x.r,w:clamp(x.w,0,100,0)}));
   S.pf={rows:r.length?r:DEF().pf.rows,from:yr(S.pf.from),reb:oneOf(S.pf.reb,['j','q','n'],'j'),amt:clamp(S.pf.amt,1,1e9,10000)};
@@ -838,6 +882,17 @@ const DISC='<p class="disc">Nur Information, keine Anlageberatung. Vergangene Er
 // ---------- Lexikon ----------
 // [Schlüssel, Kapitel, Begriff, Erklärung]
 const GLOSS=[
+['giro','Bank im Alltag','Girokonto und IBAN','Das Konto für den Alltag: Gehalt kommt dort an, Miete und Einkäufe gehen davon weg. Die IBAN ist die weltweit einmalige Nummer des Kontos. In Deutschland beginnt sie mit DE und hat 22 Stellen.'],
+['ueberw','Bank im Alltag','Überweisung und Dauerauftrag','Mit einer Überweisung schickt man Geld auf ein anderes Konto. Normal dauert das höchstens einen Bankarbeitstag, als Echtzeitüberweisung nur Sekunden. Zurückholen lässt sie sich kaum. Ein Dauerauftrag ist eine Überweisung, die sich von selbst wiederholt, zum Beispiel für die Miete.'],
+['lastschr','Bank im Alltag','Lastschrift','Hier holt sich der Empfänger das Geld selbst vom Konto, weil man es ihm vorher erlaubt hat. Man kann sie acht Wochen lang ohne Begründung zurückgeben. Wurde sie nie erlaubt, sind es 13 Monate.'],
+['karten','Bank im Alltag','Girocard, Debitkarte und Kreditkarte','Bei Girocard und Debitkarte wird das Geld sofort oder nach wenigen Tagen vom Konto abgebucht. Bei einer echten Kreditkarte sammelt die Bank alle Käufe und bucht sie meist einmal im Monat ab. Verlorene Karten sperrt der Sperr-Notruf unter 116 116, bei einigen Banken nur die Bank selbst.'],
+['pintan','Bank im Alltag','PIN und TAN','Die PIN ist die Geheimzahl für Karte oder Online-Banking. Die TAN ist ein Code, der nur für einen einzigen Auftrag gilt, wie eine Unterschrift. Keine Bank fragt am Telefon, per Mail oder Nachricht danach.'],
+['dispo','Bank im Alltag','Dispo','Der Betrag, um den man sein Girokonto überziehen darf. Er ist sofort da, kostet aber meist besonders hohe Zinsen. Für längere Zeit ist ein Ratenkredit in der Regel günstiger.'],
+['ratenk','Bank im Alltag','Ratenkredit','Ein Kredit mit festem Betrag, festen Monatsraten und festem Ende. Zum Vergleichen eignet sich der effektive Jahreszins, weil er die meisten Kosten enthält.'],
+['schufa','Bank im Alltag','Schufa','Eine private Firma, die speichert, ob Menschen ihre Rechnungen und Kredite bezahlen. Daraus berechnet sie einen Score, seit März 2026 zwischen 100 und 999. Höher ist besser. Die eigenen Daten kann man kostenlos ansehen.'],
+['notgr','Bank im Alltag','Notgroschen','Geld für Notfälle, an das man sofort herankommt, zum Beispiel auf einem Tagesgeldkonto. Verbraucherzentralen nennen als Faustregel zwei bis drei Monatsgehälter netto, andere Ratgeber drei bis sechs.'],
+['freist','Bank im Alltag','Freistellungsauftrag','Damit sagt man der Bank, dass sie Zinsen und Gewinne bis zum Sparerpauschbetrag nicht versteuern soll. Ohne ihn zieht sie auch bei kleinen Beträgen Steuern ab. Man kann den Betrag auf mehrere Banken aufteilen.'],
+['phish','Bank im Alltag','Phishing','Betrug mit gefälschten Mails, Nachrichten oder Anrufen, die angeblich von Bank, Paketdienst oder Behörde kommen. Sie sollen einen dazu bringen, Geheimzahlen einzugeben oder Geld freizugeben. Im Zweifel nichts antippen und selbst bei der Bank anrufen.'],
 ['aktie','Grundlagen','Aktie','Ein kleiner Anteil an einem Unternehmen. Wer eine Aktie besitzt, ist Miteigentümer. Der Wert steigt und fällt damit, was andere für diesen Anteil zahlen wollen.'],
 ['etf','Grundlagen','ETF','Ein börsengehandelter Fonds, der meist einen Index nachbildet. Mit einem Anteil steckt man in vielen Unternehmen gleichzeitig. Auch ein ETF kann stark fallen.'],
 ['index','Grundlagen','Index','Eine Messlatte für einen Markt. Der DAX zeigt zum Beispiel, wie sich 40 große deutsche Unternehmen zusammen entwickeln. Ein Index selbst ist nicht kaufbar, aber es gibt ETFs darauf.'],
@@ -936,7 +991,7 @@ const GLOSS=[
 ['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
 ['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
 ];
-const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen in der Lasche „News“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und in der Lasche „News“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern und eigene Regeln) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen in der Lasche „News“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und in der Lasche „News“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern, eigene Regeln und dein Fortschritt im Finanz-ABC) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
 // ---------- Seiten ----------
 const V={};
 const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
@@ -949,11 +1004,12 @@ const sekName=e=>e.k==='E'?(THEMA[e.th]||e.ind||'ETF')+(e.ert==='T'?' · thesaur
 // ----- Start -----
 V['start']={
  html:()=>`<button type="button" class="sfeld" data-act="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Aktie, Rechner oder Begriff suchen</span></button>
- <section class="card kurz" id="w-kurz" hidden><p class="ct">Der Börsentag in Kürze</p><div id="w-tag"></div><p class="hint" id="w-th"></p></section>
+ <div id="w-neu"></div>
+ <section class="card kurz" id="w-kurz" hidden><p class="ct">Der Börsentag in Kürze</p><div id="w-tag"></div><p class="keur" id="w-eur"></p><p class="hint" id="w-th"></p></section>
  <div id="w-watch"></div>
  <section class="card"><p class="ct">Märkte im Überblick</p><div id="w-mkt"></div><p class="hint" id="w-date"></p><a class="btn" style="margin-top:10px" href="#/maerkte/uebersicht">Alle Märkte ansehen</a></section>
  <section class="card"><p class="ct">Aktuelles</p><ul class="li" id="w-news"></ul><a class="btn" style="margin-top:10px" href="#/news">Alle News und Termine</a></section>
- <h2 style="margin-top:18px">Neu an der Börse?</h2>
+ <h2 style="margin-top:18px">Zum Ausprobieren</h2>
  <div class="start">
   <a href="#/rechner/einmal"><b>Was wäre aus 10.000 € geworden?</b><span>Betrag, Markt und Startjahr wählen</span></a>
   <a href="#/rechner/sparplan"><b>Sparplan ausrechnen</b><span>Zum Beispiel 100 € im Monat seit 2010</span></a>
@@ -962,7 +1018,7 @@ V['start']={
   <a href="#/aktien/kacheln"><b>DAX heute</b><span>Welche Aktien heute steigen und welche fallen</span></a>
   <a href="#/aktien/suche"><b>Aktie oder ETF nachschlagen</b><span>Kurs, Börsenwert, Dividende, ISIN und WKN</span></a>
   <a href="#/maerkte/crashs"><b>Wie schlimm waren die Crashs?</b><span>Tiefe und Dauer bis zur Erholung</span></a>
-  <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Aktie bis Zinsbindung</span></a>
+  <a href="#/wissen/lexikon"><b>Begriffe einfach erklärt</b><span>${GLOSS.length} kurze Erklärungen von Girokonto bis Zinsbindung</span></a>
  </div>
  <h2>Für Erfahrene</h2>
  <div class="start">
@@ -973,8 +1029,8 @@ V['start']={
  </div>
  <p class="disc">JPeaK Markets ist zum Nachschlagen und Ausprobieren da. Die Seite gibt keine Anlageberatung und keine Empfehlungen zum Kauf oder Verkauf. Verluste bis zum Totalverlust sind möglich. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>`,
  async upd(st){
-  const worte=()=>{const t=tagInWorten(CAT);$('w-kurz').hidden=!t.length;put('w-tag',t.map(x=>'<p>'+x+'</p>').join(''));put('w-th','Automatisch aus den Kursen erstellt. Die Sätze sagen, was passiert ist, nicht warum. <a href="#/news">Mehr zum Börsentag</a>')};
-  worte();if(!CAT)needCat().then(()=>{if(!st())worte()},()=>{});
+  const worte=()=>{const t=tagInWorten(CAT);$('w-kurz').hidden=!t.length;put('w-tag',t.map(x=>'<p>'+x+'</p>').join(''));put('w-eur',inEuro());put('w-th','Automatisch aus den Kursen erstellt. Die Sätze sagen, was passiert ist, nicht warum. <a href="#/news">Mehr zum Börsentag</a>')};
+  put('w-neu',kStart());worte();if(!CAT)needCat().then(()=>{if(!st())worte()},()=>{});
   const top=['dax','spx','ndx','world','sx5e','gold','btc','eurusd'].map(metaOf).filter(Boolean);
   put('w-mkt','<ul class="li">'+top.map(mktLi).join('')+'</ul>');
   txt('w-date','Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr. '+zeitHinweis());
@@ -1982,6 +2038,125 @@ V['rechner/vorsorge']={
  }
 };
 RUEB.splice(1,0,['Altersvorsorge',[['vorsorge','Altersvorsorgedepot','Neu ab 2027: Zulagen vom Staat und was daraus werden könnte']]]);
+// ---------- Finanz-ABC: Schritt für Schritt ----------
+// Kleine Bilder aus HTML, damit jede Lektion auch ohne Kursdaten funktioniert
+const kBalken=(t0,L,h='')=>{const m=Math.max(...L.map(x=>x[1]));return`<p class="ct">${t0}</p><div class="kb">${L.map(([l,v,t,c])=>`<div><span>${l}</span><i class="${c||''}" style="width:${Math.max(3,v/m*100).toFixed(1)}%"></i><b>${t}</b></div>`).join('')}</div>${h?`<p class="hint">${h}</p>`:''}`};
+const kTafel=(t0,k,L)=>`<p class="ct">${t0}</p><table class="ktab"><tr>${k.map(x=>`<th>${x}</th>`).join('')}</tr>${L.map(z=>`<tr>${z.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join('')}</tr>`).join('')}</table>`;
+const kRaster=(t0,n,an,h)=>`<p class="ct">${t0}</p><div class="kr" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${an.includes(i)?'an':''}"></i>`).join('')}</div><p class="hint">${h}</p>`;
+// Je Lektion: p = Text, b = Bild, m = Merksatz, f = Frage [Text, Antworten, Nummer der richtigen, Erklärung], l = passende Seiten
+const KURS=[
+['Bank im Alltag','Was jeder braucht, der ein Konto hat',[
+{id:'konto',t:'Konto und Karte',k:'Wie Geld kommt und geht',s:'girokonto iban ec-karte girocard kreditkarte pin sperren verloren gestohlen',
+ p:['Ein Girokonto ist wie ein Briefkasten für dein Geld. Das Gehalt kommt dort an, Miete, Strom und Einkäufe gehen davon weg. Die Nummer deines Kontos heißt IBAN.','Mit der Girocard, früher EC-Karte, wird das Geld gleich oder nach wenigen Tagen vom Konto abgebucht. Bei einer echten Kreditkarte streckt die Bank den Betrag vor und bucht ihn meist einmal im Monat ab. Da verliert man leichter den Überblick. Steht „Debit“ auf der Karte, geht das Geld sofort vom Konto ab, auch wenn Visa oder Mastercard draufsteht.','Die PIN ist der Schlüssel zu deinem Geld. Bewahre sie nie zusammen mit der Karte auf.'],
+ b:()=>kBalken('Ein Monat auf dem Konto',[['Gehalt',2000,'+ 2.000 €','gut'],['Miete und Strom',900,'− 900 €'],['Einkäufe',600,'− 600 €'],['Bleibt übrig',500,'500 €','gut']],'Ein erfundenes Beispiel.'),
+ m:'Karte weg? Sofort sperren lassen, rund um die Uhr unter 116 116. Nicht jede Bank macht dort mit. Sieh am besten heute nach, welche Nummer für deine Karte gilt.',
+ f:['Deine Karte ist verschwunden. Was machst du zuerst?',['Ein paar Tage abwarten','Die Karte sperren lassen','Eine neue PIN bestellen'],1,'Je schneller sie gesperrt ist, desto weniger kann passieren. Wurde sie gestohlen, gehst du danach zur Polizei.'],
+ l:[['Begriffe rund ums Konto','#/wissen/lexikon']]},
+{id:'zahlen',t:'Überweisung und Lastschrift',k:'Wer schickt, wer holt ab?',s:'überweisen dauerauftrag abbuchung zurückholen zurückbuchen echtzeitüberweisung',
+ p:['Bei einer Überweisung schickst du Geld los. Bei einer Lastschrift holt es sich jemand anderes ab, weil du es ihm vorher erlaubt hast.','Eine Überweisung ist wie Bargeld aus der Hand geben. Ist sie raus, kommt das Geld meist nur zurück, wenn der Empfänger mitmacht. Eine Lastschrift kannst du dagegen acht Wochen lang ohne Begründung zurückholen, oft direkt in der Bank-App. Hast du sie nie erlaubt, hast du sogar 13 Monate Zeit. Schuldest du das Geld wirklich, musst du es natürlich trotzdem bezahlen.','Vor einer Überweisung prüft die Bank, ob Name und IBAN zusammenpassen. Kommt eine Warnung, sieh lieber noch einmal genau hin.'],
+ b:()=>kTafel('Der Unterschied auf einen Blick',['Art','Wer bewegt das Geld?','Typisch für'],[['Überweisung','Du, einmal','Rechnung'],['Dauerauftrag','Du, automatisch','Miete'],['Lastschrift','Der andere holt es ab','Strom, Handy']]),
+ m:'Eine Lastschrift lässt sich leicht zurückholen, eine Überweisung kaum.',
+ f:['Das Fitnessstudio bucht per Lastschrift zu viel ab. Was geht?',['Nichts, weg ist weg','Nur mit einem Anwalt','Ich hole sie innerhalb von acht Wochen zurück'],2,'Das geht ohne Begründung. Melde dich trotzdem beim Studio, denn der richtige Betrag muss ja bezahlt werden.'],l:[]},
+{id:'dispo',t:'Dispo und Kredit',k:'Geliehenes Geld kostet Geld',s:'dispokredit überziehen minus schulden ratenkredit ratenkauf schuldnerberatung leihen',
+ p:['Ein Kredit ist geliehenes Geld. Du zahlst es zurück und dazu Zinsen, das ist die Leihgebühr.','Der Dispo ist der bequemste Kredit: Du gibst einfach mehr aus, als auf dem Konto ist. Genau deshalb ist er tückisch, denn er gehört meist zu den teuersten. Ein Ratenkredit hat feste Raten und ein klares Ende und kostet in der Regel deutlich weniger.','Auch „Jetzt kaufen, später zahlen“ ist ein Kredit, selbst wenn es sich nicht so anfühlt.'],
+ b:()=>kBalken('Was 1.000 € kosten, ein Jahr lang geliehen',[['Dispo zu 12 %',120,'120 €','rot'],['Kredit zu 7 %',70,'70 €']],'Die Zinssätze sind nur Beispiele.'),
+ m:'Vergleiche immer den effektiven Jahreszins. Er enthält die meisten Kosten und macht Angebote vergleichbar.',
+ f:['Dein Konto ist seit Monaten 2.000 € im Minus. Was ist meist günstiger?',['Mit der Bank über einen Ratenkredit sprechen','So lassen, das regelt sich','Das Minus mit einer zweiten Karte ausgleichen'],0,'Ein dauerhafter Dispo ist fast immer die teure Lösung. Wächst dir alles über den Kopf, helfen Schuldnerberatungen, zum Beispiel von Caritas, Diakonie oder Verbraucherzentrale. Viele beraten kostenlos.'],
+ l:[['Was Kredite gerade kosten','#/zinsen/ueberblick'],['Baukredit ausrechnen','#/rechner/baukredit']]},
+{id:'schufa',t:'Die Schufa',k:'Wer sie ist und was sie weiß',s:'bonität score auskunft datenkopie kreditwürdigkeit',
+ p:['Die Schufa ist keine Behörde, sondern eine Firma. Sie sammelt Daten darüber, ob Menschen ihre Rechnungen und Kredite bezahlen. Banken, Händler und oft auch Vermieter möchten das wissen, bevor sie einen Vertrag schließen.','Daraus wird eine Zahl berechnet, der Score. Seit März 2026 reicht er von 100 bis 999, und je höher er ist, desto besser. Wie viel du verdienst oder gespart hast, weiß die Schufa nicht.','Du darfst kostenlos nachsehen, was über dich gespeichert ist: online im Schufa-Account oder mit der „Datenkopie“ per Post. Falsche Einträge müssen berichtigt werden.'],
+ b:()=>'<p class="ct">Der Schufa-Score</p><div class="kskala"><span>100<small>schlecht</small></span><i></i><span>999<small>sehr gut</small></span></div>',
+ m:'Rechnungen pünktlich zu bezahlen ist das Wichtigste. Nachsehen kostet nichts und schadet deinem Score nicht.',
+ f:['Was kostet es, die eigenen Schufa-Daten anzusehen?',['Rund 30 €','Das dürfen nur Banken','Nichts'],2,'Die Datenkopie ist gesetzlich kostenlos. Geld kostet nur eine besondere Bescheinigung, die manche Vermieter sehen wollen.'],l:[]},
+{id:'betrug',t:'Betrug erkennen',k:'Die vier Warnzeichen',s:'betrüger phishing enkeltrick whatsapp falsche polizei tan fake abzocke schockanruf bafin',
+ p:['Betrüger knacken selten die Bank. Sie bringen dich dazu, ihnen das Geld selbst zu schicken.','Am Telefon geben sie sich als Bank, als Polizei oder als Kind mit neuer Nummer aus. Deine Bank fragt dich aber nie nach PIN oder TAN. Auch die Nummer auf dem Display kann gefälscht sein.','Bei Geldanlagen locken sie mit hohen Gewinnen ohne Risiko, oft über WhatsApp-Gruppen oder mit Promis in der Werbung. Auf dem Bildschirm sieht man dann sogar Gewinne. Auszahlen lässt sich das Geld aber nicht.'],
+ b:()=>'<p class="ct">Vier Warnzeichen</p><ul class="kwarn"><li>Es muss ganz schnell gehen</li><li>Du sollst mit niemandem darüber sprechen</li><li>Jemand will PIN, TAN oder Zugriff auf dein Handy</li><li>Viel Gewinn, angeblich ohne Risiko</li></ul>',
+ m:'Auflegen, durchatmen, selbst zurückrufen, und zwar unter der Nummer, die du schon kennst. Ist es schon passiert: sofort die Bank anrufen, sperren lassen und Anzeige erstatten. Das kann jedem passieren.',
+ f:['„Hier ist Ihre Bank. Nennen Sie uns schnell die TAN, sonst ist Ihr Geld weg!“ Was tust du?',['Die TAN nennen, es eilt ja','Auflegen und die Bank selbst anrufen','Erst nach dem Namen fragen, dann die TAN nennen'],1,'Eine TAN ist wie eine Unterschrift. Wer sie hat, kann Geld von deinem Konto schicken. Eine echte Bank fragt nie danach.'],
+ l:[['Aktuelle Warnungen der Finanzaufsicht BaFin','https://www.bafin.de/DE/verbraucherinnen-verbraucher/themen-finanzprodukte/finanzbetrug-erkennen/anlagebetrug/anlagebetrug_node.html']]}
+]],
+['Geld verstehen','Warum 100 € nicht immer 100 € sind',[
+{id:'zinsen',t:'Zinsen',k:'Der Preis für geliehenes Geld',s:'zinseszins sparen tagesgeld festgeld sparbuch',
+ p:['Zinsen sind der Preis für geliehenes Geld. Legst du Geld bei der Bank an, bekommst du Zinsen. Leihst du dir welches, zahlst du sie.','Ein Beispiel: 1.000 € zu 2 % bringen nach einem Jahr 20 €. Im zweiten Jahr gibt es die 2 % auf 1.020 €, also 20,40 €. Dass auch Zinsen wieder Zinsen bringen, heißt Zinseszins. Am Anfang merkt man ihn kaum, nach vielen Jahren sehr.','An Tagesgeld kommst du jederzeit heran, dafür kann sich der Zins ändern. Bei Festgeld steht der Zins fest, dafür ist das Geld so lange gebunden.'],
+ b:()=>kBalken('So wachsen 1.000 € bei 3 % Zinsen',[['Heute',1000,'1.000 €'],['In 10 Jahren',1344,'1.344 €'],['In 20 Jahren',1806,'1.806 €'],['In 30 Jahren',2427,'2.427 €','gut']],'Jedes Jahr 3 %, vor Steuern gerechnet.'),
+ m:'Geht eine Bank pleite, sind bis zu 100.000 € pro Person und Bank gesetzlich geschützt.',
+ f:['Du legst 1.000 € zu 2 % Zinsen an. Wie viel hast du nach einem Jahr?',['1.020 €','1.002 €','1.200 €'],0,'2 % von 1.000 € sind 20 €. Steuern sind dabei noch nicht abgezogen.'],
+ l:[['Mit deinem Betrag ausrechnen','#/rechner/festgeld'],['So hoch sind die Zinsen gerade','#/zinsen/ueberblick']]},
+{id:'inflation',t:'Inflation',k:'Warum alles teurer wird',s:'preise steigen teuerung kaufkraft geldwert',dyn:true,
+ p:['Inflation heißt: Die Preise steigen, und dein Geld wird weniger wert. Die Zahl auf dem Konto bleibt gleich, aber du bekommst weniger dafür.','Ein Beispiel: Dein Wocheneinkauf kostet heute 100 €. Steigen die Preise jedes Jahr um 2 %, kostet derselbe Einkauf in 20 Jahren 149 €.','Deshalb zählt nicht nur der Zins. Bekommst du 1 % Zinsen und alles wird 2 % teurer, kannst du dir am Ende trotzdem weniger kaufen.'],
+ b:()=>kBalken('Was ein 100-€-Schein unterm Kopfkissen noch wert ist',[['Heute',100,'100 €','gut'],['In 10 Jahren',82,'82 €'],['In 20 Jahren',67,'67 €'],['In 30 Jahren',55,'55 €','rot']],'Wenn die Preise jedes Jahr um 2 % steigen.'),
+ m:'Geld einfach liegen zu lassen fühlt sich sicher an, kostet aber Kaufkraft.',
+ f:['Du bekommst 1 % Zinsen, die Preise steigen um 3 %. Was passiert?',['Ich kann mir mehr kaufen','Es bleibt alles gleich','Ich kann mir weniger kaufen'],2,'Du hast zwar 1 % mehr auf dem Konto, aber alles kostet 3 % mehr. Unterm Strich fehlen dir rund 2 %.'],
+ l:[['Was war mein Geld früher wert?','#/rechner/kaufkraft'],['Was bleibt nach der Inflation übrig?','#/zinsen/uebrig']]},
+{id:'notgroschen',t:'Der Notgroschen',k:'Geld für den Fall der Fälle',s:'rücklage reserve sparen puffer notfall',
+ p:['Die Waschmaschine ist kaputt, das Auto muss in die Werkstatt, der Job ist weg. Der Notgroschen ist Geld, das genau dafür bereitliegt. Wer ihn hat, braucht keinen teuren Dispo.','Als Faustregel nennen die Verbraucherzentralen zwei bis drei Monatsgehälter netto, andere Ratgeber drei bis sechs. Was für dich passt, hängt zum Beispiel von Kindern, Auto oder Haus ab.','Wichtig ist, dass du sofort herankommst und der Betrag nicht schwankt. Dafür nutzen viele ein Tagesgeldkonto. Und es muss nicht auf einmal gehen: Auch kleine Beträge jeden Monat führen ans Ziel.'],
+ b:()=>kBalken('Notgroschen bei 2.000 € netto im Monat',[['2 Gehälter',4000,'4.000 €'],['3 Gehälter',6000,'6.000 €'],['6 Gehälter',12000,'12.000 €']],'Die Faustregeln unterscheiden sich, such dir aus, was zu dir passt.'),
+ m:'Erst der Puffer, dann alles andere.',
+ f:['Warum gehört der Notgroschen nicht in Aktien?',['Weil das verboten ist','Weil der Kurs genau dann unten sein kann, wenn du das Geld brauchst','Weil Aktien zu wenig bringen'],1,'Notfälle richten sich nicht nach der Börse. Im schlechtesten Moment müsstest du mit Verlust verkaufen.'],
+ l:[['Tagesgeld ausrechnen','#/rechner/festgeld']]}
+]],
+['Anlegen verstehen','Was hinter Aktien und ETFs steckt',[
+{id:'aktie',t:'Was ist eine Aktie?',k:'Ein kleines Stück einer Firma',s:'aktien börse kurs dividende anteil',
+ p:['Stell dir vor, eine Bäckerei gehört 100 Leuten, jedem ein kleines Stück. So ein Stück ist eine Aktie. Läuft die Bäckerei gut, wollen viele ein Stück haben und es wird teurer. Läuft sie schlecht, wird es billiger. Geht sie pleite, ist dein Stück meist nichts mehr wert.','Gehandelt werden Aktien an der Börse, einer Art Marktplatz. Der Kurs ist der Preis, auf den sich Käufer und Verkäufer gerade einigen. Er ändert sich ständig.','Manche Firmen geben einen Teil ihres Gewinns an die Besitzer weiter. Das heißt Dividende. Versprochen ist sie nie.'],
+ b:()=>kRaster('Eine Aktie von hundert',100,[44],'Das orange Kästchen gehört dir, also 1 % der Bäckerei.'),
+ m:'Mit einer Aktie gehört dir ein Stück einer echten Firma, mit allen Chancen und Risiken.',
+ f:['Eine Firma geht pleite, und du hast Aktien von ihr. Was passiert meist?',['Die Aktien sind fast nichts oder gar nichts mehr wert','Die Bank ersetzt mir den Verlust','Ich bekomme den Kaufpreis zurück'],0,'Der gesetzliche Schutz bis 100.000 € gilt für Geld auf dem Konto, nicht für Aktien.'],
+ l:[['Die 40 DAX-Aktien ansehen','#/aktien/kacheln'],['Eine Aktie nachschlagen','#/aktien/suche']]},
+{id:'etf',t:'Was ist ein ETF?',k:'Viele Aktien in einem Korb',s:'etfs fonds index dax msci world korb streuung',
+ p:['Nur eine Aktie zu kaufen ist, als würde man alles auf ein Pferd setzen. Ein ETF ist ein Korb mit vielen Aktien auf einmal.','Dabei sucht niemand die Aktien nach Gefühl aus. Der ETF bildet einfach eine feste Liste nach, einen Index. Der DAX ist so eine Liste mit 40 großen deutschen Firmen. Im MSCI World stecken mehr als tausend Firmen aus vielen Ländern. Weil das fast von allein läuft, sind die Kosten meist niedrig.','Geht eine Firma pleite, spürst du das im Korb kaum. Fällt aber die ganze Börse, fällt auch der ETF.'],
+ b:()=>kRaster('Ein Korb mit 100 Firmen',100,[37],'Geht die orange Firma pleite, fehlt nur 1 %, wenn alle gleich groß sind.'),
+ m:'Ein ETF verteilt das Risiko auf viele Firmen. Verschwinden lässt er es nicht.',
+ f:['Die ganze Börse fällt um 20 %. Was macht ein ETF auf den MSCI World?',['Er bleibt stabil, dafür ist er ja da','Er steigt','Er fällt ungefähr mit'],2,'Der ETF macht genau das, was seine Liste macht, nach oben und nach unten.'],
+ l:[['Den MSCI World ansehen','#/maerkte/markt/world'],['Was wäre wenn? Mit echten Kursen rechnen','#/rechner/einmal']]},
+{id:'risiko',t:'Risiko und Zeit',k:'Warum Geduld so wichtig ist',s:'crash verlust schwankung anlagehorizont geduld verlieren',
+ p:['An der Börse geht es ständig auf und ab. Das ist normal. Manchmal geht es aber lange und tief bergab: Der S&amp;P 500, eine Liste mit 500 großen US-Firmen, verlor von 2007 bis 2009 mehr als die Hälfte. Erst 2013 stand er wieder so hoch wie vorher.','Wer in so einer Zeit Geld braucht, muss mit Verlust verkaufen. Wer warten konnte, hatte früher deutlich bessere Karten.','Eine Garantie ist das nicht. In Japan dauerte es nach dem Höchststand von 1989 sogar bis 2024, bis der wichtigste Index wieder so hoch stand.'],
+ b:()=>kBalken('So oft lag man am Ende im Plus',[['1 Jahr',78,'78 von 100'],['5 Jahre',74,'74 von 100'],['10 Jahre',82,'82 von 100'],['15 Jahre',100,'alle','gut']],'Mit dem S&amp;P 500, je nachdem, wie lange man wartete. Alle Startzeitpunkte seit 1999, mit Dividenden und in Euro, Stand Dezember 2026. Auch zehn Jahre konnten also mit Verlust enden.'),
+ m:'Geld, das du bald brauchst, verträgt keine Kursschwankungen.',
+ f:['In einem Jahr brauchst du dein Geld sicher für ein Auto. Was spricht gegen Aktien?',['Nichts, auf lange Sicht steigen sie ja','Der Kurs könnte genau dann unten sein','Man darf Aktien erst nach fünf Jahren verkaufen'],1,'Verkaufen kann man an jedem Börsentag. Die Frage ist nur, zu welchem Preis.'],
+ l:[['Wie schlimm waren die Crashs?','#/maerkte/crashs'],['Wie lange anlegen?','#/maerkte/haltedauer']]},
+{id:'kosten',t:'Kosten und Steuern',k:'Was vom Gewinn übrig bleibt',s:'gebühren freistellungsauftrag abgeltungsteuer sparerpauschbetrag freibetrag ter',
+ p:['Kosten sehen klein aus, wirken aber jedes Jahr. Ob ein Fonds 0,2 % oder 1,5 % im Jahr kostet, klingt fast gleich. Über 30 Jahre ist es ein riesiger Unterschied.','Auf Zinsen, Dividenden und Kursgewinne zahlt man Steuern, etwas mehr als ein Viertel davon. Bis 1.000 € im Jahr bleiben frei, bei gemeinsam veranlagten Paaren 2.000 €.','Damit die Bank das berücksichtigt, braucht sie einen Freistellungsauftrag. Den stellst du mit wenigen Klicks in der Bank-App oder am Schalter.'],
+ b:()=>kBalken('Was in 30 Jahren aus 10.000 € wird',[['Kosten 0,2 %',40817,'40.817 €','gut'],['Kosten 1,5 %',28068,'28.068 €','rot']],'Wenn die Anlage vor Kosten jedes Jahr 5 % bringt. Reines Rechenbeispiel, vor Steuern.'),
+ m:'Frag immer zwei Dinge: Was kostet der Kauf, und was kostet es jedes Jahr?',
+ f:['Du bekommst 100 € Zinsen, hast aber keinen Freistellungsauftrag gestellt. Was passiert?',['Nichts, 100 € sind ja frei','Ich muss eine Strafe zahlen','Die Bank zieht erst einmal Steuern ab'],2,'Das Geld ist nicht verloren, du kannst es über die Steuererklärung zurückholen. Einfacher ist es mit dem Freistellungsauftrag.'],
+ l:[['Zinsen mit Steuern ausrechnen','#/rechner/festgeld'],['Sparplan mit Kosten ausrechnen','#/rechner/sparplan']]}
+]]];
+const KL=KURS.flatMap(([teil,,L])=>L.map(x=>Object.assign(x,{teil}))),kOk=id=>S.kurs.ok.includes(id),kNaechste=()=>KL.find(x=>!kOk(x.id)),kNr=x=>KL.indexOf(x)+1;
+const kFertig=id=>{if(!kOk(id)){S.kurs.ok.push(id);saveS()}};
+let kAntwort=null; // gewählte Antwort der offenen Lektion: [Lektion, Nummer]
+const kLinie=()=>`<div class="kp" role="progressbar" aria-valuemin="0" aria-valuemax="${KL.length}" aria-valuenow="${S.kurs.ok.length}" aria-label="Fortschritt"><i style="width:${(S.kurs.ok.length/KL.length*100).toFixed(1)}%"></i></div>`;
+// Hinweis auf der Startseite, bis alles geschafft oder ausgeblendet ist
+function kStart(){
+  const n=kNaechste(),c=S.kurs.ok.length;if(!n||S.kurs.aus)return'';
+  return`<section class="card kneu"><p class="ct">${c?'Weiter im Finanz-ABC':'Neu hier? Fang hier an'}</p><p>${c?c+' von '+KL.length+' Lektionen geschafft. Als Nächstes: '+n.t+'.':'Vom Girokonto bis zum ETF: zwölf kurze Lektionen ohne Fachchinesisch, jede in ein bis zwei Minuten gelesen.'}</p>${c?kLinie():''}<div class="row"><a class="btn p" href="#/wissen/lektion/${n.id}">${c?'Weiter':'Los geht’s'}</a><button type="button" class="btn" data-act="kaus">Ausblenden</button></div></section>`;
+}
+// Übersetzt die Veränderung des DAX in Euro
+function inEuro(){
+  const d=metaOf('dax');if(!d||d.d1==null||!d.p)return'';const v=1000*(1+d.d1),h=istHeute(d),w=h?(d.lt&&!d.zu?'heute bis '+uhr(d.lt)+' Uhr':'heute'):'am letzten Börsentag';
+  return`<b>In Euro gedacht:</b> Aus 1.000 € im DAX ${Math.abs(v-1000)<.5?'blieben '+w+' 1.000 €':'wurden '+w+' rechnerisch '+geld(v)}. <a href="#/wissen/lektion/etf">Was ist der DAX?</a>`;
+}
+V['wissen/kurs']={
+ share:[],
+ html(){const n=kNaechste(),c=S.kurs.ok.length;return head('Schritt für Schritt','Geld und Börse von Anfang an erklärt. Du brauchst kein Vorwissen, und dumme Fragen gibt es hier nicht.')+`<section class="card"><p class="ct">${n?(c?c+' von '+KL.length+' Lektionen geschafft':'Zwölf Lektionen, jede ein bis zwei Minuten'):'Alle '+KL.length+' Lektionen geschafft, stark!'}</p>${kLinie()}${n?`<a class="btn p" style="margin-top:12px" href="#/wissen/lektion/${n.id}">${c?'Weiter mit Lektion '+kNr(n)+': '+n.t:'Mit Lektion 1 anfangen'}</a>`:'<p class="hint">Du kennst jetzt die Grundlagen. Probier als Nächstes einen Rechner aus oder schlag einen Begriff im Lexikon nach.</p><div class="row" style="margin-top:10px"><a class="btn" href="#/rechner/uebersicht">Alle Rechner</a><a class="btn" href="#/wissen/lexikon">Lexikon</a></div>'}</section>`
+  +KURS.map(([t,x,L],i)=>`<section class="card"><p class="ct">Teil ${i+1}: ${t}</p><p class="msg" style="margin-bottom:4px">${x}</p><ul class="li kl">${L.map(l=>`<li><span class="kn${kOk(l.id)?' ok':''}">${kOk(l.id)?'✓':kNr(l)}</span><a href="#/wissen/lektion/${l.id}">${l.t}<small>${l.k}</small></a><span class="mut" aria-hidden="true">›</span></li>`).join('')}</ul></section>`).join('')
+  +(c?'<button type="button" class="btn" data-act="krest" style="margin-bottom:12px">Fortschritt zurücksetzen</button>':'')+'<p class="disc">Dein Fortschritt bleibt nur auf diesem Gerät gespeichert. '+DISC.replace(/^<p class="disc">/,'')},
+ async upd(){}
+};
+V['wissen/lektion']={
+ sub:'wissen/kurs',share:[],
+ html(id){const x=KL.find(l=>l.id===id);if(!x)return'<p class="msg">Diese Lektion gibt es nicht. <a href="#/wissen/kurs">Zu allen Lektionen</a></p>';
+  const n=kNr(x),v=KL[n-2],w=KL[n],L=x.l.map(([t,h])=>`<a class="btn" href="${h}"${h[0]==='#'?'':' target="_blank" rel="noopener noreferrer"'}>${t}</a>`).join('');
+  return`<p class="kkopf"><a href="#/wissen/kurs">Alle Lektionen</a><span>${x.teil} · ${n} von ${KL.length}</span></p><h2>${x.t}</h2><section class="card ktext">${x.p.map(p=>`<p>${p}</p>`).join('')}${x.dyn?'<p id="k-dyn" hidden></p>':''}</section>
+  <section class="card">${x.b()}</section><section class="card kmerk"><p class="ct">Das nimmst du mit</p><p>${x.m}</p></section>
+  <section class="card"><p class="ct">Kurz mitgedacht</p><p class="kfrage">${x.f[0]}</p><div id="k-f"></div></section>${L?`<section class="card"><p class="ct">Mehr dazu</p><div class="row">${L}</div></section>`:''}
+  <div class="row knav">${v?`<a class="btn" href="#/wissen/lektion/${v.id}">Zurück</a>`:''}<button type="button" class="btn p" data-act="kweiter:${x.id}">${w?'Weiter: '+w.t:'Fertig'}</button></div>`+DISC},
+ async upd(st,id){const x=KL.find(l=>l.id===id);if(!x)return;if(kAntwort&&kAntwort[0]!==id)kAntwort=null;kZeig(x);
+  if(x.dyn){const Z=await getZins();if(st())return;const i=Z&&Z.r.infl,e=$('k-dyn');if(i&&e){e.textContent='Zuletzt lagen die Preise in Deutschland '+num(i.v[i.v.length-1],1)+' % höher als ein Jahr davor ('+fmtMon(i.t[i.t.length-1])+').';e.hidden=false}}}
+};
+function kZeig(x){
+  const a=kAntwort?kAntwort[1]:null,[,A,r,e]=x.f;
+  put('k-f',`<div class="kant">${A.map((t,i)=>`<button type="button" class="${a==null?'':i===r?'ja':i===a?'nein':''}" data-act="kant:${x.id}:${i}"${a==null?'':' disabled'}>${a==null?'':i===r?'✓ ':i===a?'✗ ':''}${t}</button>`).join('')}</div>${a==null?'':`<p class="kerkl" role="status"><b>${a===r?'Genau richtig.':'Nicht ganz.'}</b> ${e}</p>`}`);
+}
 // ---------- Suche über alles ----------
 // Stichwörter je Seite, damit auch Alltagsbegriffe ans Ziel führen
 const STICH={
@@ -2011,22 +2186,24 @@ const STICH={
  'strategien/backtest':'backtest handelsstrategie trading overnight momentum rsi macd regel',
  'strategien/status':'signal signale regel-status regeln einstieg ausstieg',
  'strategien/erklaert':'strategie regeln erklärung overnight golden cross turtle',
+ 'wissen/kurs':'anfänger einsteiger einstieg grundlagen anfangen lernen kurs lektionen finanzwissen neuling erklären basics abc',
  'wissen/lexikon':'begriffe fachbegriffe wörterbuch glossar bedeutung',
  'wissen/fragen':'faq erklärung einlagensicherung sicher bank freistellungsauftrag',
  'wissen/rechtliches':'impressum datenschutz haftung kontakt quellen beratung'
 };
 // Seiten, deren Menüname allein nicht verständlich wäre
-const SNAME={'news/aktuell':'News und Börsentag','maerkte/uebersicht':'Alle Märkte','maerkte/vergleich':'Märkte und Aktien vergleichen','zinsen/ueberblick':'Zinsen auf einen Blick','strategien/status':'Aktueller Stand der Regeln','strategien/erklaert':'Strategien erklärt'};
+const SNAME={'wissen/kurs':'Finanz-ABC: Schritt für Schritt','news/aktuell':'News und Börsentag','maerkte/uebersicht':'Alle Märkte','maerkte/vergleich':'Märkte und Aktien vergleichen','zinsen/ueberblick':'Zinsen auf einen Blick','strategien/status':'Aktueller Stand der Regeln','strategien/erklaert':'Strategien erklärt'};
 const FUELL=new Set('was ist sind der die das ein eine einen einer wie viel viele kostet kosten mein meine meinen fur und im in auf zu zur zum von vom den dem des heute aktuell aktuelle gerade uber mit bei ich kann man es gibt steht wo finde bitte euro eur prozent bedeutet heisst bedeuten'.split(' '));
 // Gleiche Schreibweise für ä und ae, ß und ss, groß und klein
 const gleich=s=>String(s).toLowerCase().replace(/ä|ae/g,'a').replace(/ö|oe/g,'o').replace(/ü|ue/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Gängige Kurznamen, unter denen viele suchen
-const KNAME={vw:'volkswagen',google:'alphabet',facebook:'meta platforms',instagram:'meta platforms',whatsapp:'meta platforms',youtube:'alphabet',post:'dhl','deutsche post':'dhl',daimler:'mercedes-benz',conti:'continental',coba:'commerzbank',cocacola:'coca-cola',mcdonalds:'mcdonald',sp500:'s&p 500','s&p500':'s&p 500','s und p 500':'s&p 500',eurostoxx:'euro stoxx',dow:'dow jones',btc:'bitcoin',ether:'ethereum',rohöl:'öl',dollar:'us-dollar'};
+const KNAME={'116 116':'sperren','116116':'sperren',vw:'volkswagen',google:'alphabet',facebook:'meta platforms',instagram:'meta platforms',whatsapp:'meta platforms',youtube:'alphabet',post:'dhl','deutsche post':'dhl',daimler:'mercedes-benz',conti:'continental',coba:'commerzbank',cocacola:'coca-cola',mcdonalds:'mcdonald',sp500:'s&p 500','s&p500':'s&p 500','s und p 500':'s&p 500',eurostoxx:'euro stoxx',dow:'dow jones',btc:'bitcoin',ether:'ethereum',rohöl:'öl',dollar:'us-dollar'};
 let SX=null;
 function suchIndex(){
   if(SX)return SX;const L=[],w=s=>gleich(s).split(/[^a-z0-9&+.-]+/).filter(Boolean);
   for(const [a,n,s] of NAV)s.forEach(([k,m],i)=>{const p=a+'/'+k,l=SNAME[p]||m;L.push({art:'s',t:l,x:n,h:'#/'+p,n:gleich(l),k:w((STICH[p]||'')+' '+l+(i?'':' '+n)),a:i?'':gleich(n)})});
   for(const g of GLOSS)L.push({art:'b',t:g[2],x:g[3],l:g[4],n:gleich(g[2]),k:w(g[2]+' '+g[0]),v:gleich(g[3])});
+  for(const x of KL)L.push({art:'s',t:'Lektion: '+x.t,x:'Finanz-ABC',h:'#/wissen/lektion/'+x.id,n:gleich(x.t),k:w(x.t+' '+x.s)});
   for(const [,F] of ZE)for(const [f,x] of F)L.push({art:'f',t:f,x,n:gleich(f),k:w(f),v:gleich(x)});
   return SX=L;
 }
@@ -2092,13 +2269,13 @@ function suchTippen(){
 // ---------- Navigation ----------
 const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7.500 9h5M7.500 12.500h5M7.500 16h3"/>',maerkte:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',aktien:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',zinsen:'<path d="M18.500 5.500l-13 13"/><circle cx="7.500" cy="7.500" r="2.600"/><circle cx="16.500" cy="16.500" r="2.600"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',strategien:'<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="14" cy="18" r="1.800"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
 const NAV=[['start','Start',[]],
+['wissen','Finanz-ABC',[['kurs','Schritt für Schritt'],['lexikon','Lexikon'],['fragen','Fragen und Antworten'],['rechtliches','Rechtliches']]],
 ['news','News',[['aktuell','Aktuell'],['kalender','Börsenkalender']]],
 ['maerkte','Märkte',[['uebersicht','Übersicht'],['vergleich','Vergleich'],['crashs','Crashs'],['haltedauer','Wie lange anlegen?'],['saison','Monate im Vergleich'],['korrelation','Was läuft gleich?']]],
 ['aktien','Aktien',[['suche','Aktien und ETFs suchen'],['kacheln','DAX heute'],['topflop','Top & Flop'],['dividenden','Dividenden'],['sektoren','Sektoren']]],
 ['zinsen','Zinsen',[['ueberblick','Auf einen Blick'],['uebrig','Was bleibt übrig?']]],
 ['rechner','Rechner',[['uebersicht','Alle Rechner'],['einmal','Was wäre wenn?'],['sparplan','Sparplan'],['portfolio','Portfolio-Mix'],['vorsorge','Altersvorsorgedepot'],['festgeld','Tages- und Festgeld'],['baukredit','Baukredit'],['kaufkraft','Kaufkraft']]],
-['strategien','Strategien',[['backtest','Strategien testen'],['status','Aktueller Stand'],['erklaert','Erklärt']]],
-['wissen','Wissen',[['lexikon','Lexikon'],['fragen','Fragen und Antworten'],['rechtliches','Rechtliches']]]];
+['strategien','Strategien',[['backtest','Strategien testen'],['status','Aktueller Stand'],['erklaert','Erklärt']]]];
 // Diese Seiten funktionieren auch ohne Kursdaten
 const OHNEK=k=>/^(zinsen|wissen)\b|^rechner(\/(uebersicht|vorsorge|festgeld|baukredit|kaufkraft))?$/.test(k);
 // Umgezogene Seiten: Alte Links führen weiter ans Ziel
@@ -2184,6 +2361,10 @@ const ACT={
   pfadd(){const f=META.find(m=>m.group!=='Währungen'&&!S.pf.rows.some(r=>r.r==='m:'+m.id));S.pf.rows.push({r:'m:'+f.id,w:0});change();openPick('pf.rows.'+(S.pf.rows.length-1)+'.r')},
   zk(k){S.zs.k=k;change().then(()=>$('z-c').scrollIntoView({block:'center',behavior:'smooth'}))},
   zset(p,v){setP(p,+v);change().then(()=>{const e=$('f-'+p);if(e)e.value=getP(p)})},
+  kant(id,i){kAntwort=[id,+i];kFertig(id);kZeig(KL.find(x=>x.id===id))},
+  kweiter(id){kFertig(id);const w=KL[kNr(KL.find(x=>x.id===id))];go(w?'#/wissen/lektion/'+w.id:'#/wissen/kurs')},
+  kaus(){S.kurs.aus=true;saveS();run();toast('Ausgeblendet. Du findest alles unter „Finanz-ABC“.')},
+  krest(){S.kurs.ok=[];S.kurs.aus=false;saveS();route()},
   avk(n){const a=S.av.k;while(a.length>+n)a.pop();while(a.length<+n)a.push(AVD.jb-3);sanitize();saveS();route()},
   cadd(p){getP(p).push(cond({}));change()},
   cdel(p,i){getP(p).splice(+i,1);change()}

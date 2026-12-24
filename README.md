@@ -21,7 +21,7 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News u
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
 ## Steuern, Kaufnebenkosten und Einlagensicherung
-Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Die Förderregeln für das Altersvorsorgedepot (Zulagen, Höchstbeträge, Altersgrenzen) stehen bei `const AVD`, Texte dazu im Lexikon. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
+Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Die Förderregeln für das Altersvorsorgedepot (Zulagen, Höchstbeträge, Altersgrenzen) stehen bei `const AVD`, Texte dazu im Lexikon. Die Lektionen des Finanz-ABC stehen bei `const KURS`. Bei Änderungen prüfen: Sperr-Notruf 116 116, Fristen für Lastschriften, Schufa-Score und Freibetrag. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
 
 ## Termine
 Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMINE` und `const FREI`. Ende 2027 müssen die neuen Kalender eingetragen werden.
