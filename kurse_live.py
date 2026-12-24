@@ -158,7 +158,11 @@ def vortag_waehlen(symbol, tag_, kopf, eigene, tage):
     Ergebnis: (Schlusskurs, Herkunft)
     """
     rund = gruppe_von(symbol) == "24"
-    davor = max((t for t in tage if t < tag_), default=None)
+    frueher = sorted(t for t in tage if t < tag_)
+    davor = frueher[-1] if frueher else None
+    if len(frueher) > 1 and fd.eingefroren(symbol, *map(fd.r5, tage[davor]), fd.r5(tage[frueher[-2]][1])) \
+            and davor not in eigene and abs(kopf / tage[davor][1] - 1) < 0.03:
+        return kopf, "yahoo"  # der Verlauf des Vortags ist eingefroren und taugt nicht zur Gegenprobe
     if davor is None:  # kein Verlauf: dann muss der letzte Werktag in den eigenen Daten stehen
         d = dt.date.fromisoformat(tag_) - dt.timedelta(days=1)
         while d.weekday() > 4 and not rund:
@@ -272,6 +276,12 @@ def hauptprogramm(alt, maerkte, aktien, jetzt):
     werte, weg, fehler = holen(symbole, vorher)
     woher = vortage_pruefen(werte, maerkte)
     print("Vortag:", ", ".join(f"{k} {w}" for k, w in woher.items() if w != "eigene") or "alle aus eigenen Daten")
+    for k, s in maerkte.items():  # Yahoo führt den Kurs nicht weiter: dann gilt der letzte Schlusskurs aus unseren Daten
+        for quelle, name in ((werte, s), (vorher, s)):
+            r = quelle.get(name)
+            if r and fd.eingefroren(s, r[1], r[0], r[2]):
+                del quelle[name]
+                print(f"{k}: eingefrorener Kurs nicht übernommen")
     for s, p in aktien.items():  # zum Beispiel bei einem Aktiensplit oder falschen Daten
         if s in werte and p and not 0.4 < werte[s][0] / p < 2.5:
             del werte[s]

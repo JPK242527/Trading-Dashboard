@@ -752,6 +752,21 @@ def tagesverlauf(symbol):
     return tage
 
 
+def eingefroren(symbol, eroeffnung, kurs, vortag):
+    """Indizes: Steht der Kurs exakt auf dem Schluss des Vortags, obwohl anders eröffnet wurde? Dann hat Yahoo ihn nicht
+    weitergeführt. Das kommt beim Euro Stoxx 50 an halben Handelstagen vor (24. und 31. Dezember)."""
+    return symbol.startswith("^") and bool(eroeffnung and kurs and vortag) and kurs == vortag and eroeffnung != kurs
+
+
+def ohne_eingefrorene(symbol, rows):
+    """Entfernt einen eingefrorenen letzten Tag und eingefrorene halbe Handelstage der letzten zwei Wochen"""
+    weg = {rows[i][0] for i in range(max(1, len(rows) - 10), len(rows))
+           if (i == len(rows) - 1 or rows[i][0][5:] in ("12-24", "12-31")) and eingefroren(symbol, rows[i][1], rows[i][2], rows[i - 1][2])}
+    if weg:
+        print(f"       {symbol}: eingefrorener Kurs nicht übernommen: {', '.join(sorted(weg))}")
+    return [r for r in rows if r[0] not in weg]
+
+
 def fehltage_nachholen(symbol, rows, offen=None):
     """Märkte: Fehlt in den letzten Tagen ein Werktag, wird er aus dem Tagesverlauf ergänzt.
 
@@ -778,7 +793,8 @@ def fehltage_nachholen(symbol, rows, offen=None):
     neu = []
     for d in leer:
         davor = [r for r in rows[-15:] if r[0] < d]
-        if d in verlauf and davor and abs(verlauf[d][1] / davor[-1][2] - 1) < 0.15:
+        if d in verlauf and davor and abs(verlauf[d][1] / davor[-1][2] - 1) < 0.15 \
+                and not eingefroren(symbol, *map(r5, verlauf[d]), davor[-1][2]):
             o, c = verlauf[d]
             if d == max(leer) and d == werktage[0]:  # für den Tag davor kennt Yahoo oft den genauen Schlusskurs
                 try:
@@ -791,8 +807,9 @@ def fehltage_nachholen(symbol, rows, offen=None):
     if neu:
         print(f"       {symbol}: fehlende Tage aus dem Verlauf ergänzt: {', '.join(sorted(r[0] for r in neu))}")
     # Ein unglaubwürdiger Wert wird nicht übernommen, die Veränderung zum Vortag ist dann aber auch nicht gesichert
-    offen_geblieben = unsicher and vor[0] in verlauf and vor[0] not in [r[0] for r in neu]
-    return sorted(rows + neu, key=lambda r: r[0]), not offen_geblieben
+    alle = sorted(rows + neu, key=lambda r: r[0])
+    davor = max((d for d in verlauf if d < rows[-1][0]), default=None)
+    return alle, davor is None or davor in {r[0] for r in alle}
 
 
 # ---------------------------------------------------------------------------
@@ -1020,11 +1037,11 @@ def do_market(m):
     quelle, rows, mit_adj, gesichert = "Yahoo Finance", None, False, True
     try:
         res = yahoo(symbol, FIRST_DAY)
-        rows = zeilen(res)
+        rows, alt = ohne_eingefrorene(symbol, zeilen(res)), ohne_eingefrorene(symbol, alt)
         if len(rows) < 100:
             raise ValueError("zu wenige Zeilen")
         rows = vortag_nachholen(symbol, res, luecken_fuellen(rows, alt, res.get("offen")))
-        rows, gesichert = fehltage_nachholen(symbol, rows, res.get("offen"))
+        rows, gesichert = fehltage_nachholen(symbol, ohne_eingefrorene(symbol, rows), res.get("offen"))
         if res.get("offen"):  # der laufende Tag zählt noch nicht als Schlusskurs
             alt = [r for r in alt if r[0] < res["offen"]]
         # Schutz: Eine verkürzte oder ältere Lieferung darf die gute Datei nicht überschreiben
