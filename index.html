@@ -914,7 +914,7 @@ const modHin=k=>{const m=MODI[stufe(k)-1];return`<p>Diese Seite gehört zur Ansi
 // [Schlüssel, Kapitel, Begriff, Erklärung]
 const GLOSS=[
 ['giro','Bank im Alltag','Girokonto und IBAN','Das Konto für den Alltag: Gehalt kommt dort an, Miete und Einkäufe gehen davon weg. Die IBAN ist die weltweit einmalige Nummer des Kontos. In Deutschland beginnt sie mit DE und hat 22 Stellen.'],
-['ueberw','Bank im Alltag','Überweisung und Dauerauftrag','Mit einer Überweisung schickt man Geld auf ein anderes Konto. Normal dauert das höchstens einen Bankarbeitstag, als Echtzeitüberweisung nur Sekunden. Zurückholen lässt sie sich kaum. Ein Dauerauftrag ist eine Überweisung, die sich von selbst wiederholt, zum Beispiel für die Miete.'],
+['ueberw','Bank im Alltag','Überweisung und Dauerauftrag','Mit einer Überweisung schickt man Geld auf ein anderes Konto. Online dauert das höchstens einen Bankarbeitstag, als Echtzeitüberweisung nur Sekunden. Zurückholen lässt sie sich kaum. Ein Dauerauftrag ist eine Überweisung, die sich von selbst wiederholt, zum Beispiel für die Miete.'],
 ['lastschr','Bank im Alltag','Lastschrift','Hier holt sich der Empfänger das Geld selbst vom Konto, weil man es ihm vorher erlaubt hat. Man kann sie acht Wochen lang ohne Begründung zurückgeben. Wurde sie nie erlaubt, sind es 13 Monate.'],
 ['karten','Bank im Alltag','Girocard, Debitkarte und Kreditkarte','Bei Girocard und Debitkarte wird das Geld sofort oder nach wenigen Tagen vom Konto abgebucht. Bei einer echten Kreditkarte sammelt die Bank alle Käufe und bucht sie meist einmal im Monat ab. Verlorene Karten sperrt der Sperr-Notruf unter 116 116, bei einigen Banken nur die Bank selbst.'],
 ['pintan','Bank im Alltag','PIN und TAN','Die PIN ist die Geheimzahl für Karte oder Online-Banking. Die TAN ist ein Code, der nur für einen einzigen Auftrag gilt, wie eine Unterschrift. Keine Bank fragt am Telefon, per Mail oder Nachricht danach.'],
@@ -1596,7 +1596,7 @@ function tagInWorten(cat){
   // Rohstoffe, Bitcoin und Euro nur mit geprüften Kursen von heute
   const G=AUFF.map(([k,n,s])=>[metaOf(k),n,s]).filter(([m])=>m&&m.lf&&m.d1!=null&&istHeute(m)),X=G.filter(([m,,s])=>Math.abs(m.d1)>=s).sort((a,b)=>Math.abs(b[0].d1)/b[2]-Math.abs(a[0].d1)/a[2]).slice(0,2);
   if(X.length)Z.push('Auffällig: '+X.map(([m,n])=>`${A('m:'+m.id,n)} ${m.d1>0?'steigt':'fällt'} um ${farbe(m.d1,betrag(m.d1))}`).join(', ')+'.');
-  else if(G.length===AUFF.length)Z.push('Gold, Öl, Bitcoin und der Euro bewegen sich heute wenig.');
+  else if(G.length===AUFF.length)Z.push('Bei Gold, Öl, Bitcoin und Euro gibt es heute keine ungewöhnlich großen Bewegungen.');
   const j=boerseJetzt(de,jetzt);
   if(Z.length&&j.wochenende)Z.push('Am Wochenende sind die Börsen geschlossen.'+(j.t?` In Frankfurt geht es ${wannWird(j.t)} weiter.`:''));
   return Z;
@@ -2102,7 +2102,7 @@ const KURS=[
  p:['Betrüger knacken selten die Bank. Sie bringen dich dazu, ihnen das Geld selbst zu schicken.','Am Telefon geben sie sich als Bank, als Polizei oder als Kind mit neuer Nummer aus. Deine Bank fragt dich aber nie nach PIN oder TAN. Auch die Nummer auf dem Display kann gefälscht sein.','Bei Geldanlagen locken sie mit hohen Gewinnen ohne Risiko, oft über WhatsApp-Gruppen oder mit Promis in der Werbung. Auf dem Bildschirm sieht man dann sogar Gewinne. Auszahlen lässt sich das Geld aber nicht.'],
  b:()=>'<p class="ct">Vier Warnzeichen</p><ul class="kwarn"><li>Es muss ganz schnell gehen</li><li>Du sollst mit niemandem darüber sprechen</li><li>Jemand will PIN, TAN oder Zugriff auf dein Handy</li><li>Viel Gewinn, angeblich ohne Risiko</li></ul>',
  m:'Auflegen, durchatmen, selbst zurückrufen, und zwar unter der Nummer, die du schon kennst. Ist es schon passiert: sofort die Bank anrufen, sperren lassen und Anzeige erstatten. Das kann jedem passieren.',
- f:['„Hier ist Ihre Bank. Nennen Sie uns schnell die TAN, sonst ist Ihr Geld weg!“ Was tust du?',['Die TAN nennen, es eilt ja','Auflegen und die Bank selbst anrufen','Erst nach dem Namen fragen, dann die TAN nennen'],1,'Eine TAN ist wie eine Unterschrift. Wer sie hat, kann Geld von deinem Konto schicken. Eine echte Bank fragt nie danach.'],
+ f:['„Hier ist Ihre Bank. Nennen Sie uns schnell die TAN, sonst ist Ihr Geld weg!“ Was tust du?',['Die TAN nennen, es eilt ja','Auflegen und die Bank selbst anrufen','Erst nach dem Namen fragen, dann die TAN nennen'],1,'Eine TAN ist wie eine Unterschrift. Wer sie hat, kann Geld von deinem Konto schicken. Eine echte Bank fragt am Telefon nie danach.'],
  l:[['Aktuelle Warnungen der Finanzaufsicht BaFin','https://www.bafin.de/DE/verbraucherinnen-verbraucher/themen-finanzprodukte/finanzbetrug-erkennen/anlagebetrug/anlagebetrug_node.html']]}
 ]],
 ['Geld verstehen','Warum 100 € nicht immer 100 € sind',[
@@ -2121,7 +2121,7 @@ const KURS=[
 {id:'notgroschen',t:'Der Notgroschen',k:'Geld für den Fall der Fälle',s:'rücklage reserve sparen puffer notfall',
  p:['Die Waschmaschine ist kaputt, das Auto muss in die Werkstatt, der Job ist weg. Der Notgroschen ist Geld, das genau dafür bereitliegt. Wer ihn hat, braucht keinen teuren Dispo.','Als Faustregel nennen die Verbraucherzentralen zwei bis drei Monatsgehälter netto, andere Ratgeber drei bis sechs. Was für dich passt, hängt zum Beispiel von Kindern, Auto oder Haus ab.','Wichtig ist, dass du sofort herankommst und der Betrag nicht schwankt. Dafür nutzen viele ein Tagesgeldkonto. Und es muss nicht auf einmal gehen: Auch kleine Beträge jeden Monat führen ans Ziel.'],
  b:()=>kBalken('Notgroschen bei 2.000 € netto im Monat',[['2 Gehälter',4000,'4.000 €'],['3 Gehälter',6000,'6.000 €'],['6 Gehälter',12000,'12.000 €']],'Die Faustregeln unterscheiden sich, such dir aus, was zu dir passt.'),
- m:'Erst der Puffer, dann alles andere.',
+ m:'Erst der Puffer, dann das Anlegen.',
  f:['Warum gehört der Notgroschen nicht in Aktien?',['Weil das verboten ist','Weil der Kurs genau dann unten sein kann, wenn du das Geld brauchst','Weil Aktien zu wenig bringen'],1,'Notfälle richten sich nicht nach der Börse. Im schlechtesten Moment müsstest du mit Verlust verkaufen.'],
  l:[['Tagesgeld ausrechnen','#/rechner/festgeld']]}
 ]],

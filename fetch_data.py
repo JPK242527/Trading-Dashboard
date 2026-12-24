@@ -2514,8 +2514,22 @@ def schreibe(name, daten):
     (OUT / name).write_text(json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+# Überreste aus den ersten Tagen: alte Fassung der Seite und doppelte Bilder im Datenordner
+ALTLASTEN = ("README (1).md", "fetch_data (1).py", "index (1).html", "manifest.webmanifest",
+             "apple-touch-icon.png", "icon-192.png", "icon-512.png", "preview.png")
+
+
+def aufraeumen():
+    for name in ALTLASTEN:
+        try:
+            (OUT / name).unlink(missing_ok=True)
+        except OSError as e:
+            print("HINWEIS Aufräumen:", name, e)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
+    aufraeumen()
     (OUT / "aktien").mkdir(exist_ok=True)
     print("Lauf:", LAUF)
     fx = do_fx()
