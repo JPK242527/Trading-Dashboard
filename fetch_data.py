@@ -780,6 +780,13 @@ def fehltage_nachholen(symbol, rows, offen=None):
         davor = [r for r in rows[-15:] if r[0] < d]
         if d in verlauf and davor and abs(verlauf[d][1] / davor[-1][2] - 1) < 0.15:
             o, c = verlauf[d]
+            if d == max(leer) and d == werktage[0]:  # für den Tag davor kennt Yahoo oft den genauen Schlusskurs
+                try:
+                    sitzung, genau = vortagesschluss(symbol)
+                    if sitzung == ende.isoformat() and abs(genau / c - 1) < 0.003:
+                        c = genau
+                except Exception:
+                    pass
             neu.append((d, r5(o), r5(c), r5(c) * davor[-1][3] / davor[-1][2] if davor[-1][3] else None))
     if neu:
         print(f"       {symbol}: fehlende Tage aus dem Verlauf ergänzt: {', '.join(sorted(r[0] for r in neu))}")
