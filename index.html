@@ -905,8 +905,8 @@ const sieht=k=>stufe(k)<=mStufe();
 // Beim ersten Besuch und direkt nach dem Umschalten mit Erklärung, später nur noch die schmale Leiste
 let modFrisch=false;
 function modWahl(){
-  const n=mStufe(),voll=!S.mod||modFrisch,seg=`<div class="seg" role="group" aria-label="Wie viel möchtest du sehen?">${MODI.map((m,i)=>`<button type="button" data-act="modus:${m[0]}" aria-pressed="${i+1===n}">${m[1]}</button>`).join('')}</div>`;
-  return voll?`<section class="card mod"><p class="ct">Wie viel möchtest du sehen?</p>${seg}<p class="hint">${MODI[n-1][2]}${n<3?' Die Suche findet trotzdem alles.':''}</p></section>`:`<div class="mod schmal">${seg}</div>`;
+  const n=mStufe(),voll=!S.mod||modFrisch,seg=`<div class="seg" role="group" aria-label="Wähle deine Ansicht">${MODI.map((m,i)=>`<button type="button" data-act="modus:${m[0]}" aria-pressed="${i+1===n}">${m[1]}</button>`).join('')}</div>`;
+  return voll?`<section class="card mod"><p class="ct">Wähle deine Ansicht</p>${seg}<p class="hint">${MODI[n-1][2]}${n<3?' Die Suche findet trotzdem alles.':''}</p></section>`:`<div class="mod schmal">${seg}</div>`;
 }
 // Hinweis auf Seiten, die in der gewählten Ansicht nicht im Menü stehen
 const modHin=k=>{const m=MODI[stufe(k)-1];return`<p>Diese Seite gehört zur Ansicht <b>${m[1]}</b> und steht deshalb nicht in deinem Menü. Ansehen kannst du sie trotzdem.</p><button type="button" class="btn" data-act="modus:${m[0]}">Zu „${m[1]}“ wechseln</button>`};
