@@ -1,7 +1,7 @@
-Lauf vom 24.12.2026 10:22 UTC
+Lauf vom 25.12.2026 23:04 UTC
 OK    leit  65 Werte, zuletzt 2026-12-23: 2.75 (EZB)
 OK    vpi   431 Werte, zuletzt 2026-11: 125.9 (Bundesbank)
-OK    bund  1538 Werte, zuletzt 2026-12-23: 3.24 (Bundesbank)
+OK    bund  1537 Werte, zuletzt 2026-12-23: 3.24 (Bundesbank)
 OK    tg    286 Werte, zuletzt 2026-10: 0.54 (Bundesbank)
 OK    fg1   286 Werte, zuletzt 2026-10: 2.54 (Bundesbank)
 OK    fg2   286 Werte, zuletzt 2026-10: 3.04 (Bundesbank)
