@@ -9,6 +9,7 @@ Aufruf:  python kurse_live.py alt.json neu.json
 """
 import datetime as dt
 import json
+import os
 import pathlib
 import sys
 import time
@@ -163,6 +164,11 @@ def vortag_waehlen(symbol, tag_, kopf, eigene, tage):
     if len(frueher) > 1 and fd.eingefroren(symbol, *map(fd.r5, tage[davor]), fd.r5(tage[frueher[-2]][1])) \
             and davor not in eigene and abs(kopf / tage[davor][1] - 1) < 0.03:
         return kopf, "yahoo"  # der Verlauf des Vortags ist eingefroren und taugt nicht zur Gegenprobe
+    # An halben Handelstagen (24. und 31. Dezember) fehlt der Verlauf mancher Indizes. Kennen unsere Daten einen neueren
+    # Handelstag vor heute, gilt dessen Schlusskurs.
+    eigener = max((t for t in eigene if t < tag_), default="")
+    if not rund and davor and eigener > davor and abs(eigene[eigener] / tage[davor][1] - 1) < 0.1:
+        return eigene[eigener], "eigene"
     if davor is None:  # kein Verlauf: dann muss der letzte Werktag in den eigenen Daten stehen
         d = dt.date.fromisoformat(tag_) - dt.timedelta(days=1)
         while d.weekday() > 4 and not rund:
@@ -195,6 +201,26 @@ def vortage_pruefen(werte, maerkte):
         elif not r[1] and r[4] in tage.get(s, {}):
             r[1] = fd.r5(tage[s][r[4]][0])
     return woher
+
+
+def vortag_aktien(werte, aktien, tage):
+    """Am Ex-Tag zieht Yahoo die Dividende vom Schlusskurs des Vortags ab. Die Seite rechnet mit dem echten Schlusskurs.
+
+    aktien = gespeicherte Schlusskurse, tage = Handelstage dazu. Passt der gespeicherte Kurs bei fast allen Werten einer
+    Börse zur Angabe von Yahoo, ist es der Schlusskurs des Vortags und gilt für alle. Ergebnis: Zahl der Berichtigungen
+    """
+    gruppen, zahl = {}, 0
+    for s, r in werte.items():
+        if aktien.get(s) and tage.get(s) and tage[s] < r[4]:
+            gruppen.setdefault((s.rsplit(".", 1)[1] if "." in s else "US", tage[s], r[4]), []).append(s)
+    for liste in gruppen.values():
+        ab = {s: abs(werte[s][2] / aktien[s] - 1) for s in liste}
+        if len(liste) >= 4 and sum(a < 0.0005 for a in ab.values()) >= 0.7 * len(liste):
+            for s, a in ab.items():
+                if 0.0005 <= a < 0.13:  # größere Abstände können ein Aktiensplit sein
+                    werte[s][2] = fd.r5(aktien[s])
+                    zahl += 1
+    return zahl
 
 
 def sammelabruf(symbole):
@@ -264,17 +290,24 @@ def holen(symbole, vorher):
     return werte, weg, fehler
 
 
-def hauptprogramm(alt, maerkte, aktien, jetzt):
-    """maerkte: {Kennung: Symbol}, aktien: {Symbol: letzter Schlusskurs}"""
+def hauptprogramm(alt, maerkte, aktien, jetzt, tage=None, alles=False):
+    """maerkte: {Kennung: Symbol}, aktien: {Symbol: letzter Schlusskurs}, tage: {Symbol: Handelstag dazu}
+
+    alles = auch Börsen abfragen, die heute schon ihren Schlusskurs haben
+    """
     if alt.get("fassung") != FASSUNG:  # nach einer Änderung am Verfahren alles neu holen
         alt = {}
     zuletzt = {g: dt.datetime.fromisoformat(z.replace("Z", "+00:00")) for g, z in alt.get("g", {}).items()}
     m_alt, w_alt = alt.get("m", {}), alt.get("w", {})
+    if alles:
+        zuletzt = {}
     dran = {g for g in (*HANDEL, "24") if faellig(g, jetzt, zuletzt.get(g))}
     vorher = {**w_alt, **{sy: m_alt[k] for k, sy in maerkte.items() if k in m_alt}}
     symbole = list(dict.fromkeys(s for s in [*maerkte.values(), *aktien] if gruppe_von(s) in dran))
     werte, weg, fehler = holen(symbole, vorher)
     woher = vortage_pruefen(werte, maerkte)
+    ex = vortag_aktien(werte, aktien, tage or {})
+    print(f"Vortag bei Aktien: {ex} Mal um die Dividende berichtigt")
     print("Vortag:", ", ".join(f"{k} {w}" for k, w in woher.items() if w != "eigene") or "alle aus eigenen Daten")
     for k, s in maerkte.items():  # Yahoo führt den Kurs nicht weiter: dann gilt der letzte Schlusskurs aus unseren Daten
         for quelle, name in ((werte, s), (vorher, s)):
@@ -317,9 +350,12 @@ def main():
         assert isinstance(alt.get("w"), dict)
     except Exception:
         alt = {}
-    aktien = {e["s"]: e["p"] for e in fd.lies_uebersicht("aktien.json").values()}
+    eintraege = list(fd.lies_uebersicht("aktien.json").values())
+    aktien = {e["s"]: e["p"] for e in eintraege}
+    tage = {e["s"]: e.get("d") or "" for e in eintraege}
     maerkte = {m[1]: m[3] for m in fd.MARKETS}
-    neu = hauptprogramm(alt, maerkte, aktien, dt.datetime.now(UTC))
+    neu = hauptprogramm(alt, maerkte, aktien, dt.datetime.now(UTC), tage,
+                        os.environ.get("GITHUB_EVENT_NAME") == "push")  # nach einem Upload alles frisch holen
     neu_pfad.write_text(json.dumps(neu, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
