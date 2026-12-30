@@ -1,4 +1,4 @@
-Lauf: europa
+Lauf: alles
 OK     Wechselkurse der EZB: 7168 Tage
 OK     Vortagesschluss: Gegenprobe 10 richtig, 0 falsch
 OK     Euro Stoxx 50: 4953 Tage, letzter 2026-12-30
@@ -6,34 +6,34 @@ OK     DAX: 8110 Tage, letzter 2026-12-30
 OK     MDAX: 7817 Tage, letzter 2026-12-30
 HINWEIS Dow Jones: keine Dividenden-Variante (Verhältnis unplausibel)
 OK     Dow Jones: 8051 Tage, letzter 2026-12-29
+HINWEIS Nasdaq 100: keine Dividenden-Variante (Verhältnis unplausibel)
+OK     Nasdaq 100: 8051 Tage, letzter 2026-12-29
 OK     S&P 500: 8051 Tage, letzter 2026-12-29
 OK     Nasdaq Composite: 8051 Tage, letzter 2026-12-29
-HINWEIS Nasdaq 100: keine Dividenden-Variante (Verhältnis unplausibel)
 OK     Russell 2000: 8051 Tage, letzter 2026-12-29
-OK     Nasdaq 100: 8051 Tage, letzter 2026-12-29
 OK     FTSE 100: 8082 Tage, letzter 2026-12-30
 OK     CAC 40: 8150 Tage, letzter 2026-12-30
-OK     Nikkei 225: 7845 Tage, letzter 2026-12-30
 OK     SMI (Schweiz): 8034 Tage, letzter 2026-12-30
-OK     MSCI World (EUR): 4383 Tage, letzter 2026-12-30
+OK     Nikkei 225: 7845 Tage, letzter 2026-12-30
 OK     Hang Seng: 7888 Tage, letzter 2026-12-30
+OK     MSCI World (EUR): 4383 Tage, letzter 2026-12-30
 OK     Welt gesamt (VT): 4656 Tage, letzter 2026-12-29
 OK     Schwellenländer (EEM): 5966 Tage, letzter 2026-12-29
+OK     US-Staatsanleihen (TLT): 6144 Tage, letzter 2026-12-29
 OK     Gold: 6609 Tage, letzter 2026-12-30
 OK     Silber: 6610 Tage, letzter 2026-12-30
-OK     US-Staatsanleihen (TLT): 6144 Tage, letzter 2026-12-29
-OK     Firmenanleihen (LQD): 6144 Tage, letzter 2026-12-29
 OK     Platin: 6635 Tage, letzter 2026-12-30
+OK     Firmenanleihen (LQD): 6144 Tage, letzter 2026-12-29
 OK     Kupfer: 6613 Tage, letzter 2026-12-30
-OK     Öl (Brent): 4835 Tage, letzter 2026-12-30
 OK     Öl (WTI): 6616 Tage, letzter 2026-12-30
-OK     Weizen: 6632 Tage, letzter 2026-12-30
+OK     Öl (Brent): 4835 Tage, letzter 2026-12-30
 OK     Erdgas: 6614 Tage, letzter 2026-12-30
+OK     Weizen: 6632 Tage, letzter 2026-12-30
 OK     Bitcoin: 4488 Tage, letzter 2026-12-30
-OK     Solana: 2456 Tage, letzter 2026-12-30
 OK     Ethereum: 3339 Tage, letzter 2026-12-30
-OK     XRP: 3339 Tage, letzter 2026-12-30
+OK     Solana: 2456 Tage, letzter 2026-12-30
 OK     BNB: 3339 Tage, letzter 2026-12-30
+OK     XRP: 3339 Tage, letzter 2026-12-30
 OK     Dogecoin: 3339 Tage, letzter 2026-12-30
 OK     Cardano: 3339 Tage, letzter 2026-12-30
 OK     Euro / US-Dollar: 5989 Tage, letzter 2026-12-30
@@ -44,15 +44,22 @@ FEHLER Liste Nasdaq 100: Tabelle nicht gefunden
 ERSATZ Liste Nasdaq 100: 101 Werte vom GitHub-Datensatz
 FEHLER Liste Dow Jones: Tabelle nicht gefunden
 ERSATZ Liste Dow Jones: 30 Werte vom GitHub-Datensatz
-Hauptwerte: 171 von 171 geladen, 518 aus dem letzten Lauf
-Weitere Werte: 5246 geladen, 3 ohne Daten, 0 für den nächsten Lauf übrig, 3952 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9198 in der Übersicht
-       2 × zu wenige Daten: 3COI.DE, PSAN.F
-       1 × HTTP Error #: Not Found: A7A.F
-HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar: nur im Nachtlauf
+Hauptwerte: 689 von 689 geladen, 0 aus dem letzten Lauf
+Weitere Werte: 9196 geladen, 2 ohne Daten, 0 für den nächsten Lauf übrig, 0 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9198 in der Übersicht
+       2 × zu wenige Daten: WDL.DE, SLBT
+HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar: HTTP Error 429: Too Many Requests
 OK     Aktienzahl der US-Börsen: 5813 Firmen
-       Aktiengattungen angeglichen: 66
+OK     Kennzahlen einzeln: 2107 gefragt, 1 × Börsenwert, 2102 × Aktienzahl, 1391 × KGV, 2093 × Gewinn
+       Stichtage der Börsenwerte: 2026-11-16 bis 2026-11-16, Mitte 2026-11-16
+       leer: YDX.DE: {"timeseries":{"result":[{"meta":{"symbol":["YDX.DE"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["YDX.DE"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["YDX.DE"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["YDX.DE"],"type":["q
+       leer: UQ1.DE: {"timeseries":{"result":[{"meta":{"symbol":["UQ1.DE"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["UQ1.DE"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["UQ1.DE"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["UQ1.DE"],"type":["q
+       leer: CHSCO: {"timeseries":{"result":[{"meta":{"symbol":["CHSCO"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["CHSCO"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["CHSCO"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["CHSCO"],"type":["quart
+       leer: CHSCM: {"timeseries":{"result":[{"meta":{"symbol":["CHSCM"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["CHSCM"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["CHSCM"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["CHSCM"],"type":["quart
+       KGV selbst gerechnet: 362 Mal (Gegenprobe an 1197 Werten: Abweichung in der Mitte 9.0 %, über 50 % bei 9 %)
+       Aktiengattungen angeglichen: 78
+       Gegenprobe US-Börsenwerte mit Yahoo: mittlere Abweichung 0.1 %, über 15 % bei 83 von 1313
        Börsenwert bei 660 von 660 Hauptwerten, davon außerhalb der USA 142 von 142. KGV bei 630.
        Börsenwert bei 5775 von 5820 weiteren Aktien, davon außerhalb der USA 2413 von 2449. KGV bei 4025.
        Fehlender Vortag nachgeholt: 17 Mal
-       Kursverläufe berichtigt: 5 × falsche Einheit, 8 × andere Stufen, 88 × einzelner falscher Tag, 26 × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)
-Fertig nach 1.0 Minuten.
+       Kursverläufe berichtigt: 5 × falsche Einheit, 8 × andere Stufen, 82 × einzelner falscher Tag, 185 × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)
+Fertig nach 3.9 Minuten.
