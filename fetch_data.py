@@ -279,8 +279,34 @@ IS3N.DE|iShares Core MSCI Emerging Markets IMI|IE00BKM4GZ66|A111X9|Schwellenlän
 VGWD.DE|Vanguard FTSE All-World High Dividend Yield|IE00B8GKDB10|A1T8FV|Dividenden|Unternehmen mit überdurchschnittlicher Dividendenrendite|A
 ISPA.DE|iShares STOXX Global Select Dividend 100|DE000A0F5UH1|A0F5UH|Dividenden|100 dividendenstarke Unternehmen weltweit|A
 IQQH.DE|iShares Global Clean Energy|IE00B1XNHC34|A0MW0M|Themen|Unternehmen aus dem Bereich erneuerbare Energien|A
+IUSQ.DE|iShares MSCI ACWI|IE00B6R52259|A1JMDF|Welt|Industrie- und Schwellenländer in einem Fonds|T
+VGLA.DE|Vanguard FTSE Global All-Cap (thesaurierend)|IE000VAHT5T0|A42B1M|Welt|Große, mittlere und kleine Unternehmen aus Industrie- und Schwellenländern|T
+XDWL.DE|Xtrackers MSCI World (ausschüttend)|IE00BK1PV551|A1XEY2|Welt|Rund 1.300 bis 1.500 große Unternehmen aus Industrieländern|A
+XDWT.DE|Xtrackers MSCI World Information Technology|IE00BM67HT60|A113FM|Themen|Nur die Technologie-Werte aus dem MSCI World|T
+VWCG.DE|Vanguard FTSE Developed Europe (thesaurierend)|IE00BK5BQX27|A2PLBK|Europa|Große und mittlere Unternehmen aus den Industrieländern Europas|T
+XESX.DE|Xtrackers Euro Stoxx 50 (ausschüttend)|LU0274211217|DBX1EU|Europa|50 große Unternehmen aus dem Euroraum|A
+XNKY.DE|Xtrackers Nikkei 225 (thesaurierend)|LU2196470426|A2P7NT|Asien|225 große Unternehmen aus Japan|T
+AEMD.DE|Amundi MSCI Emerging Markets (ausschüttend)|LU1737652583|A2H9Q0|Schwellenländer|Große und mittlere Unternehmen aus Schwellenländern|A
+SXRS.DE|iShares Diversified Commodity Swap|IE00BDFL4P12|A2DK6R|Rohstoffe|Ein breiter Korb aus Rohstoffen, nachgebildet über Tauschgeschäfte|T
 4GLD.DE|Xetra-Gold (kein ETF, sondern Gold-Wertpapier)|DE000A0S9GB0|A0S9GB|Gold|Schuldverschreibung, die mit Gold hinterlegt ist|T
 """
+
+# Klassische Fonds, die nicht an Xetra gehandelt werden. Ihr Preis wird von der Fondsgesellschaft einmal am Tag festgestellt.
+# Kennung auf der Seite | Name | ISIN | Themenfeld | Was steckt drin? | Erträge | Kürzel bei Yahoo | bekannter Preis zur Kontrolle (Tag und Euro)
+FONDSLISTE = """
+984811.FO|DWS Top Dividende LD|DE0009848119|DIV|Aktien weltweit mit überdurchschnittlicher Dividende, aktiv verwaltet|A|0P00000G7B.F HJUA.F HJUA.SG|2026-10-02 171.73
+976979.FO|DWS ESG Top World|DE0009769794|WEL|Große Unternehmen weltweit, aktiv verwaltet|A|0P00000CWB.F HJUD.F HJUD.SG|2026-12-01 245.52
+DWS2XX.FO|DWS ESG Dynamic Opportunities LD|DE000DWS2XX7|MIX|Mischfonds mit überwiegend Aktien, aktiv verwaltet|A|HJU7.F HJU7.SG HJU7.DU HJU7.MU HJU7.HM HJU7.BE|2026-11-06 71.12
+"""
+# Ausschüttungen der Fonds in Euro je Anteil. Sie ergänzen Yahoo, falls dort welche fehlen.
+FONDS_AUSSCHUETTUNG = {
+    "984811.FO": "2016-11-25 3.10, 2017-11-24 3.20, 2018-11-23 3.53, 2019-11-22 3.60, 2020-11-20 3.65, 2021-11-26 4.00, "
+                 "2022-11-25 4.30, 2023-11-24 4.60, 2024-12-06 4.90, 2025-12-05 5.10, 2026-11-27 5.30",
+    "976979.FO": "2016-11-25 0.42, 2017-11-24 0.30, 2018-11-23 0.70, 2019-11-22 0.39, 2020-11-20 0.07, 2021-11-26 0.05, "
+                 "2022-11-25 0.05, 2023-11-24 0.58, 2024-12-06 0.38, 2025-12-05 0.31, 2026-11-27 0.05",
+    "DWS2XX.FO": "2019-03-08 0.15, 2020-03-06 0.05, 2021-03-05 0.05, 2022-03-04 0.05, 2023-03-10 0.93, 2024-03-08 0.23, "
+                 "2025-03-07 0.22, 2026-03-06 0.23",
+}
 
 # Nasdaq-100-Werte, die nicht im S&P 500 sind: Symbol | Name | Sektor | Branche
 NASDAQ_EXTRA = """
@@ -821,7 +847,7 @@ LAUF = {"20 9 * * 1-5": "asien", "5 17 * * 1-5": "europa", "30 22 * * 1-5": "nac
 
 def dran(s, alt):
     """Muss dieser Wert in diesem Lauf neu geladen werden? alt = Eintrag aus dem letzten Lauf"""
-    if LAUF == "alles" or not alt:
+    if LAUF == "alles" or not alt or s.endswith(".FO"):  # Fondspreise erscheinen zu wechselnden Zeiten
         return True
     boerse = s.rsplit(".", 1)[1] if "." in s else ""
     if LAUF == "asien":
@@ -1306,6 +1332,10 @@ def universum(alt):
         s, n, isin, wkn, thema, inhalt, ert = r.split("|")
         u[s] = {"s": s, "k": "E", "n": n, "i": isin, "wv": wkn, "sec": "ETF", "ind": thema,
                 "info": inhalt, "ert": ert, "x": []}
+    for r in FONDSLISTE.strip().splitlines():
+        s, n, isin, thema, inhalt, ert, _, _ = r.split("|")
+        u[s] = {"s": s, "k": "E", "fo": 1, "n": n, "i": isin, "sec": "ETF", "ind": THEMEN[thema], "th": thema,
+                "an": n.split()[0], "info": inhalt, "ert": ert, "x": [], "ys": alt.get(s, {}).get("ys", "")}
     return u
 
 
@@ -1891,7 +1921,7 @@ def boersenwerte(eintraege, alt, kern):
     try:
         if LAUF in ("asien", "europa"):
             raise ValueError("nur im Nachtlauf")
-        yq = yahoo_kennzahlen([e["s"] for e in eintraege])
+        yq = yahoo_kennzahlen([e["s"] for e in eintraege if not e.get("fo")])
         print(f"OK     Börsenwerte von Yahoo: {len(yq)} Werte")
     except Exception as e:
         yq = {}
@@ -2251,7 +2281,81 @@ def zacken_entfernen(rows):
     return out
 
 
-FELDER = ("s", "k", "n", "sec", "ind", "x", "i", "w", "g", "l", "ert", "th", "an")
+FELDER = ("s", "k", "fo", "ys", "n", "sec", "ind", "x", "i", "w", "g", "l", "ert", "th", "an")
+
+
+def yahoo_kuerzel(isin):
+    """Alle Kürzel, die Yahoo zu einer ISIN kennt"""
+    raw = http("https://query1.finance.yahoo.com/v1/finance/search?" + urllib.parse.urlencode(
+        {"q": isin, "quotesCount": 10, "newsCount": 0}), tries=2, timeout=20)
+    return [q["symbol"] for q in json.loads(raw).get("quotes") or [] if q.get("symbol")]
+
+
+def fonds_passt(res, kontrolle, ab):
+    """Ist das wirklich der gesuchte Fonds? Geprüft werden Währung, Aktualität und ein bekannter Preis der Fondsgesellschaft."""
+    if (res.get("meta") or {}).get("currency") != "EUR":
+        return "Kurs nicht in Euro"
+    rows = zeilen(res) if res.get("timestamp") else []
+    if len(rows) < 30:
+        return "zu wenige Kurse"
+    if rows[-1][0] < ab:
+        return f"veraltet, letzter Kurs vom {rows[-1][0]}"
+    tag_, preis = kontrolle.split()
+    nah = [r for r in rows if abs((dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(tag_)).days) <= 4]
+    if not nah:
+        return "kein Kurs zum Vergleichen"
+    r = min(nah, key=lambda r: abs((dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(tag_)).days))
+    return "" if abs(r[2] / float(preis) - 1) < 0.03 else f"Kurs passt nicht: {r[2]} statt {preis}"
+
+
+def lade_fonds(e, start):
+    """Sucht zu einem klassischen Fonds die beste Quelle bei Yahoo: zuerst die vom letzten Mal, sonst die längste passende Reihe"""
+    zeile = next(r.split("|") for r in FONDSLISTE.strip().splitlines() if r.startswith(e["s"] + "|"))
+    feste, kontrolle = zeile[6].split(), zeile[7]
+    ab, grund, beste = (heute() - dt.timedelta(days=15)).isoformat(), [], None
+
+    def pruefe(y):
+        nonlocal beste
+        try:
+            res = yahoo(y, start)
+            falsch = fonds_passt(res, kontrolle, ab)
+        except Exception as ex:
+            if y == e.get("ys") and y.startswith("0P") and getattr(ex, "code", 0) != 404:
+                raise  # nur eine Störung: lieber den letzten Stand behalten als die Quelle wechseln
+            res, falsch = None, str(ex)[:40]
+        if falsch:
+            grund.append(f"{y}: {falsch}")
+        elif beste is None or len(res["timestamp"]) > 1.1 * len(beste[1]["timestamp"]):
+            beste = (y, res)
+
+    if e.get("ys"):
+        pruefe(e["ys"])
+    # Preise der Fondsgesellschaft (Kürzel mit 0P) gehen vor. Bei einer Börse als Notlösung wird jedes Mal weitergesucht.
+    if not beste or not beste[0].startswith("0P"):
+        try:
+            gefunden = yahoo_kuerzel(e["i"])
+        except Exception as ex:
+            gefunden = []
+            grund.append(f"Suche: {str(ex)[:40]}")
+        for y in dict.fromkeys(gefunden + feste):
+            pruefe(y)
+    if not beste:
+        raise ValueError("keine passende Quelle (" + "; ".join(grund)[:300] + ")")
+    if beste[0] != e.get("ys"):
+        print(f"OK     {e['n']}: Kurse über {beste[0]}, {len(beste[1]['timestamp'])} Tage" + (f" (nicht passend: {'; '.join(grund)[:300]})" if grund else ""))
+    e["ys"] = beste[0]
+    return beste[1]
+
+
+def fonds_ausschuettungen(s, div, ab):
+    """Bekannte Ausschüttungen ergänzen, die Yahoo nicht nennt"""
+    aus = list(div)
+    for x in FONDS_AUSSCHUETTUNG.get(s, "").split(","):
+        if x.strip():
+            d, betrag = x.split()
+            if d >= ab and d <= heute().isoformat() and not any(abs((dt.date.fromisoformat(d) - dt.date.fromisoformat(y)).days) <= 20 for y, _ in div):
+                aus.append((d, float(betrag)))
+    return sorted(aus)
 
 
 def do_stock(e, kern=True):
@@ -2275,9 +2379,12 @@ def do_stock(e, kern=True):
             else:
                 frisch = True
         if frisch:
-            res = lade_yahoo(s, (heute() - dt.timedelta(days=3660)).isoformat())
+            start = (heute() - dt.timedelta(days=3660)).isoformat()
+            res = lade_fonds(e, start) if e.get("fo") else lade_yahoo(s, start)
             tage = rows = vortag_nachholen(s, res, luecken_fuellen(zeilen(res), t_alt, res.get("offen")))
             div = dividendenliste(res)
+            if e.get("fo"):
+                div = fonds_ausschuettungen(s, div, rows[0][0])
         if len(rows) < 12:
             raise ValueError("zu wenige Daten")
         meta = res.get("meta", {})
@@ -2291,7 +2398,7 @@ def do_stock(e, kern=True):
         k = kennzahlen([r for r in rows if not sprung or r[0] >= sprung])
         for weg in ("spark", "hi", "lo"):
             k.pop(weg)
-        if "." in s and s.rsplit(".", 1)[1] in EUROPA:
+        if e.get("fo") or "." in s and s.rsplit(".", 1)[1] in EUROPA:
             tagesveraenderung_pruefen(k, rows[-2][0])
         eintrag = {f: e[f] for f in FELDER if e.get(f) not in (None, "", [])}
         if eintrag.get("n") in (None, s):
@@ -2303,7 +2410,7 @@ def do_stock(e, kern=True):
         eintrag["c"] = meta.get("currency") or ""
         eintrag.update({a: b for a, b in k.items() if b is not None})
         auf = eroeffnung(res, k["d"])
-        if auf and 0.4 < auf / k["p"] < 2.5:
+        if auf and not e.get("fo") and 0.4 < auf / k["p"] < 2.5:
             eintrag["o"] = auf
         eintrag.update(dividenden(div, rows))
         if e["k"] == "E" and not eintrag.get("ert") and eintrag.get("dy"):
@@ -2327,7 +2434,7 @@ def do_stock(e, kern=True):
                 }, f, ensure_ascii=False, separators=(",", ":"))
         return eintrag
     except Exception as ex:
-        return {"s": e["s"], "fehler": str(ex)[:80]}
+        return {"s": e["s"], "fehler": str(ex)[:400 if e.get("fo") else 80]}
 
 
 def lies_uebersicht(name):
@@ -2382,7 +2489,8 @@ def stamm_und_auswahl(u):
         if e["k"] == "A":
             e["g"], e["l"] = z.get("g", -1), z.get("l", "")
         else:
-            e.update({"th": etf_thema(e["n"]), "an": etf_anbieter(e["n"])})
+            if not e.get("fo"):
+                e.update({"th": etf_thema(e["n"]), "an": etf_anbieter(e["n"])})
     W = c.get("w", [])
     for e in W:
         nummern(e)

@@ -350,7 +350,7 @@ def main():
         assert isinstance(alt.get("w"), dict)
     except Exception:
         alt = {}
-    eintraege = list(fd.lies_uebersicht("aktien.json").values())
+    eintraege = [e for e in fd.lies_uebersicht("aktien.json").values() if not e.get("fo")]  # Fonds haben nur einen Preis am Tag
     aktien = {e["s"]: e["p"] for e in eintraege}
     tage = {e["s"]: e.get("d") or "" for e in eintraege}
     maerkte = {m[1]: m[3] for m in fd.MARKETS}
