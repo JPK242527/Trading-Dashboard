@@ -570,6 +570,11 @@ const needAll=()=>load('alle',async()=>{
   try{o=await get('weitere.json',true)}catch(e){c.voll=true;return c}
   const f=o.f,n=f.length,w=o.w.map(z=>{const e={};for(let i=0;i<n;i++){const v=z[i];if(v!=null)e[f[i]]=v}if(e.ind!=null)e.ind=o.ind[e.ind];if(e.d===0)e.d=o.asof;if(e.md===0)e.md=o.asof;return e}).filter(e=>!c.by[e.s]);
   for(const e of w)c.by[e.s]=e;
+  // Heißen mehrere Titel gleich (Aktien der Klassen A und B, Vorzugsaktien, ähnliche ETFs), steht das Kürzel dabei
+  const gn=e=>e.k+(e.n||'').toLowerCase().replace(/[^a-zäöüß0-9]/g,''),z={};
+  for(const L of [c.w,w])for(const e of L){const k=gn(e);z[k]=(z[k]||0)+1}
+  const kz=e=>gn(e)+'|'+e.s.split('.')[0],y={};for(const e of w)y[kz(e)]=(y[kz(e)]||0)+1;
+  for(const [e,l] of w.filter(e=>z[gn(e)]>1).map(e=>[e,y[kz(e)]>1?e.s:e.s.split('.')[0]]))e.n+=' ('+l+')';
   c.alle=c.w.concat(w);c.voll=true;return c;
 });
 // Katalog so weit laden, dass alle genannten Werte bekannt sind
