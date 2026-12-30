@@ -79,6 +79,9 @@ REDE = re.compile(r"interview|speech|remarks|^rede |vortrag|blog", re.I)
 NAME = re.compile(r"^[A-Z][^:]{4,60}: ")  # Reden der EZB heißen "Vorname Nachname: Thema"
 ENGLISCH = re.compile(r"\b(the|of|and|for|as|to|in)\b.*\b(the|of|and|for|as|to|on)\b", re.I)
 LANGWEILIG = re.compile(r"^tägliche rendite|^renditen? |tenderergebnis|^kurswerte", re.I)  # kommt jeden Tag
+# Auktionen von Bundeswertpapieren werden jeweils mehrfach gemeldet. Gezeigt wird nur die Ankündigung einer neuen Anleihe.
+AUKTION = re.compile(r"/bundeswertpapiere/|/federal-securities/")
+NEUE_ANLEIHE = re.compile(r"^ankündigung\b.*\bneue\b.*\banleihe", re.I)
 STATISTIK = re.compile(r"zahlungsbilanz|geldmenge|statistik|monatsbericht|auftragseing|prognose", re.I)
 
 
@@ -145,11 +148,45 @@ def lesen(roh):
     return out
 
 
+def ueberfluessig(titel, link):
+    """Meldungen der Bundesbank, die doppelt oder reine Routine sind"""
+    if "bundesbank.de/" not in link:
+        return False
+    if "bundesbank.de/en/" in link or LANGWEILIG.search(titel) or ENGLISCH.search(titel):
+        return True  # im deutschen Angebot stehen einzelne Meldungen zusätzlich auf Englisch
+    return bool(AUKTION.search(link)) and not NEUE_ANLEIHE.search(titel)
+
+
+def titel_sauber(titel):
+    return titel.split(" | ")[0].strip(" |")
+
+
+def kennung(link):
+    """Woran man dieselbe Meldung wiedererkennt, auch wenn Titel und Adresse nachträglich korrigiert wurden"""
+    m = re.search(r"bundesbank\.de/.*-(\d{5,})$", link)
+    if m:
+        return "bbk" + m[1]
+    m = re.search(r"(ecb\.[a-z]+\d{6}[_\d]*)~[0-9a-f]+", link)
+    return m[1] if m else link
+
+
+def ohne_doppelte(alle, aktuell):
+    """Jede Meldung nur einmal: gleiche Kennung oder am selben Tag derselbe Titel. Es bleibt die, die gerade im Angebot steht."""
+    behalten, schon = {}, set()
+    for link, m in sorted(alle.items(), key=lambda x: x[0] not in aktuell):
+        titel = re.sub(r"[^a-zäöüß0-9]", "", m["t"].lower())
+        merkmale = {kennung(link), (m["q"], m["d"][:10], titel)}
+        if not merkmale & schon:
+            behalten[link] = m
+            schon |= merkmale
+    return behalten
+
+
 def meldungen(kurz, name, sprache, bereich, roh, jetzt):
     out, gesehen = [], set()
     for titel, link, wann, rubriken in lesen(roh):
         gesehen.add(link)
-        titel = titel.split(" | ")[0].strip()
+        titel = titel_sauber(titel)
         if not titel or not wann or not ERLAUBT.match(link) or len(titel) > 400:
             continue
         # Vorab eingestellte Meldungen (Sperrfrist) erst zeigen, wenn es so weit ist
@@ -158,8 +195,8 @@ def meldungen(kurz, name, sprache, bereich, roh, jetzt):
         rubrik = " ".join(rubriken).lower()
         if kurz == "destatis" and not WIRTSCHAFT.search(titel):
             continue
-        if kurz in ("bbk", "ezbde") and (LANGWEILIG.search(titel) or ENGLISCH.search(titel)):
-            continue  # im deutschen Angebot stehen einzelne Meldungen zusätzlich auf Englisch
+        if ueberfluessig(titel, link):
+            continue
         if kurz == "fed" and re.search(r"enforcement|orders on banking", rubrik):
             continue  # Einzelfälle gegen Bankmitarbeiter und Genehmigungen
         m = {"q": name, "t": titel, "l": link, "d": wann.strftime("%Y-%m-%dT%H:%MZ"), "k": bereich, "s": sprache}
@@ -180,6 +217,9 @@ def meldungen(kurz, name, sprache, bereich, roh, jetzt):
                 m["k"] = "rede"
             elif kurz == "bbk" and STATISTIK.search(titel):
                 m["k"] = "daten"
+            anleihe = kurz == "bbk" and NEUE_ANLEIHE.search(titel) and re.search(r"neue (\d+-jährige) (grüne )?anleihe", titel, re.I)
+            if anleihe:
+                m["de"] = f"Der Bund kündigt eine neue {anleihe[1]} {(anleihe[2] or '').lower()}Anleihe an"
         out.append(m)
     return out, gesehen
 
@@ -190,9 +230,11 @@ def sammeln(alt, jetzt, abruf=holen):
     grenze = (jetzt - dt.timedelta(days=TAGE)).strftime("%Y-%m-%dT%H:%MZ")
     vorher = {q["id"]: q for q in alt.get("quellen", []) if isinstance(q, dict) and q.get("id")}
     for m in alt.get("m", []):
-        if m.get("d", "") >= grenze and ERLAUBT.match(m.get("l", "")):
-            alle[m["l"]] = m
-    erfolg = 0
+        if m.get("d", "") >= grenze and ERLAUBT.match(m.get("l", "")) and m.get("t"):
+            m["t"] = titel_sauber(m["t"])
+            if not ueberfluessig(m["t"], m["l"]):
+                alle[m["l"]] = m
+    erfolg, aktuell = 0, set()
     for kurz, name, url, sprache, bereich in QUELLEN:
         q = {"id": kurz, "n": name, "ok": vorher.get(kurz, {}).get("ok", "")}
         try:
@@ -201,6 +243,7 @@ def sammeln(alt, jetzt, abruf=holen):
                 alle.pop(link, None)
             for m in neu:
                 alle[m["l"]] = m
+                aktuell.add(m["l"])
             q.update({"ok": stand, "z": len(neu)})
             erfolg += 1
             print(f"OK     {name} ({kurz}): {len(neu)} Meldungen")
@@ -208,6 +251,7 @@ def sammeln(alt, jetzt, abruf=holen):
             q["fehler"] = str(e)[:120]
             print(f"FEHLER {name} ({kurz}): {e}")
         quellen.append(q)
+    alle = ohne_doppelte(alle, aktuell)
     # Die Bundesbank veröffentlicht EZB-Mitteilungen zur selben Minute auf Deutsch. Dann reicht die deutsche.
     je_minute = {}
     for m in alle.values():

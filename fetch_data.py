@@ -1056,6 +1056,12 @@ def kennzahlen(rows):
     }
 
 
+def tagesende(rows):
+    """Währungen: Yahoo trägt als Schlusskurs den Kurs vom Tagesbeginn ein (seit etwa 2012). Gehandelt wird rund um die Uhr,
+    deshalb ist der Kurs am Ende eines Tages die Eröffnung des nächsten. Der letzte Tag behält den aktuellen Kurs."""
+    return [(d, o, n[1] if n and abs(n[1] / c - 1) < 0.05 else c, a) for (d, o, c, a), n in zip(rows, rows[1:] + [None])]
+
+
 def do_market(m):
     gruppe, sid, name, symbol, cur, ret = m
     path = OUT / f"{sid}.csv"
@@ -1102,6 +1108,8 @@ def do_market(m):
                 print(f"ERSATZ {name}: Kurse bis {rows[-1][0]} von {quelle}")
         except Exception as e2:
             print(f"       Ersatzquelle für {name} klappt auch nicht: {e2}")
+    if rows and gruppe == "Währungen" and quelle == "Yahoo Finance":
+        rows = tagesende(rows)
     if rows:
         schreib_csv(path, rows, mit_adj)
         print(f"OK     {name}: {len(rows)} Tage, letzter {rows[-1][0]}")
