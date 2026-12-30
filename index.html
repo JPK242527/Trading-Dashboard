@@ -260,17 +260,33 @@ details>summary{cursor:pointer;font-size:14.5px;font-weight:600}
 .law h3{font-size:14.5px;margin:14px 0 4px}
 .law p,.law li{font-size:14px;margin:4px 0;max-width:75ch}
 .law ul{padding-left:18px;margin:4px 0}
-/* Ansichten */
-.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
-.seg button{flex:1 1 auto;min-height:42px;border:0;background:none;border-radius:9px;padding:9px 6px;font-size:14px;line-height:1.2;color:var(--mu);white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--tx);color:var(--bg);font-weight:650}
-.mod .hint{line-height:1.4}
-.mod.schmal{margin:0 0 12px}
-.mod.schmal .seg{background:var(--card)}
-.mhin{border:1px solid var(--bd);border-left:4px solid var(--ac);background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 12px}
-.mhin p{margin:0 0 9px}
-@media(max-width:759px){#nav.n5 a{font-size:12.5px;gap:3px;padding:6px 0}#nav.n5 svg{width:24px;height:24px}}
-@media(max-width:374px){.seg button{font-size:13px;padding:9px 3px}#nav.n5 a{font-size:12px}}
+/* Fünf Laschen und Übersichten */
+@media(max-width:759px){#nav.n5 a{flex:1 1 0;font-size:12.5px;gap:3px;padding:6px 0}#nav.n5 svg{width:24px;height:24px}}
+@media(max-width:374px){#nav.n5 a{font-size:12px}}
+#sub a{flex:1 0 auto;text-align:center;padding:7px 9px;font-size:13.5px}
+@media(max-width:350px){#sub a{font-size:12.5px;padding:7px 6px}}
+@media(min-width:760px){#sub a{flex:none;padding:7px 13px;font-size:14px}}
+.bau+.disc{margin-top:14px}
+#zur{margin:-2px 0 6px -6px}
+#zur a{display:inline-flex;align-items:center;gap:3px;min-height:40px;padding:0 12px 0 2px;border-radius:10px;color:var(--ac);text-decoration:none;font-size:15px}
+#zur svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#mehr{margin:4px 0 14px}
+#mehr .grp{margin:0 0 8px}
+.bi{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--bg);color:var(--ac);flex:none}
+.bi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--tx);text-decoration:none}
+.bz:last-child{border-bottom:0;padding-bottom:2px}
+.bz b{display:block;font-size:15.5px;font-weight:650;line-height:1.3}
+.bz small{display:block;color:var(--mu);font-size:13px;line-height:1.35;margin-top:1px}
+.bz>i{font-style:normal;font-size:20px;line-height:1;color:var(--mu)}
+.bau .card{padding-bottom:10px}
+.bau .ct{margin-bottom:2px}
+@media(min-width:760px){.bau{column-count:2;column-gap:12px}.bau .card{break-inside:avoid}.bz:hover b{text-decoration:underline}}
+.oft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.oft a{display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 8px 5px 5px;border:1px solid var(--bd);border-radius:12px;color:var(--tx);text-decoration:none;min-width:0}
+.oft b{font-size:13.5px;font-weight:600;line-height:1.2;min-width:0;overflow-wrap:break-word;hyphens:auto}
+.oft .bi{width:34px;height:34px;border-radius:9px}
+@media(min-width:760px){.oft{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Mein Depot */
 #dep[open]{display:flex;flex-direction:column}
 #dep .top{padding:14px 14px 10px;border-bottom:1px solid var(--bd);flex:none}
@@ -357,13 +373,13 @@ footer{font-size:12.5px;color:var(--mu);margin-top:18px}
   <button type="button" class="ib" id="share" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
 </header>
 <nav id="nav" aria-label="Bereiche"></nav>
-<nav id="sub" aria-label="Unterseiten"></nav>
+<nav id="sub" aria-label="Unterseiten" hidden></nav>
+<nav id="zur" aria-label="Zurück" hidden></nav>
 <div class="alert" id="fatal" role="alert" hidden></div>
 <div class="warn" id="stale" role="note" hidden></div>
-<div class="mhin" id="mhin" role="note" hidden></div>
 <div id="view"></div>
+<nav id="mehr" aria-label="Verwandte Seiten" hidden></nav>
 <footer>
-  <p id="mfuss" hidden></p>
   <p><a href="#/wissen/rechtliches/haftung">Haftungsausschluss</a> · <a href="#/wissen/rechtliches/impressum">Impressum</a> · <a href="#/wissen/rechtliches/datenschutz">Datenschutz</a></p>
 </footer>
 </main>
@@ -424,7 +440,7 @@ const DEF=()=>({
   bk:{art:'rate',preis:350000,land:'NW',nk:2,mk:3.57,ek:80000,amt:300000,mon:1500,til:2,sond:0,bind:10,z:4,za:4},
   kk:{art:'rueck',amt:100,von:2000,jahre:20,inf:2},
   av:{wer:'selbst',geb:1998,alter:67,mon:100,part:150,k:[],kb:18,rend:5,ko:1,inf:2,st:0},
-  kurs:{ok:[],aus:false},mod:'',ds:'w',dv:'t',dt:'1J',
+  kurs:{ok:[],aus:false},ds:'w',dv:'t',dt:'1J',
   own:{on:false,ent:[{t:'sma',n:100,m:200,x:40,d:1},{t:'rsi',n:14,m:200,x:40,d:-1}],exit:'tage',tage:20,aus:[{t:'rsi',n:14,m:200,x:60,d:1}]}
 });
 let S=DEF();
@@ -469,7 +485,6 @@ function sanitize(){
   const b=S.bk;S.bk={art:oneOf(b.art,['rate','kauf','summe'],'rate'),preis:clamp(b.preis,1000,1e8,350000),land:oneOf(b.land,GREST.map(x=>x[0]),'NW'),nk:zi(b.nk,0,10,2),mk:zi(b.mk,0,10,3.57),ek:clamp(b.ek,0,1e8,80000),amt:clamp(b.amt,1000,1e8,300000),mon:clamp(b.mon,50,1e5,1500),til:zi(b.til,.5,20,2),sond:clamp(b.sond,0,1e7,0),bind:oneOf(+b.bind,[5,10,15,20,30],10),z:zi(b.z,0,15,4),za:zi(b.za,0,15,4)};
   S.kk={art:oneOf(S.kk.art,['rueck','vor'],'rueck'),amt:clamp(S.kk.amt,1,1e9,100),von:ra(S.kk.von,1991,y,2000),jahre:ra(S.kk.jahre,1,60,20),inf:zi(S.kk.inf,-2,15,2)};
   S.ds=oneOf(S.ds,['w','n','g','t','d'],'w');S.dv=oneOf(S.dv,['t','b','l','c'],'t');S.dt=oneOf(S.dt,pid,'1J');
-  S.mod=oneOf(S.mod,['e','f','a'],'');
   S.kurs={ok:(Array.isArray(S.kurs.ok)?S.kurs.ok:[]).filter((x,i,a)=>KL.some(l=>l.id===x)&&a.indexOf(x)===i),aus:S.kurs.aus===true};
   const v=S.av;S.av={wer:oneOf(v.wer,['selbst','ehe'],'selbst'),geb:ra(v.geb,AVD.jb-AVD.bis+1,AVD.jb-15,1998),alter:oneOf(+v.alter,[65,66,67,68,69,70],67),mon:zi(v.mon,1,AVD.ein/12,100),part:zi(v.part,0,AVD.ein/12,150),k:(Array.isArray(v.k)?v.k:[]).slice(0,6).map(x=>ra(x,AVD.jb-26,AVD.jb+20,AVD.jb-3)),kb:oneOf(+v.kb,[18,21,25],18),rend:zi(v.rend,-5,15,5),ko:zi(v.ko,0,5,1),inf:zi(v.inf,-2,15,2),st:oneOf(+v.st,[0,20,25,30,35,42],0)};
   let r=(Array.isArray(S.pf.rows)?S.pf.rows:[]).filter(x=>x&&okRef(x.r)).slice(0,6).map(x=>({r:x.r,w:clamp(x.w,0,100,0)}));
@@ -931,23 +946,79 @@ const ix=()=>[...CAT.idx,['','Alle großen'],['*','Alle, auch kleine']];
 const pool=async i=>{if(i==='*'){const c=await needAll();return c.alle.filter(e=>e.k==='A'&&((e.x||[]).length||e.u>=.3))}return(await needCat()).w.filter(e=>e.k==='A')};
 const filt=(w,f)=>w.filter(e=>(!f.idx||f.idx==='*'||(e.x||[]).includes(f.idx))&&(!f.sec||e.sec===f.sec));
 const DISC='<p class="disc">Nur Information, keine Anlageberatung. Vergangene Ergebnisse sagen nichts über die Zukunft. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>';
-// ---------- Ansichten: Einsteiger, Fortgeschritten, Alles ----------
-// Ab welcher Stufe ein Bereich oder eine Seite im Menü steht. Was hier fehlt, sehen alle.
-// Ausgeblendet wird nur im Menü und auf der Startseite. Suche und Links öffnen immer jede Seite.
-const STUFE={maerkte:2,'maerkte/saison':3,'maerkte/korrelation':3,aktien:2,depot:2,'rechner/portfolio':3,'rechner/strategien':3,'rechner/status':3,'rechner/regeln':3};
-const MODI=[['e','Einsteiger','Das Wichtigste für den Anfang: Finanz-ABC, News, Zinsen und einfache Rechner.'],['f','Fortgeschritten','Alles für Einsteiger, dazu Märkte, Aktien und dein eigenes Depot.'],['a','Alles','Jede Seite, auch Strategien, Portfolio-Mix und Zusammenhänge zwischen Märkten.']];
-// Ohne Auswahl ist alles zu sehen
-const mStufe=()=>MODI.findIndex(m=>m[0]===S.mod)+1||3;
-const stufe=k=>Math.max(STUFE[k.split('/')[0]]||1,STUFE[k]||1);
-const sieht=k=>stufe(k)<=mStufe();
-// Beim ersten Besuch und direkt nach dem Umschalten mit Erklärung, später nur noch die schmale Leiste
-let modFrisch=false;
-function modWahl(){
-  const n=mStufe(),voll=!S.mod||modFrisch,seg=`<div class="seg" role="group" aria-label="Wähle deine Ansicht">${MODI.map((m,i)=>`<button type="button" data-act="modus:${m[0]}" aria-pressed="${i+1===n}">${m[1]}</button>`).join('')}</div>`;
-  return voll?`<section class="card mod"><p class="ct">Wähle deine Ansicht</p>${seg}<p class="hint">${MODI[n-1][2]}${n<3?' Die Suche findet trotzdem alles.':''}</p></section>`:`<div class="mod schmal">${seg}</div>`;
+// ---------- Aufbau der Seite: fünf Laschen ----------
+// Jede Seite steht genau einmal hier: [Adresse, Name, kurze Erklärung, Zeichen]. Daraus entstehen Übersichten, Zurück-Link und Suche.
+const BAU=[
+['boerse','Börse','Kurse, Nachrichten und Rückblicke zu Märkten, Aktien und ETFs.',[
+ ['Heute',[
+  ['news/aktuell','News und Börsentag','Was heute passiert ist, mit Terminen','<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7.500 9h5M7.500 12.500h5M7.500 16h3"/>'],
+  ['aktien/kacheln','DAX heute','Welche Aktien steigen, welche fallen','<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>'],
+  ['aktien/topflop','Top und Flop 20','Die größten Gewinner und Verlierer','<path d="M8 19V5m0 0L4 9m4-4 4 4M16 5v14m0 0 4-4m-4 4-4-4"/>'],
+  ['news/kalender','Börsenkalender','Welche Börse hat gerade offen?','<rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8 3.500v4M16 3.500v4"/>']]],
+ ['Nachschlagen',[
+  ['aktien/suche','Aktien und ETFs','Kurs, Dividende, ISIN und WKN','<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'],
+  ['maerkte/uebersicht','Alle Märkte','Indizes, Rohstoffe, Krypto und Währungen','<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>'],
+  ['aktien/dividenden','Dividenden','Was die Unternehmen ausschütten','<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/>'],
+  ['aktien/sektoren','Sektoren','Welche Branchen gerade laufen','<path d="M4 6h15M4 12h10M4 18h6"/>']]],
+ ['Vergleichen und verstehen',[
+  ['maerkte/vergleich','Märkte und Aktien vergleichen','Bis zu 8 Werte in einem Diagramm','<path d="M4 17l5-6 4 3 7-9M4 9l5 4 5-6 6 8"/>'],
+  ['maerkte/crashs','Crashs und Erholungen','Wie tief es ging und wie lange','<path d="M4 6l4 3 4 9 4-6 4-5M15.500 7H20v4.500"/>'],
+  ['maerkte/haltedauer','Wie lange anlegen?','Wie viel Glück und Geduld ausmachen','<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'],
+  ['maerkte/saison','Monate im Vergleich','Gibt es gute und schlechte Börsenmonate?','<path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/>'],
+  ['maerkte/korrelation','Was läuft gleich?','Was sich im Gleichschritt bewegt','<circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/>']]]]],
+['depot','Depot','',[['',[
+  ['depot/uebersicht','Mein Depot','Wert, Gewinn und Dividenden deiner Titel'],
+  ['depot/verlauf','Verlauf','Wie sich dein Depot entwickelt hätte'],
+  ['depot/dividenden','Dividenden','Was deine Titel ausschütten'],
+  ['depot/sicherung','Sichern','Sichern und auf ein anderes Gerät übertragen']]]]],
+['rechner','Rechner und Zinsen','Was möchtest du ausrechnen? Alle Werte lassen sich ändern, nichts davon wird übertragen.',[
+ ['Anlegen und vorsorgen',[
+  ['rechner/einmal','Was wäre wenn?','Was aus deinem Geld geworden wäre','<path d="M4.500 8.500A8.500 8.500 0 1 1 3.500 12M4 4v4.500h4.500M12 7.500V12l3 2"/>'],
+  ['rechner/sparplan','Sparplan','Jeden Monat ein fester Betrag','<path d="M4 20h4v-5h4v-5h4V5h4"/>'],
+  ['rechner/vorsorge','Altersvorsorgedepot','Neu ab 2027, mit Zulagen vom Staat','<path d="M3.500 12a8.500 8.500 0 0 1 17 0zM12 3.500V2.500M12 12v6a2 2 0 0 0 4 0"/>']]],
+ ['Zinsen und Sparen',[
+  ['zinsen/ueberblick','Zinsen und Inflation','Was Sparen bringt und Kredite kosten','<path d="M18.500 5.500l-13 13"/><circle cx="7.500" cy="7.500" r="2.600"/><circle cx="16.500" cy="16.500" r="2.600"/>'],
+  ['rechner/festgeld','Tages- und Festgeld','Zinsen und Steuern ausrechnen','<rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14v2.500"/>'],
+  ['zinsen/uebrig','Was bleibt übrig?','Schlagen die Zinsen die Inflation?','<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/>'],
+  ['rechner/kaufkraft','Kaufkraft','Was Geld von früher heute wert ist','<path d="M3.500 9.500h17l-2 10h-13zM8 9.500l3-6M16 9.500l-3-6M9.500 13v3M14.500 13v3"/>']]],
+ ['Haus und Kredit',[
+  ['rechner/baukredit','Baukredit','Monatsrate, Restschuld, Nebenkosten','<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>']]],
+ ['Für Erfahrene',[
+  ['rechner/portfolio','Portfolio-Mix','Mehrere Werte mischen und testen','<path d="M12 3.500V12h8.500A8.500 8.500 0 1 1 12 3.500zM15.500 4.200a8.500 8.500 0 0 1 4.300 4.300h-4.300z"/>'],
+  ['rechner/strategien','Strategien testen','12 Handelsregeln und deine eigene','<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="14" cy="18" r="1.800"/>'],
+  ['rechner/status','Aktueller Stand der Regeln','Welche Regeln gerade im Markt wären, keine Empfehlung','<path d="M10.500 6H20M10.500 12H20M10.500 18H20"/><circle cx="5.500" cy="6" r="1.500"/><circle cx="5.500" cy="12" r="1.500"/><circle cx="5.500" cy="18" r="1.500"/>'],
+  ['rechner/regeln','Strategien erklärt','Was hinter den Regeln steckt','<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.010"/>']]]]],
+['wissen','Wissen','Geld und Börse verständlich erklärt.',[
+ ['Einsteigen',[
+  ['wissen/kurs','Finanz-ABC','Zwölf kurze Lektionen für den Anfang','<path d="M2.500 9.500 12 5l9.500 4.500L12 14zM6.500 11.500V16c1.500 1.500 3.300 2.200 5.500 2.200s4-.700 5.500-2.200v-4.500M21.500 9.500V15"/>']]],
+ ['Nachschlagen',[
+  ['wissen/lexikon','Lexikon','Alle Begriffe kurz erklärt','<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'],
+  ['wissen/fragen','Fragen und Antworten','Zu Sparen, Krediten und Inflation','<path d="M4 5h16v11.500h-8L7.500 20v-3.500H4zM9.800 9a2.200 2.200 0 1 1 3 2c-.500.200-.800.600-.800 1.200M12 14.200v.010"/>']]],
+ ['Über diese Seite',[
+  ['wissen/rechtliches','Rechtliches','Impressum, Datenschutz und Haftung','<path d="M12 3.500l7.500 3v5c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9v-5zM9 12l2.200 2.200L15.300 10"/>']]]]]];
+const LASCHEN=[['start','Start'],['boerse','Börse'],['depot','Depot'],['rechner','Rechner'],['wissen','Wissen']];
+const SEITE={},GRUPPE={};for(const [t,,,G] of BAU)for(const [g,L] of G)for(const x of L){SEITE[x[0]]={tab:t,n:x[1],x:x[2],i:x[3]};GRUPPE[x[0]]=[g,L]}
+// Name einer Seite für Zurück-Link und Suche
+const NAME={start:'Start','boerse/uebersicht':'Börse','rechner/uebersicht':'Rechner','wissen/uebersicht':'Wissen'};
+function nameVon(o){
+  const [a,b,x]=o.split('/'),k=b?a+'/'+b:a;if(NAME[k]||SEITE[k])return NAME[k]||SEITE[k].n;
+  const e=k==='maerkte/markt'?metaOf(x):k==='aktien/wert'&&CAT&&CAT.by[x];return e&&(e.name||e.n)||'Zurück';
 }
-// Hinweis auf Seiten, die in der gewählten Ansicht nicht im Menü stehen
-const modHin=k=>{const m=MODI[stufe(k)-1];return`<p>Diese Seite gehört zur Ansicht <b>${m[1]}</b> und steht deshalb nicht in deinem Menü. Ansehen kannst du sie trotzdem.</p><button type="button" class="btn" data-act="modus:${m[0]}">Zu „${m[1]}“ wechseln</button>`};
+// Welche Seite öffnet, wenn nur der Bereich in der Adresse steht. Die alten Bereiche bleiben für geteilte Links gültig.
+const ERSTE={boerse:'uebersicht',depot:'uebersicht',rechner:'uebersicht',wissen:'uebersicht',maerkte:'uebersicht',aktien:'suche',news:'aktuell',zinsen:'ueberblick'};
+const tabVon=(k,v)=>k==='start'?'start':(SEITE[k]||SEITE[v&&v.sub]||{}).tab||k.split('/')[0];
+const zeichen=p=>`<span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24">${p}</svg></span>`;
+const zeile=([h,n,x,i])=>`<a class="bz" href="#/${h}">${zeichen(i)}<span><b>${n}</b><small>${x}</small></span><i aria-hidden="true">›</i></a>`;
+// Übersicht einer Lasche. Fehlen die Kursdaten, stehen nur die Seiten da, die ohne sie funktionieren.
+function uebersicht(t,oben=''){
+  const [,n,l,G]=BAU.find(b=>b[0]===t);
+  return head(n,l)+oben+'<div class="bau">'+G.map(([g,L])=>[g,L.filter(x=>!fatal||OHNEK(x[0]))]).filter(x=>x[1].length).map(([g,L])=>`<section class="card"><p class="ct">${g}</p>${L.map(zeile).join('')}</section>`).join('')+'</div>'+DISC;
+}
+// Am Ende jeder Seite: was in derselben Gruppe noch steht
+function nebenan(k){
+  const g=GRUPPE[k];if(!g||!g[0])return'';const L=g[1].filter(x=>x[0]!==k&&(!fatal||OHNEK(x[0])));
+  return L.length?`<p class="grp">Auch unter „${g[0]}“</p><div class="chips">${L.map(x=>`<a class="chip" href="#/${x[0]}">${x[1]}</a>`).join('')}</div>`:'';
+}
 // ---------- Lexikon ----------
 // [Schlüssel, Kapitel, Begriff, Erklärung]
 const GLOSS=[
@@ -1063,7 +1134,7 @@ const GLOSS=[
 ['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
 ['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
 ];
-const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele, die Auswertungen unter „Mein Depot“ und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen in der Lasche „News“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und in der Lasche „News“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Ansicht, Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern, eigene Regeln und dein Fortschritt im Finanz-ABC) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Mein Depot<\/h3>\n<p>Titel, Stückzahlen und Einstandskurse, die du unter „Mein Depot“ einträgst, werden nur im Speicher deines Browsers abgelegt und nicht an uns übertragen. Um Kurse, Verläufe und Dividenden anzuzeigen, lädt dein Browser die öffentlichen Kursdateien der eingetragenen Titel vom Hoster, ohne Stückzahlen und Beträge. Du kannst die Einträge jederzeit unter „Sichern und übertragen“ löschen. Eine Sicherung gibst du nur weiter, wenn du sie selbst teilst.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele, die Auswertungen unter „Mein Depot“ und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen unter „News und Börsentag“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und unter „News und Börsentag“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern, eigene Regeln und dein Fortschritt im Finanz-ABC) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Mein Depot<\/h3>\n<p>Titel, Stückzahlen und Einstandskurse, die du unter „Mein Depot“ einträgst, werden nur im Speicher deines Browsers abgelegt und nicht an uns übertragen. Um Kurse, Verläufe und Dividenden anzuzeigen, lädt dein Browser die öffentlichen Kursdateien der eingetragenen Titel vom Hoster, ohne Stückzahlen und Beträge. Du kannst die Einträge jederzeit unter „Sichern und übertragen“ löschen. Eine Sicherung gibst du nur weiter, wenn du sie selbst teilst.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
 // ---------- Seiten ----------
 const V={};
 const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
@@ -1074,42 +1145,28 @@ const hrefOf=r=>r[0]==='m'?'#/maerkte/markt/'+r.slice(2):'#/aktien/wert/'+encode
 const sekName=e=>e.k==='E'?(e.fo?'Fonds · ':'')+(THEMA[e.th]||e.ind||'ETF')+(e.ert==='T'?' · thesaurierend':e.ert==='A'?' · ausschüttend':''):(SEKT[e.sec]||'Ohne Sektor')+(e.ind?' · '+e.ind:'');
 
 // ----- Start -----
-const STARTL=[['rechner/einmal','Was wäre aus 10.000 € geworden?','Betrag, Markt und Startjahr wählen',1],
-['rechner/sparplan','Sparplan ausrechnen','Zum Beispiel 100 € im Monat seit 2010',1],
-['zinsen','Zinsen und Inflation','Was Sparen bringt und was Kredite gerade kosten',1],
-['rechner/baukredit','Baukredit ausrechnen','Monatsrate, Restschuld und Kaufnebenkosten',1],
-['aktien/kacheln','DAX heute','Welche Aktien heute steigen und welche fallen',1],
-['depot/uebersicht','Mein Depot','Eigene Titel eintragen und Wert, Gewinn und Dividenden verfolgen',1],
-['aktien/suche','Aktie oder ETF nachschlagen','Kurs, Börsenwert, Dividende, ISIN und WKN',1],
-['maerkte/crashs','Wie schlimm waren die Crashs?','Tiefe und Dauer bis zur Erholung',1],
-['wissen/lexikon','Begriffe einfach erklärt',`${GLOSS.length} kurze Erklärungen von Girokonto bis Zinsbindung`,1],
-['rechner/strategien','Strategien testen','12 bekannte Regeln und deine eigene',2],
-['rechner/portfolio','Portfolio mischen','Mit Umschichten, Rückgang und Jahresrenditen',2],
-['maerkte/korrelation','Was läuft gleich?','Korrelationen zwischen Märkten und Aktien',2],
-['aktien/dividenden','Dividenden vergleichen','DAX, S&amp;P 500 und weitere Indizes',2]];
-// Vorschläge auf der Startseite, passend zur gewählten Ansicht. Bei „Alles“ stehen die für Erfahrene getrennt.
-const startListe=()=>{const L=STARTL.filter(x=>sieht(x[0])),z=M=>'<div class="start">'+M.map(([h,t,x])=>`<a href="#/${h}"><b>${t}</b><span>${x}</span></a>`).join('')+'</div>',zwei=mStufe()===3;
- return'<h2 style="margin-top:18px">Zum Ausprobieren</h2>'+z(zwei?L.filter(x=>x[3]===1):L)+(zwei?'<h2>Für Erfahrene</h2>'+z(L.filter(x=>x[3]===2)):'')};
+// Was viele oft brauchen, direkt auf der Startseite. Alles andere steht in den Übersichten.
+const OFT=['aktien/suche','aktien/kacheln','rechner/einmal','rechner/sparplan','zinsen/ueberblick','rechner/baukredit','maerkte/crashs','wissen/lexikon'];
+const oft=()=>'<section class="card"><p class="ct">Oft gebraucht</p><div class="oft">'+OFT.map(k=>`<a href="#/${k}">${zeichen(SEITE[k].i)}<b>${SEITE[k].n}</b></a>`).join('')+'</div></section>';
 V['start']={
  html:()=>`<button type="button" class="sfeld" data-act="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Aktie, Rechner oder Begriff suchen</span></button>
- ${modWahl()}
  <div id="w-neu"></div>
  <section class="card kurz" id="w-kurz" hidden><p class="ct">Der Börsentag in Kürze</p><div id="w-tag"></div><p class="keur" id="w-eur"></p><p class="hint" id="w-th"></p></section>
  <div id="w-dep"></div>
+ ${oft()}
  <div id="w-watch"></div>
- <section class="card"><p class="ct">Märkte im Überblick</p><div id="w-mkt"></div><p class="hint" id="w-date"></p>${sieht('maerkte')?'<a class="btn" style="margin-top:10px" href="#/maerkte/uebersicht">Alle Märkte ansehen</a>':''}</section>
+ <section class="card"><p class="ct">Märkte im Überblick</p><div id="w-mkt"></div><p class="hint" id="w-date"></p><a class="btn" style="margin-top:10px" href="#/maerkte/uebersicht">Alle Märkte ansehen</a></section>
  <section class="card"><p class="ct">Aktuelles</p><ul class="li" id="w-news"></ul><a class="btn" style="margin-top:10px" href="#/news">Alle News und Termine</a></section>
- ${startListe()}
  <p class="disc">JPeaK Markets ist zum Nachschlagen und Ausprobieren da. Die Seite gibt keine Anlageberatung und keine Empfehlungen zum Kauf oder Verkauf. Verluste bis zum Totalverlust sind möglich. <a href="#/wissen/rechtliches/haftung">Mehr dazu</a></p>`,
  async upd(st){
   const worte=()=>{const t=tagInWorten(CAT);$('w-kurz').hidden=!t.length;put('w-tag',t.map(x=>'<p>'+x+'</p>').join(''));put('w-eur',inEuro());put('w-th','Automatisch aus den Kursen erstellt. Die Sätze sagen, was passiert ist, nicht warum. <a href="#/news">Mehr zum Börsentag</a>')};
   put('w-neu',kStart());worte();if(!CAT)needCat().then(()=>{if(!st())worte()},()=>{});
   dStart(st).catch(()=>{});
-  const top=(mStufe()===1?['dax','spx','world','gold']:['dax','spx','ndx','world','sx5e','gold','btc','eurusd']).map(metaOf).filter(Boolean);
+  const top=['dax','spx','ndx','world','sx5e','gold','btc','eurusd'].map(metaOf).filter(Boolean);
   put('w-mkt','<ul class="li">'+top.map(mktLi).join('')+'</ul>');
-  txt('w-date','Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr. '+zeitHinweis());
+  txt('w-date','Die Prozentzahl ist die Veränderung zum Vortag, die Linie zeigt das letzte Jahr. '+(S.watch.length?'':'Mit dem Stern merkst du dir einen Markt oder eine Aktie, dann steht sie hier in deiner Beobachtungsliste. ')+zeitHinweis());
   {const T=kommend().slice(0,1).map(terminLi).join('');put('w-news',T);getNews().then(N=>{if(!st())put('w-news',T+N.m.filter(m=>!m.en||m.de).filter(m=>m.k!=='rede').slice(0,3).map(m=>meldLi(m,true)).join(''))},()=>{})}
-  if(!S.watch.length){put('w-watch',mStufe()===1?'':'<section class="card"><p class="ct">Deine Beobachtungsliste</p><p class="hint" style="margin:0">Tippe bei einem Markt oder einer Aktie auf den Stern. Die Liste bleibt nur auf deinem Gerät gespeichert.</p></section>');return}
+  if(!S.watch.length){put('w-watch','');return}
   let c=null;if(S.watch.some(r=>r[0]==='a'))try{c=await needRefs(S.watch)}catch(e){}
   if(st())return;
   put('w-watch','<section class="card"><p class="ct">Deine Beobachtungsliste</p><ul class="li">'+S.watch.map(r=>r[0]==='m'?(metaOf(r.slice(2))?mktLi(metaOf(r.slice(2))):''):(c?.by[r.slice(2)]?secLi(c.by[r.slice(2)]):`<li>${star(r)}<span>${esc(r.slice(2))}<small>Zurzeit keine Daten</small></span><span></span></li>`)).join('')+'</ul></section>');
@@ -1119,6 +1176,9 @@ const mktLi=m=>`<li>${star('m:'+m.id)}<a href="#/maerkte/markt/${m.id}">${esc(m.
 const secLi=(e,k='d1',rk)=>`<li>${rk?`<span class="rk">${rk}</span>`:star('a:'+e.s)}<a href="${hrefOf('a:'+e.s)}">${esc(e.n)}<small>${esc(sekName(e))}</small></a><span class="r"><b class="${cls(e[k])}">${pct(e[k],k==='d1'?2:1)}</b><small class="mut">${k==='d1'&&e.d<NEUTAG?kurzDat(e.d)+' · ':''}${kurs(e.p,e.c)}</small></span></li>`;
 // Erklärt die Zeitangaben neben den Kursen
 const zeitHinweis=()=>lvAn?'Steht dort eine Uhrzeit, ist der Kurs von heute, sonst gilt der letzte Kurs vom angegebenen Tag. Kurse werden an Börsentagen laufend erneuert und kommen bis zu 20 Minuten verzögert, zuletzt abgerufen '+(tagKey(LV.stand)===tagKey(Date.now())?'heute':'am '+kurzDat(tagKey(LV.stand)))+' um '+uhr(LV.stand)+' Uhr.':'Die Kurse sind vom angegebenen Tag, abgerufen am '+kurzDat(tagKey(IDX.updated))+' um '+uhr(IDX.updated)+' Uhr.';
+
+// ----- Übersicht der Lasche Börse -----
+V['boerse/uebersicht']={share:[],html:()=>uebersicht('boerse','<button type="button" class="sfeld" data-act="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Aktie, ETF oder Markt suchen</span></button>'),async upd(){}};
 
 // ----- Märkte: Übersicht -----
 V['maerkte/uebersicht']={
@@ -1672,7 +1732,7 @@ function boersentag(cat){
 }
 
 V['news/aktuell']={
- html:()=>head('News','Der Börsentag in Zahlen, amtliche Meldungen und die nächsten Termine. Für Schlagzeilen aus der Presse geht es mit einem Tipp zu den Nachrichtenseiten.')+`
+ html:()=>head('News und Börsentag','Der Börsentag in Zahlen, amtliche Meldungen und die nächsten Termine. Für Schlagzeilen aus der Presse geht es mit einem Tipp zu den Nachrichtenseiten.')+`
  <section class="card"><p class="ct">Der Börsentag</p><div id="n-tag"></div><p class="hint">Automatisch aus den Kursen dieser Seite erstellt, während des Handels bis zu 20 Minuten verzögert. Die Zahlen sagen, was passiert ist, nicht warum.</p></section>
  <section class="card"><p class="ct">Schlagzeilen aus der Presse</p><p class="hint" style="margin-top:0">Öffnet Google News mit den Meldungen der letzten 24 Stunden.</p><div class="chips">${[['Börse','Börse'],['DAX','DAX'],['Wall Street','Wall Street'],['Zinsen','Leitzins'],['Quartalszahlen','Quartalszahlen'],['Gold','Goldpreis'],['Öl','Ölpreis'],['Krypto','Bitcoin']].map(([n,s])=>extLink(suchNews(s),n,'chip x')).join('')}</div><div id="n-watch"></div>
   <p class="hint">Oder direkt zu: ${[['tagesschau','https://www.tagesschau.de/wirtschaft/finanzen'],['Handelsblatt','https://www.handelsblatt.com'],['finanzen.net','https://www.finanzen.net'],['Spiegel Wirtschaft','https://www.spiegel.de/wirtschaft/'],['t-online Finanzen','https://www.t-online.de/finanzen/']].map(([n,u])=>extLink(u,n)).join(' · ')}</p></section>
@@ -1829,7 +1889,7 @@ const zalt=Z=>Z&&Date.now()-Z.stand>12*DAY?' Achtung: Zuletzt erneuert am '+fmtD
 // ----- Auf einen Blick -----
 V['zinsen/ueberblick']={
  share:['zs'],
- html:()=>head('Zinsen und Geld','Was Sparen bringt, was ein Kredit kostet und wie schnell die Preise steigen. Tippe auf eine Zeile, um den Verlauf zu sehen.')+`<div id="z-n"></div><section class="card" id="z-k"><div class="zl" id="z-l"></div></section>
+ html:()=>head('Zinsen und Inflation','Was Sparen bringt, was ein Kredit kostet und wie schnell die Preise steigen. Tippe auf eine Zeile, um den Verlauf zu sehen.')+`<div id="z-n"></div><section class="card" id="z-k"><div class="zl" id="z-l"></div></section>
  <section class="card" id="z-c"><p class="ct" id="z-t"></p>${chips('zs.p',ZPER)}<div class="chart" id="c1" style="margin-top:8px"></div><p class="hint" id="h1"></p></section>
  <div class="two" id="z-2"><section class="card"><p class="ct">Baukredit nach Zinsbindung ${q('zinsbindung')}</p><table id="t1"></table></section><section class="card"><p class="ct">Festgeld nach Laufzeit ${q('festgeld')}</p><table id="t2"></table></section></div>
  <h2>Selbst durchrechnen</h2><div class="start">
@@ -2009,11 +2069,8 @@ V['rechner/kaufkraft']={
 };
 
 // ----- Alle Rechner auf einen Blick -----
-const RUEB=[['Anlegen',[['einmal','Was wäre wenn?','Was aus einem Betrag geworden wäre, mit echten Kursen'],['sparplan','Sparplan','Jeden Monat ein fester Betrag, im Rückblick oder als Beispiel'],['portfolio','Portfolio-Mix','Mehrere Werte mischen und die Schwankungen vergleichen']]],
-['Sparen',[['festgeld','Tages- und Festgeld','Zinsen, Steuern und was nach der Inflation übrig bleibt'],['kaufkraft','Kaufkraft','Was Geld von früher heute wert ist']]],
-['Haus und Kredit',[['baukredit','Baukredit','Monatsrate, Restschuld und auf Wunsch alle Kaufnebenkosten']]],
-['Strategien',[['strategien','Strategien testen','12 bekannte Handelsregeln und deine eigene, verglichen mit einfachem Halten'],['status','Aktueller Stand der Regeln','Welche Regeln gerade im Markt wären, keine Empfehlung'],['regeln','Strategien erklärt','Was hinter den Regeln steckt']]]];
-V['rechner/uebersicht']={share:[],html:()=>head('Alle Rechner','Was möchtest du ausrechnen? Alle Werte lassen sich ändern, nichts davon wird übertragen.')+RUEB.map(([t,L])=>[t,L.filter(x=>sieht('rechner/'+x[0]))]).filter(x=>x[1].length).map(([t,L])=>`<h2${t==='Anlegen'?' style="margin-top:4px"':''}>${t}</h2><div class="start">${L.map(([k,n,x])=>`<a href="#/rechner/${k}"><b>${n}</b><span>${x}</span></a>`).join('')}</div>`).join('')+DISC,async upd(){}};
+V['rechner/uebersicht']={share:[],html:()=>uebersicht('rechner'),async upd(){}};
+V['wissen/uebersicht']={share:[],html:()=>uebersicht('wissen'),async upd(){}};
 
 // ----- Fragen und Antworten (Wissen) -----
 const ZE=[['Sparen',[
@@ -2114,7 +2171,6 @@ V['rechner/vorsorge']={
   put('t3','<tr><th>Jahr</th><th>Selbst gezahlt</th><th>Vom Staat</th><th>Im Depot</th></tr>'+L.J.map(x=>`<tr><td>${x.j}<small>mit ${x.j-p.geb}</small></td><td>${geld(x.z.eig)}</td><td>${geld(x.z.ges)}</td><td>${geld(x.v)}</td></tr>`).join('')+`<tr><td colspan="4"><small>Die Zulage für ein Jahr landet erst im Jahr danach im Depot, die letzte nach dem Ende der Einzahlungen.</small></td></tr>`);
  }
 };
-RUEB.splice(1,0,['Altersvorsorge',[['vorsorge','Altersvorsorgedepot','Neu ab 2027: Zulagen vom Staat und was daraus werden könnte']]]);
 // ---------- Finanz-ABC: Schritt für Schritt ----------
 // Kleine Bilder aus HTML, damit jede Lektion auch ohne Kursdaten funktioniert
 const kBalken=(t0,L,h='')=>{const m=Math.max(...L.map(x=>x[1]));return`<p class="ct">${t0}</p><div class="kb">${L.map(([l,v,t,c])=>`<div><span>${l}</span><i class="${c||''}" style="width:${Math.max(3,v/m*100).toFixed(1)}%"></i><b>${t}</b></div>`).join('')}</div>${h?`<p class="hint">${h}</p>`:''}`};
@@ -2214,7 +2270,7 @@ function inEuro(){
 }
 V['wissen/kurs']={
  share:[],
- html(){const n=kNaechste(),c=S.kurs.ok.length;return head('Schritt für Schritt','Geld und Börse von Anfang an erklärt. Du brauchst kein Vorwissen, und dumme Fragen gibt es hier nicht.')+`<section class="card"><p class="ct">${n?(c?c+' von '+KL.length+' Lektionen geschafft':'Zwölf Lektionen, jede ein bis zwei Minuten'):'Alle '+KL.length+' Lektionen geschafft, stark!'}</p>${kLinie()}${n?`<a class="btn p" style="margin-top:12px" href="#/wissen/lektion/${n.id}">${c?'Weiter mit Lektion '+kNr(n)+': '+n.t:'Mit Lektion 1 anfangen'}</a>`:'<p class="hint">Du kennst jetzt die Grundlagen. Probier als Nächstes einen Rechner aus oder schlag einen Begriff im Lexikon nach.</p><div class="row" style="margin-top:10px"><a class="btn" href="#/rechner/uebersicht">Alle Rechner</a><a class="btn" href="#/wissen/lexikon">Lexikon</a>'+(mStufe()===1?'<button type="button" class="btn" data-act="modus:f">Bereit für mehr? Märkte und Aktien einblenden</button>':'')+'</div>'}</section>`
+ html(){const n=kNaechste(),c=S.kurs.ok.length;return head('Schritt für Schritt','Geld und Börse von Anfang an erklärt. Du brauchst kein Vorwissen, und dumme Fragen gibt es hier nicht.')+`<section class="card"><p class="ct">${n?(c?c+' von '+KL.length+' Lektionen geschafft':'Zwölf Lektionen, jede ein bis zwei Minuten'):'Alle '+KL.length+' Lektionen geschafft, stark!'}</p>${kLinie()}${n?`<a class="btn p" style="margin-top:12px" href="#/wissen/lektion/${n.id}">${c?'Weiter mit Lektion '+kNr(n)+': '+n.t:'Mit Lektion 1 anfangen'}</a>`:'<p class="hint">Du kennst jetzt die Grundlagen. Probier als Nächstes einen Rechner aus oder schlag einen Begriff im Lexikon nach.</p><div class="row" style="margin-top:10px"><a class="btn" href="#/rechner/uebersicht">Alle Rechner</a><a class="btn" href="#/wissen/lexikon">Lexikon</a><a class="btn" href="#/boerse">Zur Börse</a></div>'}</section>`
   +KURS.map(([t,x,L],i)=>`<section class="card"><p class="ct">Teil ${i+1}: ${t}</p><p class="msg" style="margin-bottom:4px">${x}</p><ul class="li kl">${L.map(l=>`<li><span class="kn${kOk(l.id)?' ok':''}">${kOk(l.id)?'✓':kNr(l)}</span><a href="#/wissen/lektion/${l.id}">${l.t}<small>${l.k}</small></a><span class="mut" aria-hidden="true">›</span></li>`).join('')}</ul></section>`).join('')
   +(c?'<button type="button" class="btn" data-act="krest" style="margin-bottom:12px">Fortschritt zurücksetzen</button>':'')+'<p class="disc">Dein Fortschritt bleibt nur auf diesem Gerät gespeichert. '+DISC.replace(/^<p class="disc">/,'')},
  async upd(){}
@@ -2223,7 +2279,7 @@ V['wissen/lektion']={
  sub:'wissen/kurs',share:[],
  html(id){const x=KL.find(l=>l.id===id);if(!x)return'<p class="msg">Diese Lektion gibt es nicht. <a href="#/wissen/kurs">Zu allen Lektionen</a></p>';
   const n=kNr(x),v=KL[n-2],w=KL[n],L=x.l.map(([t,h])=>`<a class="btn" href="${h}"${h[0]==='#'?'':' target="_blank" rel="noopener noreferrer"'}>${t}</a>`).join('');
-  return`<p class="kkopf"><a href="#/wissen/kurs">Alle Lektionen</a><span>${x.teil} · ${n} von ${KL.length}</span></p><h2>${x.t}</h2><section class="card ktext">${x.p.map(p=>`<p>${p}</p>`).join('')}${x.dyn?'<p id="k-dyn" hidden></p>':''}</section>
+  return`<p class="kkopf"><span>${x.teil}</span><span>Lektion ${n} von ${KL.length}</span></p><h2>${x.t}</h2><section class="card ktext">${x.p.map(p=>`<p>${p}</p>`).join('')}${x.dyn?'<p id="k-dyn" hidden></p>':''}</section>
   <section class="card">${x.b()}</section><section class="card kmerk"><p class="ct">Das nimmst du mit</p><p>${x.m}</p></section>
   <section class="card"><p class="ct">Kurz mitgedacht</p><p class="kfrage">${x.f[0]}</p><div id="k-f"></div></section>${L?`<section class="card"><p class="ct">Mehr dazu</p><div class="row">${L}</div></section>`:''}
   <div class="row knav">${v?`<a class="btn" href="#/wissen/lektion/${v.id}">Zurück</a>`:''}<button type="button" class="btn p" data-act="kweiter:${x.id}">${w?'Weiter: '+w.t:'Fertig'}</button></div>`+DISC},
@@ -2508,16 +2564,16 @@ const DACT={
 };
 // Karte auf der Startseite und Knopf auf der Seite eines Titels
 async function dStart(st){
-  if(!DP)dLade();const d=dep();if(!sieht('depot')||!d.p.length){put('w-dep','');return}
+  if(!DP)dLade();const d=dep();if(!d.p.length){put('w-dep','');return}
   const s=dSumme(await dReihen(d));if(st()||!s.n)return;
   put('w-dep',`<a class="card dstart" href="#/depot/uebersicht"><span><small>${esc(d.n)}</small><b>${dG(s.w)}</b></span>${s.T?`<span class="r"><small>${s.T===tagKey(Date.now())?'Heute':'Am '+kurzDat(s.T)}</small><b class="${cls(s.tg)}">${pct(s.tp,2)}</b></span>`:''}<span class="mut" aria-hidden="true">›</span></a>`);
 }
-const dKnopf=r=>sieht('depot')?`<button type="button" class="btn" data-act="dneu:${esc(r)}">${(DP||dLade()).L[DP.k].p.some(x=>x.r===r)?'Im Depot ändern':'Ins Depot'}</button>`:'';
+const dKnopf=r=>`<button type="button" class="btn" data-act="dneu:${esc(r)}">${(DP||dLade()).L[DP.k].p.some(x=>x.r===r)?'Im Depot ändern':'Ins Depot'}</button>`;
 // ---------- Suche über alles ----------
 // Stichwörter je Seite, damit auch Alltagsbegriffe ans Ziel führen
 const STICH={
  'news/aktuell':'nachrichten schlagzeilen meldungen termine börsentag passiert presse',
- 'news/kalender':'feiertag feiertage öffnungszeiten börsenzeiten geöffnet geschlossen handelszeiten uhrzeit weihnachten silvester neujahr ostern',
+ 'news/kalender':'feiertag feiertage öffnungszeiten börsenzeiten geöffnet offen geschlossen handelszeiten uhrzeit weihnachten silvester neujahr ostern',
  'maerkte/uebersicht':'indizes index rohstoffe krypto währungen kurse etfs weltweit',
  'maerkte/vergleich':'vergleichen gegenüberstellen diagramm',
  'maerkte/crashs':'börsencrash einbruch kurssturz krise finanzkrise corona dotcom erholung verluste drawdown',
@@ -2531,7 +2587,9 @@ const STICH={
  'aktien/sektoren':'branchen branche technologie banken energie gesundheit',
  'zinsen/ueberblick':'leitzins ezb inflation inflationsrate bauzinsen sparzinsen kreditzinsen tagesgeldzinsen festgeldzinsen ratenkredit hypothekenzinsen bundesanleihe',
  'zinsen/uebrig':'realzins inflation sparen verlust kaufkraft',
- 'rechner/uebersicht':'ausrechnen berechnen',
+ 'boerse/uebersicht':'märkte aktien news menü inhalt',
+ 'wissen/uebersicht':'lernen erklärungen hilfe menü inhalt',
+ 'rechner/uebersicht':'ausrechnen berechnen menü inhalt',
  'rechner/einmal':'einmalanlage rendite früher investiert rückblick 10000',
  'rechner/sparplan':'monatlich sparen sparrate etf-sparplan vermögen aufbauen zinseszins',
  'rechner/portfolio':'portfolio mischung aufteilung depot streuung rebalancing',
@@ -2551,9 +2609,10 @@ const STICH={
  'wissen/fragen':'faq erklärung einlagensicherung sicher sicherheit bank freistellungsauftrag',
  'wissen/rechtliches':'impressum datenschutz haftung kontakt quellen beratung'
 };
-// Seiten, deren Menüname allein nicht verständlich wäre
-const SNAME={'wissen/kurs':'Finanz-ABC: Schritt für Schritt','news/aktuell':'News und Börsentag','maerkte/uebersicht':'Alle Märkte','maerkte/vergleich':'Märkte und Aktien vergleichen','zinsen/ueberblick':'Zinsen auf einen Blick','rechner/strategien':'Strategien testen','rechner/status':'Aktueller Stand der Regeln','rechner/regeln':'Strategien erklärt','depot/uebersicht':'Mein Depot','depot/verlauf':'Verlauf meines Depots','depot/dividenden':'Dividenden meines Depots','depot/sicherung':'Depot sichern und übertragen'};
-const FUELL=new Set('was ist sind der die das ein eine einen einer wie viel viele kostet kosten mein meine meinen fur und im in auf zu zur zum von vom den dem des heute aktuell aktuelle gerade uber mit bei ich kann man es gibt steht wo finde bitte euro eur prozent bedeutet heisst bedeuten'.split(' '));
+// Namen, die für sich allein stehen müssen, und andere Wörter, unter denen eine Seite direkt gefunden wird
+const SNAME={'wissen/kurs':'Finanz-ABC: Schritt für Schritt','aktien/suche':'Aktien und ETFs suchen','depot/verlauf':'Verlauf meines Depots','depot/dividenden':'Dividenden meines Depots','depot/sicherung':'Depot sichern und übertragen'};
+const SAUCH={'news/aktuell':'news','maerkte/uebersicht':'märkte','aktien/suche':'aktien','zinsen/ueberblick':'zinsen','depot/uebersicht':'depot','wissen/kurs':'finanz-abc'};
+const FUELL=new Set('wann hat haben welche was ist sind der die das ein eine einen einer wie viel viele kostet kosten mein meine meinen fur und im in auf zu zur zum von vom den dem des heute aktuell aktuelle gerade uber mit bei ich kann man es gibt steht wo finde bitte euro eur prozent bedeutet heisst bedeuten'.split(' '));
 // Gleiche Schreibweise für ä und ae, ß und ss, groß und klein
 const gleich=s=>String(s).toLowerCase().replace(/ä|ae/g,'a').replace(/ö|oe/g,'o').replace(/ü|ue/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Gängige Kurznamen, unter denen viele suchen
@@ -2561,9 +2620,11 @@ const KNAME={'116 116':'sperren','116116':'sperren',vw:'volkswagen',google:'alph
 let SX=null;
 function suchIndex(){
   if(SX)return SX;const L=[],w=s=>gleich(s).split(/[^a-z0-9&+.-]+/).filter(Boolean);
-  for(const p of ['rechner/status','rechner/regeln'])L.push({art:'s',t:SNAME[p],x:'Rechner',h:'#/'+p,n:gleich(SNAME[p]),k:w(STICH[p]+' '+SNAME[p])});
-  for(const [a,n,s] of NAV)s.forEach(([k,m],i)=>{const p=a+'/'+k,l=SNAME[p]||m;L.push({art:'s',t:l,x:n,h:'#/'+p,n:gleich(l),k:w((STICH[p]||'')+' '+l+(i?'':' '+n)),a:i?'':gleich(n)})});
-  L.push({art:'s',t:'Ansicht ändern',x:'Einsteiger, Fortgeschritten oder Alles',h:'#/start',n:'ansicht andern',k:w('ansicht modus menü einfach fortgeschritten einstellung einstellungen laschen ausblenden einblenden')});
+  const seite=(p,l,x,k,a='')=>L.push({art:'s',t:l,x,h:'#/'+p,n:gleich(l),k:w(k+' '+l),a:gleich(a)});
+  for(const [t,,,G] of BAU)
+    for(const [,S] of G)for(const [p,m] of S)seite(p,SNAME[p]||m,LASCHEN.find(y=>y[0]===t)[1],(STICH[p]||'')+' '+(SAUCH[p]||''),SAUCH[p]);
+  // Die Übersichten stehen bei gleich guten Treffern hinter den einzelnen Seiten
+  for(const [t,n,x] of BAU)if(t!=='depot')seite(t+'/uebersicht',t==='rechner'?'Alle Rechner':'Übersicht: '+n,x,(STICH[t+'/uebersicht']||'')+' '+n,LASCHEN.find(y=>y[0]===t)[1]);
   for(const g of GLOSS)L.push({art:'b',t:g[2],x:g[3],l:g[4],n:gleich(g[2]),k:w(g[2]+' '+g[0]),v:gleich(g[3])});
   for(const x of KL)L.push({art:'s',t:'Lektion: '+x.t,x:'Finanz-ABC',h:'#/wissen/lektion/'+x.id,n:gleich(x.t),k:w(x.t+' '+x.s)});
   for(const [,F] of ZE)for(const [f,x] of F)L.push({art:'f',t:f,x,n:gleich(f),k:w(f),v:gleich(x)});
@@ -2584,7 +2645,7 @@ function abstand(a,b,max){
 }
 function meinst(s){
   if(s.length<4)return[];const max=s.length>6?2:1,K=new Map(),nimm=(t,g)=>{const n=gleich(t).split(/[\s(]/)[0];if(n.length<3)return;const d=Math.min(abstand(s,n,max),n.length>s.length?abstand(s,n.slice(0,s.length),max)+.5:9);if(d<=max&&(!K.has(t)||K.get(t)>d-g))K.set(t,d-g)};
-  for(const n of NAV)for(const x of n[2])nimm(x[1],.3);for(const m of META)nimm(m.name,.3);for(const g of GLOSS)nimm(g[2].replace(/ \(.*| und .*/,''),.2);for(const k of Object.values(STICH).join(' ').split(' '))nimm(k[0].toUpperCase()+k.slice(1),.1);
+  for(const x of Object.values(SEITE))nimm(x.n,.3);for(const x of LASCHEN)nimm(x[1],.3);for(const m of META)nimm(m.name,.3);for(const g of GLOSS)nimm(g[2].replace(/ \(.*| und .*/,''),.2);for(const k of Object.values(STICH).join(' ').split(' '))nimm(k[0].toUpperCase()+k.slice(1),.1);
   if(CAT)for(const e of CAT.w)nimm(e.n.replace(/ \(.*/,''),(e.x||[]).includes('dax')?.2:0);
   return[...K].sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
 }
@@ -2629,23 +2690,15 @@ function suchTippen(){
   if($('such-q').value.trim().length>1&&!fatal)needCat().then(()=>needAll()).then(()=>{if($('such').open&&$('such-q').value.trim())suchZeigen()},()=>{});
 }
 // ---------- Navigation ----------
-const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7.500 9h5M7.500 12.500h5M7.500 16h3"/>',maerkte:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',aktien:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',zinsen:'<path d="M18.500 5.500l-13 13"/><circle cx="7.500" cy="7.500" r="2.600"/><circle cx="16.500" cy="16.500" r="2.600"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',depot:'<rect x="3.500" y="8" width="17" height="11.500" rx="2"/><path d="M9 8V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8M3.500 13h17"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
-const NAV=[['start','Start',[]],
-['wissen','Finanz-ABC',[['kurs','Schritt für Schritt'],['lexikon','Lexikon'],['fragen','Fragen und Antworten'],['rechtliches','Rechtliches']]],
-['news','News',[['aktuell','Aktuell'],['kalender','Börsenkalender']]],
-['maerkte','Märkte',[['uebersicht','Übersicht'],['vergleich','Vergleich'],['crashs','Crashs'],['haltedauer','Wie lange anlegen?'],['saison','Monate im Vergleich'],['korrelation','Was läuft gleich?']]],
-['aktien','Aktien',[['suche','Aktien und ETFs suchen'],['kacheln','DAX heute'],['topflop','Top & Flop'],['dividenden','Dividenden'],['sektoren','Sektoren']]],
-['depot','Depot',[['uebersicht','Mein Depot'],['verlauf','Verlauf'],['dividenden','Dividenden'],['sicherung','Sichern und übertragen']]],
-['zinsen','Zinsen',[['ueberblick','Auf einen Blick'],['uebrig','Was bleibt übrig?']]],
-['rechner','Rechner',[['uebersicht','Alle Rechner'],['einmal','Was wäre wenn?'],['sparplan','Sparplan'],['portfolio','Portfolio-Mix'],['vorsorge','Altersvorsorgedepot'],['festgeld','Tages- und Festgeld'],['baukredit','Baukredit'],['kaufkraft','Kaufkraft'],['strategien','Strategien']]]];
+const I={start:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',boerse:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',rechner:'<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',depot:'<rect x="3.500" y="8" width="17" height="11.500" rx="2"/><path d="M9 8V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8M3.500 13h17"/>',wissen:'<path d="M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zm0 0v13"/>'};
 // Diese Seiten funktionieren auch ohne Kursdaten
 const OHNEK=k=>/^(zinsen|wissen)\b|^rechner(\/(uebersicht|vorsorge|festgeld|baukredit|kaufkraft))?$/.test(k);
 // Umgezogene Seiten: Alte Links führen weiter ans Ziel
 const UMZUG={'zinsen/sparen':'rechner/festgeld','zinsen/baukredit':'rechner/baukredit','zinsen/kaufkraft':'rechner/kaufkraft','zinsen/erklaert':'wissen/fragen',strategien:'rechner/strategien','strategien/backtest':'rechner/strategien','strategien/status':'rechner/status','strategien/erklaert':'rechner/regeln'};
-let letzte='',cur={key:'start',arg:null},tok=0,fatal=false;
+let letzte='',cur=null,tok=0,fatal=false;
 function parseHash(){
-  const [alt,qs]=(location.hash.replace(/^#\/?/,'')||'start').split('?'),path=UMZUG[alt]||alt,a=path.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return''}}),n=NAV.find(x=>x[0]===a[0]);
-  let key=V[a.slice(0,2).join('/')]?a.slice(0,2).join('/'):V[a[0]]?a[0]:n&&n[2].length?a[0]+'/'+n[2][0][0]:'start';
+  const [alt,qs]=(location.hash.replace(/^#\/?/,'')||'start').split('?'),path=Object.hasOwn(UMZUG,alt)?UMZUG[alt]:alt,a=path.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return''}});
+  let key=Object.hasOwn(V,a.slice(0,2).join('/'))?a.slice(0,2).join('/'):Object.hasOwn(V,a[0])?a[0]:Object.hasOwn(ERSTE,a[0])?a[0]+'/'+ERSTE[a[0]]:'start';
   return{key,arg:a[2]||null,qs,um:path!==alt,path:path||'start'};
 }
 function applyParams(key,qs){
@@ -2654,18 +2707,35 @@ function applyParams(key,qs){
 }
 const refsOf=v=>[].concat(getP(v.cat.slice(5)).rows||getP(v.cat.slice(5))).map(r=>r.r||r);
 const wantCat=(v,arg)=>v.cat===true?!CAT:v.cat==='wert'?!CAT||!CAT.by[arg]&&!CAT.voll:typeof v.cat==='string'&&refsOf(v).some(r=>r[0]==='a'&&!(CAT&&CAT.by[r.slice(2)]))&&!(CAT&&CAT.voll);
+// Verlauf: Jeder Eintrag merkt sich eine Nummer, die Seite davor und bei Einzelseiten, woher man kam.
+// So führt der Zurück-Link genau dorthin, und nach dem Zurückgehen steht man wieder an derselben Stelle.
+const ort=h=>h.key+(h.arg?'/'+h.arg:''),STELLE={};
+let zurueck=false,zAlt=null,halt=null;
+history.scrollRestoration='manual';
+addEventListener('scroll',()=>{if(cur&&halt===null)STELLE[ort(cur)]=scrollY},{passive:true});
+// Während die Seite noch nachlädt, wird die Stelle gehalten, außer jemand scrollt schon selbst
+for(const n of ['wheel','touchstart','keydown','pointerdown'])addEventListener(n,()=>{halt=null},{passive:true});
+function merken(h,v){
+  const z=history.state;if(z&&z.o===ort(h))return z;const einzeln=v.sub&&!v.menue,gleich=cur&&einzeln&&cur.key===h.key;
+  const her=!einzeln||h.key==='wissen/lektion'?null:gleich?(zAlt||{}).her:cur?ort(cur):null,neu={o:ort(h),v:cur?ort(cur):null,her:her||null};
+  history.replaceState(neu,'','#/'+h.path);return neu;
+}
 async function route(){
   const h=parseHash(),v=V[h.key],my=++tok;
   if(h.qs){applyParams(h.key,h.qs);saveS()}
-  if(h.qs||h.um){history.replaceState(null,'','#/'+h.path)}
+  if(h.qs||h.um)history.replaceState(null,'','#/'+h.path);
+  const alt=history.state&&history.state.o===ort(h)&&!(cur&&ort(cur)===ort(h)),z=merken(h,v);zAlt=z;
+  const wieder=alt||zurueck?STELLE[ort(h)]||0:0;zurueck=false;halt=wieder||null;
   cur={key:h.key,arg:h.arg,path:h.path};
-  const [a]=h.key.split('/'),act=v.sub||h.key,n=NAV.find(x=>x[0]===a);
-  const N=NAV.filter(x=>sieht(x[0]));$('nav').className='n'+N.length;$('nav').innerHTML=N.map(([k,l,s])=>`<a href="#/${k}${s.length?'/'+s[0][0]:''}"${k===a?' aria-current="page"':''}${fatal&&!OHNEK(k)?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${l}</span></a>`).join('');
-  $('sub').hidden=!n[2].length||!sieht(a);$('sub').innerHTML=n[2].filter(([k])=>sieht(a+'/'+k)).map(([k,l])=>`<a href="#/${a}/${k}"${a+'/'+k===act?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  const t=tabVon(h.key,v),B=BAU.find(b=>b[0]===t);
+  $('nav').className='n5';$('nav').innerHTML=LASCHEN.map(([k,l])=>`<a href="#/${k}"${k===t?' aria-current="page"':''}${fatal&&!OHNEK(k)?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${l}</span></a>`).join('');
+  // Das Depot behält seine kleine Leiste, überall sonst führt ein Link zurück zur Übersicht
+  $('sub').hidden=t!=='depot';$('sub').innerHTML=t==='depot'?B[3][0][1].map(([k,l])=>`<a href="#/${k}"${k===h.key?' aria-current="page"':''}>${l}</a>`).join(''):'';
   const on=$('sub').querySelector('[aria-current]');if(on)$('sub').scrollLeft=on.offsetLeft-60;
+  const ziel=t==='start'||t==='depot'||NAME[h.key]||fatal&&!OHNEK(h.key)?'':v.sub&&!v.menue?z.her||v.sub:t+'/uebersicht';
+  $('zur').hidden=!ziel;$('zur').innerHTML=ziel?`<a href="#/${esc(ziel)}" data-zur="${esc(ziel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg>${esc(nameVon(ziel))}</a>`:'';
+  $('mehr').hidden=true;
   $('share').hidden=fatal;
-  const fremd=(!v.sub||v.menue)&&!sieht(h.key)&&!(fatal&&!OHNEK(h.key));$('mhin').hidden=!fremd;$('mhin').innerHTML=fremd?modHin(h.key):'';
-  $('mfuss').hidden=mStufe()===3;$('mfuss').innerHTML=`Du siehst die Ansicht „${MODI[mStufe()-1][1]}“. <a href="#/start">Auf der Startseite ändern</a>`;
   listN=divN=40;const wo=cur.key+(cur.arg||'');if(wo!==letzte)window.scrollTo(0,0);letzte=wo;
   if(fatal&&!OHNEK(h.key)){$('view').innerHTML='';return}
   if(wantCat(v,h.arg)){
@@ -2673,7 +2743,9 @@ async function route(){
     try{await(v.cat===true?needCat():needRefs(v.cat==='wert'?['a:'+h.arg]:refsOf(v)))}catch(e){if(my!==tok)return;if(v.cat===true||v.cat==='wert'){$('view').innerHTML='<div class="alert"><b>Die Aktiendaten sind gerade nicht verfügbar.</b><br>Entweder läuft die tägliche Aktualisierung zum ersten Mal, oder es gibt eine kurze Störung. Bitte versuche es später noch einmal.</div>';return}}
     if(my!==tok)return;
   }
-  $('view').innerHTML=v.html(h.arg);await run();
+  $('view').innerHTML=v.html(h.arg);if(wieder)scrollTo(0,wieder);await run();if(cur&&ort(cur)!==ort(h))return;
+  if(halt!==null){scrollTo(0,halt);halt=null}
+  const m=nebenan(h.key);$('mehr').innerHTML=m;$('mehr').hidden=!m;
 }
 async function run(){
   const my=++tok,v=V[cur.key];document.querySelectorAll('.err').forEach(e=>e.remove());
@@ -2727,8 +2799,7 @@ const ACT={...DACT,
   zset(p,v){setP(p,+v);change().then(()=>{const e=$('f-'+p);if(e)e.value=getP(p)})},
   kant(id,i){kAntwort=[id,+i];kFertig(id);kZeig(KL.find(x=>x.id===id))},
   kweiter(id){kFertig(id);const w=KL[kNr(KL.find(x=>x.id===id))];go(w?'#/wissen/lektion/'+w.id:'#/wissen/kurs')},
-  modus(m){S.mod=m;modFrisch=true;saveS();const da=cur.key==='start';route().then(()=>{const b=da&&document.querySelector('.seg [aria-pressed=true]');if(b)b.focus({preventScroll:true})})},
-  kaus(){S.kurs.aus=true;saveS();run();toast('Ausgeblendet. Du findest alles unter „Finanz-ABC“.')},
+  kaus(){S.kurs.aus=true;saveS();run();toast('Ausgeblendet. Du findest alles unter „Wissen“.')},
   krest(){S.kurs.ok=[];S.kurs.aus=false;saveS();route()},
   avk(n){const a=S.av.k;while(a.length>+n)a.pop();while(a.length<+n)a.push(AVD.jb-3);sanitize();saveS();route()},
   cadd(p){getP(p).push(cond({}));change()},
@@ -2766,6 +2837,11 @@ document.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
   if(d.num){const v=t.value.trim()===''?getP(d.num):Math.max(+t.min,Math.min(+t.max,+t.value));if(isFinite(v)){setP(d.num,v);clearTimeout(inT);change().then(()=>{if(t.isConnected)t.value=getP(d.num)})}return}
   if(d.sel){setP(d.sel,/\.d$/.test(d.sel)?+t.value:t.value);listN=divN=40;t.blur();change()}
+});
+// Zurück-Link: Kam man gerade von dort, geht es im Verlauf einen Schritt zurück, sonst einfach zum Ziel
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-zur]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  zurueck=true;if(history.state&&history.state.v===a.dataset.zur){e.preventDefault();history.back()}
 });
 document.querySelectorAll('dialog').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)x.close()}));
 $('share').onclick=async()=>{

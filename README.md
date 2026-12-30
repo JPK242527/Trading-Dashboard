@@ -6,8 +6,8 @@ Private Webseite zum Nachschlagen und Durchrechnen: Märkte, Aktien, Dividenden,
 - `index.html`: die komplette Seite
 - `fetch_data.py`: holt die Daten und legt sie im Ordner `data/` ab
 - `.github/workflows/update.yml`: startet das Skript montags bis freitags dreimal am Tag (vormittags Asien, abends Europa, nachts USA und alles Übrige), außerdem nach jeder Änderung am Skript
-- `zinsen.py`: holt Leitzins, Bankzinsen, Inflation und Bundesanleihe für die Lasche „Zinsen“ (`data/zinsen.json`). Läuft vor `fetch_data.py` mit und darf ausfallen, ohne die Kurse zu stören. `data/zinsen_protokoll.txt` zeigt, was geklappt hat.
-- `news.py`: sammelt Überschriften amtlicher Meldungen für die Lasche „News“
+- `zinsen.py`: holt Leitzins, Bankzinsen, Inflation und Bundesanleihe für „Zinsen und Inflation“ und die Zinsrechner (`data/zinsen.json`). Läuft vor `fetch_data.py` mit und darf ausfallen, ohne die Kurse zu stören. `data/zinsen_protokoll.txt` zeigt, was geklappt hat.
+- `news.py`: sammelt Überschriften amtlicher Meldungen für „News und Börsentag“
 - `kurse_live.py`: holt während des Handels aktuelle Kurse und Eröffnungskurse für alle Märkte und die Hauptwerte
 - `.github/workflows/news.yml`: startet `kurse_live.py` und `news.py` werktags mehrmals in der Stunde und speichert `live.json` und `news.json` im Zweig `news`. GitHub lässt oft einzelne Starts aus oder verschiebt sie.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `preview.png`: Name, Symbol und Vorschaubild
@@ -22,6 +22,9 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News u
 
 ## Steuern, Kaufnebenkosten und Einlagensicherung
 Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Die Förderregeln für das Altersvorsorgedepot (Zulagen, Höchstbeträge, Altersgrenzen) stehen bei `const AVD`, Texte dazu im Lexikon. Die Lektionen des Finanz-ABC stehen bei `const KURS`. Welche Seiten in den Ansichten Einsteiger, Fortgeschritten und Alles im Menü stehen, regelt `const STUFE` (Suche und Links öffnen immer alles). Bei Änderungen prüfen: Sperr-Notruf 116 116, Fristen für Lastschriften, Schufa-Score und Freibetrag. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
+
+## Aufbau der Seite
+Unten stehen fünf Laschen: Start, Börse, Depot, Rechner und Wissen. Welche Seite wo steht, regelt in `index.html` die Liste `BAU`. Eine neue Seite muss dort in genau einer Gruppe eingetragen sein, dann erscheint sie in der Übersicht, in der Suche und beim Zurück-Link. Alte geteilte Links funktionieren weiter.
 
 ## Mein Depot
 Die Lasche „Depot“ speichert Titel, Stückzahlen und Einstandskurse nur im Browser des Besuchers (Speicherfach `jpeak-depot`), nichts davon liegt auf GitHub. Der Code steht in `index.html` im Abschnitt „Mein Depot“.
