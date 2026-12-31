@@ -21,13 +21,13 @@ Actions → Daten aktualisieren → Run workflow (Kurse) oder Actions → News u
 - Neuer ETF: Zeile in `ETFS` ergänzen
 
 ## Steuern, Kaufnebenkosten und Einlagensicherung
-Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Die Förderregeln für das Altersvorsorgedepot (Zulagen, Höchstbeträge, Altersgrenzen) stehen bei `const AVD`, Texte dazu im Lexikon. Die Lektionen des Finanz-ABC stehen bei `const KURS`. Welche Seiten in den Ansichten Einsteiger, Fortgeschritten und Alles im Menü stehen, regelt `const STUFE` (Suche und Links öffnen immer alles). Bei Änderungen prüfen: Sperr-Notruf 116 116, Fristen für Lastschriften, Schufa-Score und Freibetrag. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
+Die Grunderwerbsteuer je Bundesland steht in `index.html` bei `const GREST`. Die Förderregeln für das Altersvorsorgedepot (Zulagen, Höchstbeträge, Altersgrenzen) stehen bei `const AVD`, Texte dazu im Lexikon. Die Lektionen des Finanz-ABC stehen bei `const KURS`. Bei Änderungen prüfen: Sperr-Notruf 116 116, Fristen für Lastschriften, Schufa-Score und Freibetrag. Sparerpauschbetrag (1.000 €), Abgeltungsteuer (26,375 %) und Einlagensicherung (100.000 €) stehen fest in `index.html` (Stand Dezember 2026) und müssen bei einer Gesetzesänderung angepasst werden.
 
 ## Aufbau der Seite
 Unten stehen fünf Laschen: Start, Börse, Depot, Rechner und Wissen. Welche Seite wo steht, regelt in `index.html` die Liste `BAU`. Eine neue Seite muss dort in genau einer Gruppe eingetragen sein, dann erscheint sie in der Übersicht, in der Suche und beim Zurück-Link. Alte geteilte Links funktionieren weiter.
 
 ## Mein Depot
-Die Lasche „Depot“ speichert Titel, Stückzahlen und Einstandskurse nur im Browser des Besuchers (Speicherfach `jpeak-depot`), nichts davon liegt auf GitHub. Der Code steht in `index.html` im Abschnitt „Mein Depot“.
+Die Lasche „Depot“ speichert Titel, Stückzahlen, Einstandskurse sowie Tages- und Festgeld nur im Browser des Besuchers (Speicherfach `jpeak-depot`), nichts davon liegt auf GitHub. Der Code steht in `index.html` in den Abschnitten „Mein Depot“ und „Tages- und Festgeld im Depot“.
 
 ## Termine
 Termine und handelsfreie Tage für 2027 stehen in `index.html` bei `const TERMINE` und `const FREI`. Ende 2027 müssen die neuen Kalender eingetragen werden.

@@ -71,7 +71,7 @@ h2{font-size:20px;line-height:1.25;margin:6px 0 4px;letter-spacing:-.01em;text-w
 .warn b{color:var(--tx)}
 .alert{border:1px solid var(--bd);border-left:4px solid var(--neg);background:var(--card);border-radius:10px;padding:12px 14px;font-size:14px;margin:0 0 12px}
 .lb{display:block;font-size:12.5px;color:var(--mu);margin:0 0 4px}
-select,input[type=number],input[type=search],input[type=text]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-width:0}
+select,input[type=number],input[type=search],input[type=text],input[type=date]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-width:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}
 .grid:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
@@ -293,6 +293,9 @@ details>summary{cursor:pointer;font-size:14.5px;font-weight:600}
 #dep .list{overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 16px;min-height:0}
 #dep{margin-top:calc(env(safe-area-inset-top) + 10px)}
 #dep .grid{align-items:end}
+#dep .grid[hidden]{display:none}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:43px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media(max-width:480px){.breit .tile:first-child:nth-last-child(odd){grid-column:1/-1}}
 .dkopf{display:flex;gap:8px;align-items:center;margin:0 0 12px}
 .dkopf .chips{flex:1;margin:0}
@@ -967,9 +970,9 @@ const BAU=[
   ['maerkte/saison','Monate im Vergleich','Gibt es gute und schlechte Börsenmonate?','<path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/>'],
   ['maerkte/korrelation','Was läuft gleich?','Was sich im Gleichschritt bewegt','<circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/>']]]]],
 ['depot','Depot','',[['',[
-  ['depot/uebersicht','Mein Depot','Wert, Gewinn und Dividenden deiner Titel'],
+  ['depot/uebersicht','Mein Depot','Wert, Gewinn und Erträge deiner Titel und Zinsanlagen'],
   ['depot/verlauf','Verlauf','Wie sich dein Depot entwickelt hätte'],
-  ['depot/dividenden','Dividenden','Was deine Titel ausschütten'],
+  ['depot/dividenden','Dividenden','Was Titel, Tages- und Festgeld im Jahr bringen'],
   ['depot/sicherung','Sichern','Sichern und auf ein anderes Gerät übertragen']]]]],
 ['rechner','Rechner und Zinsen','Was möchtest du ausrechnen? Alle Werte lassen sich ändern, nichts davon wird übertragen.',[
  ['Anlegen und vorsorgen',[
@@ -1134,7 +1137,7 @@ const GLOSS=[
 ['over','Strategien','Overnight und Intraday','Overnight ist die Kursbewegung vom Schluss bis zur nächsten Eröffnung, Intraday die Bewegung während des Handelstags. Beide zusammen ergeben die Tagesrendite.'],
 ['saison','Strategien','Saisonalität','Muster nach Monaten, zum Beispiel „Sell in May“. Die Durchschnitte verdecken, dass jeder Monat in einzelnen Jahren auch ganz anders lief.']
 ];
-const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele, die Auswertungen unter „Mein Depot“ und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen unter „News und Börsentag“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und unter „News und Börsentag“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern, eigene Regeln und dein Fortschritt im Finanz-ABC) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Mein Depot<\/h3>\n<p>Titel, Stückzahlen und Einstandskurse, die du unter „Mein Depot“ einträgst, werden nur im Speicher deines Browsers abgelegt und nicht an uns übertragen. Um Kurse, Verläufe und Dividenden anzuzeigen, lädt dein Browser die öffentlichen Kursdateien der eingetragenen Titel vom Hoster, ohne Stückzahlen und Beträge. Du kannst die Einträge jederzeit unter „Sichern und übertragen“ löschen. Eine Sicherung gibst du nur weiter, wenn du sie selbst teilst.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
+const LAW="<div class=\"law\">\n<section class=\"card\" id=\"law-haftung\"><p class=\"ct\">Haftungsausschluss und Hinweise<\/p>\n<h3>Keine Anlageberatung<\/h3>\n<p>Alle Inhalte dienen ausschließlich der allgemeinen Information und Bildung. Sie sind keine Anlageberatung, keine Anlageempfehlung, keine Finanzierungs- oder Kreditberatung, keine Steuer- oder Rechtsberatung und keine Aufforderung, Finanzinstrumente zu kaufen, zu verkaufen oder zu halten. Die Seite kennt deine persönliche Situation nicht und berücksichtigt sie nicht. Das gilt auch für Ranglisten, Dividendenrenditen, Portfolio-Beispiele, die Auswertungen unter „Mein Depot“ und den „Aktuellen Stand“ der Strategien. Dieser zeigt nur, in welchem Zustand eine mechanische Regel nach dem letzten Schlusskurs wäre. Er ist keine Prognose.<\/p>\n<h3>Simulationen und Risiken<\/h3>\n<ul><li>Alle Rechner und Backtests sind vereinfachte Simulationen auf historischen Daten oder reine Rechenbeispiele. Tatsächliche Ergebnisse weichen davon ab, zum Beispiel durch Gebühren, Steuern, Spreads, Slippage, Liquidität, Wechselkurse und Ausführungszeitpunkte.<\/li>\n<li>Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.<\/li>\n<li>Handel und Anlage in Wertpapieren, Rohstoffen, Währungen und Kryptowerten sind mit Risiken verbunden. Verluste bis zum Totalverlust des eingesetzten Kapitals sind möglich.<\/li>\n<li>Zinssätze auf dieser Seite sind Durchschnitte vergangener Monate und keine Angebote. Die Rechner für Sparen, Altersvorsorge, Baukredite und Kaufnebenkosten sind vereinfacht, Steuersätze und Förderregeln haben den Stand Dezember 2026. Maßgeblich sind immer das Gesetz und das Angebot deiner Bank.<\/li>\n<li>Rohstoffe werden über Terminkontrakte abgebildet. Kontraktwechsel können Kursverläufe beeinflussen.<\/li>\n<li>In Indexlisten stehen nur die heutigen Mitglieder. Ausgeschiedene und insolvente Unternehmen fehlen, dadurch wirken Rückblicke auf Aktien im Schnitt zu gut.<\/li><\/ul>\n<h3>Daten und Quellen<\/h3>\n<p>Kurse und Dividenden stammen von Yahoo Finance und werden automatisiert abgerufen. Aktuelle Kurse während des Handels sind je nach Börse bis zu 20 Minuten verzögert. Rechner, Diagramme und Strategien nutzen Schlusskurse, zwei Strategien zusätzlich Eröffnungskurse. Bei Rohstoffen, Krypto und Währungen gilt der zuletzt gespeicherte Kurs des Tages. Dafür wird eine inoffizielle Schnittstelle genutzt, es gelten die Nutzungsbedingungen von Yahoo. Fällt sie aus, ergänzen FRED (Federal Reserve Bank of St. Louis), die Europäische Zentralbank und Coinbase einzelne Tage. Leitzins und durchschnittliche Zinssätze der Banken stammen aus der amtlichen Statistik der Europäischen Zentralbank und der Deutschen Bundesbank, die Renditen von Bundesanleihen von der Deutschen Bundesbank, die Verbraucherpreise vom Statistischen Bundesamt (Destatis) über die Deutsche Bundesbank. Inflationsraten und Vergleiche daraus sind eigene Berechnungen. Wechselkurse für die Umrechnung in Euro sind Referenzkurse der Europäischen Zentralbank. Listen und Angaben zu US-Unternehmen (Sektor, Branche, Sitz) stammen aus der <a href=\"https://en.wikipedia.org/wiki/List_of_S%26P_500_companies\" target=\"_blank\" rel=\"noopener noreferrer\">englischen Wikipedia<\/a> (Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0<\/a>, übersetzt und gekürzt). Die Auswahl der weiteren Aktien und ETFs beruht auf der <a href=\"https://github.com/JerBouma/FinanceDatabase\" target=\"_blank\" rel=\"noopener noreferrer\">FinanceDatabase<\/a> (Copyright Jeroen Bouma, MIT-Lizenz), ISIN und WKN auf den öffentlichen Instrumentenlisten der Deutschen Börse. Der Börsenwert ist gerechnet: Zahl der Aktien mal letzter Schlusskurs. Die Aktienzahl von Unternehmen an US-Börsen beruht auf dem offenen Datensatz <a href=\"https://github.com/rreichel3/US-Stock-Symbols\" target=\"_blank\" rel=\"noopener noreferrer\">US-Stock-Symbols<\/a> (Angaben der Nasdaq), ersatzweise auf Meldungen an die US-Börsenaufsicht SEC. Alle anderen Angaben zu Börsenwert, KGV und Fondsvolumen stammen von Yahoo Finance. Fehlt dort das KGV, wird es aus Börsenwert und letztem gemeldeten Jahresgewinn berechnet. Bei Firmen mit mehreren Aktiensorten gilt der Börsenwert der ganzen Firma für jede Sorte. Von den amtlichen Meldungen unter „News und Börsentag“ werden nur Überschrift, Datum und Link übernommen, und zwar aus den RSS-Angeboten von Europäischer Zentralbank, Deutscher Bundesbank, US-Notenbank Fed und Statistischem Bundesamt (Destatis). Die Quelle steht bei jeder Meldung, deutsche Kurztitel englischer Meldungen stammen von dieser Seite. Die Förderregeln im Rechner zum Altersvorsorgedepot stammen aus dem Altersvorsorgereformgesetz (Bundesgesetzblatt 2026 I Nr. 156). Der Börsenkalender beruht auf den veröffentlichten Kalendern der Börsen und dem Europa-Kalender von Cboe (Stand Dezember 2026). Der Text zum letzten Börsentag wird automatisch aus den Kursdaten erstellt. Themen, Erträge und Anbieter von ETFs werden automatisch aus dem Namen abgeleitet und können im Einzelfall falsch sein.<\/p>\n<p>Es wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität und Verfügbarkeit übernommen. Daten können fehlerhaft, verzögert oder lückenhaft sein. Prüfe Kurse, Dividenden, ISIN und WKN immer bei deiner Bank oder beim Unternehmen. Die Seite ist ein privates, nicht kommerzielles Hobbyprojekt. Die Auswahl ist groß, aber nicht vollständig, und sagt nichts über die Qualität eines Wertes. Eine Verbindung zu den Datenquellen, zu Indexanbietern, Fondsanbietern oder zu genannten Unternehmen besteht nicht. Namen und Marken gehören ihren jeweiligen Inhabern.<\/p>\n<h3>Haftung<\/h3>\n<p>Die Nutzung erfolgt auf eigenes Risiko. Die Haftung für Schäden, die aus der Nutzung der Seite entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper und Gesundheit sowie nach zwingenden gesetzlichen Vorschriften. Bei Anlageentscheidungen solltest du unabhängigen, qualifizierten Rat einholen. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-impressum\">\n<p class=\"ct\">Impressum<\/p>\n<p>Angaben gemäß § 5 DDG<\/p>\n<p>Jan-Philipp Kortmann<br>Rebstöcker Straße 60<br>60326 Frankfurt am Main<\/p>\n<p>Kontakt: <a href=\"mailto:Janni2511@googlemail.com\">Janni2511@googlemail.com<\/a><\/p>\n<p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jan-Philipp Kortmann, Anschrift wie oben.<\/p>\n<\/section>\n<section class=\"card\" id=\"law-datenschutz\">\n<p class=\"ct\">Datenschutz<\/p>\n<h3>Verantwortlicher<\/h3>\n<p>Jan-Philipp Kortmann, Rebstöcker Straße 60, 60326 Frankfurt am Main, E-Mail: Janni2511@googlemail.com<\/p>\n<h3>Hosting<\/h3>\n<p>Die Seite wird bei GitHub Pages (GitHub Inc., Microsoft, USA) bereitgestellt. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browserangaben in Server-Logfiles. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung der Seite).<\/p>\n<h3>Keine Cookies, kein Tracking<\/h3>\n<p>Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Werbung, Schriftarten oder Skripte von Drittanbietern ein. Die meisten Kursdaten werden von derselben Seite geladen. Aktuelle Kurse während des Handels und die Meldungen auf der Startseite und unter „News und Börsentag“ kommen von raw.githubusercontent.com. Das ist ein Dienst desselben Hosters (GitHub), der dabei die oben genannten technischen Daten verarbeitet.<\/p>\n<h3>Links zu fremden Seiten<\/h3>\n<p>Links zum Beispiel zu Google News, Zeitungen, Wikipedia oder justETF öffnen eine fremde Seite. Erst wenn du darauf tippst, werden dorthin Daten übertragen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.<\/p>\n<h3>Lokale Speicherung<\/h3>\n<p>Deine zuletzt gewählten Einstellungen (zum Beispiel Markt, Zeitraum, Beobachtungsliste, Beträge in den Rechnern, eigene Regeln und dein Fortschritt im Finanz-ABC) werden im Speicher deines Browsers abgelegt, damit du sie beim nächsten Besuch wieder vorfindest. Diese Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst sie jederzeit in den Browsereinstellungen löschen. Die Suche läuft vollständig auf deinem Gerät, Suchbegriffe werden weder gespeichert noch übertragen.<\/p>\n<h3>Mein Depot<\/h3>\n<p>Titel, Stückzahlen, Einstandskurse sowie Angaben zu Tages- und Festgeld, die du unter „Mein Depot“ einträgst, werden nur im Speicher deines Browsers abgelegt und nicht an uns übertragen. Um Kurse, Verläufe und Dividenden anzuzeigen, lädt dein Browser die öffentlichen Kursdateien der eingetragenen Titel vom Hoster, ohne Stückzahlen und Beträge. Du kannst die Einträge jederzeit unter „Sichern und übertragen“ löschen. Eine Sicherung gibst du nur weiter, wenn du sie selbst teilst.<\/p>\n<h3>Deine Rechte<\/h3>\n<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.<\/p>\n<p class=\"hint\">Stand: Dezember 2026<\/p>\n<\/section>\n<\/div>\n";
 // ---------- Seiten ----------
 const V={};
 const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
@@ -2290,10 +2293,107 @@ function kZeig(x){
   const a=kAntwort?kAntwort[1]:null,[,A,r,e]=x.f;
   put('k-f',`<div class="kant">${A.map((t,i)=>`<button type="button" class="${a==null?'':i===r?'ja':i===a?'nein':''}" data-act="kant:${x.id}:${i}"${a==null?'':' disabled'}>${a==null?'':i===r?'✓ ':i===a?'✗ ':''}${t}</button>`).join('')}</div>${a==null?'':`<p class="kerkl" role="status"><b>${a===r?'Genau richtig.':'Nicht ganz.'}</b> ${e}</p>`}`);
 }
+// ---------- Tages- und Festgeld im Depot ----------
+// Eintrag: g = f (Festgeld) oder t (Tagesgeld), n = Bank oder Name, b = Betrag, z = Zins in % pro Jahr, q = wann es Zinsen gibt.
+// Festgeld dazu: v = angelegt am, m = Laufzeit in Monaten. Gerechnet wird mit ganzen Monaten zu je einem Zwölftel des Jahreszinses.
+const GART={f:'Festgeld',t:'Tagesgeld'};
+const GQ={f:[['j','Jedes Jahr, wird ausgezahlt'],['z','Jedes Jahr, bleibt liegen und wird mitverzinst'],['e','Alles am Ende der Laufzeit'],['v','Jedes Vierteljahr, wird ausgezahlt'],['m','Jeden Monat, wird ausgezahlt']],t:[['m','Jeden Monat'],['v','Jedes Vierteljahr, am Quartalsende'],['j','Einmal im Jahr, im Dezember']]};
+const GMAX={b:1e9,z:25,m:480};
+const gTagOk=s=>{if(typeof s!=='string'||!/^(19[89]|20[0-9])\d-\d\d-\d\d$/.test(s))return false;const t=Date.parse(s+'T00:00:00Z');return isFinite(t)&&new Date(t).toISOString().slice(0,10)===s};
+function gPruef(x){
+  const g=x.g==='t'?'t':'f',b=dZahl(x.b,GMAX.b),z=typeof x.z==='number'&&x.z>=0&&x.z<=GMAX.z?+x.z.toFixed(4):null;if(!b||z===null)return null;
+  const o={g,n:dText(x.n,40)||GART[g],b:+b.toFixed(2),z,q:GQ[g].some(y=>y[0]===x.q)?x.q:GQ[g][0][0]};if(!o.b)return null;
+  if(g==='t')return o;
+  return gTagOk(x.v)&&Number.isInteger(x.m)&&x.m>0&&x.m<=GMAX.m?{...o,v:x.v,m:x.m}:null;
+}
+// Tag, der k Monate später liegt. Den 31. gibt es nicht überall, dann zählt der letzte Tag des Monats
+function gPlus(v,k){
+  const [j,m,t]=v.split('-').map(Number),n=j*12+m-1+k,J=Math.floor(n/12),M=n%12,l=new Date(Date.UTC(J,M+1,0)).getUTCDate();
+  return J+'-'+String(M+1).padStart(2,'0')+'-'+String(Math.min(t,l)).padStart(2,'0');
+}
+// kap = heutiger Stand, jahr = Zinsen auf ein Jahr (bei kürzerer Laufzeit nur bis zur Fälligkeit), ganz = Zinsen über die ganze Laufzeit, zahl = [Monat 0–11, Betrag]
+function gRech(x,heute=tagKey(Date.now())){
+  const r=x.z/100,s=x.q==='m'?1:x.q==='v'?3:12;
+  if(x.g==='t'){const jahr=x.b*r;return{kap:x.b,jahr,zahl:jahr?Array.from({length:12/s},(_,i)=>[(i+1)*s-1,jahr*s/12]):[]}}
+  const voll=Math.floor(x.m/12),ende=gPlus(x.v,x.m),fertig=heute>=ende,zz=x.q==='z',ganz=zz?x.b*((1+r)**voll*(1+r*(x.m%12)/12)-1):x.b*r*x.m/12;
+  let k=0;while(k<voll&&gPlus(x.v,12*(k+1))<=heute)k++;
+  const kap=!zz?x.b:fertig?x.b+ganz:x.b*(1+r)**k,jahr=fertig?0:kap*r*Math.min(1,x.m/12),zahl=[],spaet=!fertig&&x.q==='e'&&x.m>12&&jahr>0,mon=k=>+gPlus(x.v,k).slice(5,7)-1;
+  if(jahr&&!spaet){const L=Math.min(12,x.m);for(let a=0;a<L;a+=s){const b=Math.min(L,a+s);zahl.push([mon(b),jahr*(b-a)/L])}}
+  return{kap,jahr,ganz,ende,fertig,spaet,zahl};
+}
+const gDauer=m=>m%12?m+(m===1?' Monat':' Monate'):m/12+(m===12?' Jahr':' Jahre');
+function gRest(ende,heute=tagKey(Date.now())){
+  const t=Math.round((Date.parse(ende)-Date.parse(heute))/DAY);if(t<=0)return'';if(t===1)return'morgen';if(t<=60)return'in '+t+' Tagen';
+  let m=0;while(gPlus(heute,m+1)<=ende)m++;return'in '+m+' Monaten';
+}
+// Glatte und große Beträge ohne Nachkommastellen, sonst mit Cent
+const gG=x=>dG(x,Math.abs(x-Math.round(x))<.005||Math.abs(x)>=1e4?0:2);
+const gZins=z=>num(z,2)+' %';
+// „8 Titel und 2 Zinsanlagen“, mit d im dritten Fall
+const dAnz=(p,d)=>{const g=p.filter(x=>x.g).length,t=p.length-g;return[t||!g?t+' '+(d&&t!==1?'Titeln':'Titel'):'',g?g+(g===1?' Zinsanlage':' Zinsanlagen'):''].filter(Boolean).join(' und ')};
+// Zuerst, was als Nächstes fällig wird, danach Tagesgeld
+const gSort=M=>[...M].sort((a,b)=>(a.x.g==='t')-(b.x.g==='t')||(a.x.g==='f'?a.G.ende.localeCompare(b.G.ende):b.w-a.w)||a.n.localeCompare(b.n,'de'));
+function gZeile(z){
+  const x=z.x,G=z.G,T=x.g==='t'?[]:G.fertig?['Seit '+fmtDay(Date.parse(G.ende))+' fällig']:['Fällig am '+fmtDay(Date.parse(G.ende))+', '+gRest(G.ende)];
+  return`<li><div><b>${esc(x.n)}</b><small>${GART[x.g]} · ${gZins(x.z)}${x.g==='f'?' · '+gDauer(x.m):''}</small>${T.map(t=>`<small>${t}</small>`).join('')}<small>${G.fertig?'Bringt keine Zinsen mehr. Neu angelegt? Dann ändere den Eintrag.':('Zinsen '+gG(z.zi)+(x.g==='f'&&x.m<12?' bis dahin':' im Jahr')).replace(' €','\u00a0€')}</small></div><div class="r"><b>${gG(z.w)}</b>${G.kap>x.b?'<small>mit Zinsen</small>':''}</div><button type="button" class="dst" data-act="dedit:${z.i}" aria-label="${esc(x.n)}, ${GART[x.g]}, ändern">${STIFT}</button></li>`;
+}
+const GNEU=p=>`<button type="button" class="btn${p?' p':''}" data-act="gneu">+ Tages- oder Festgeld</button>`;
+function gKarte(M){
+  if(!M.length)return`<p class="dt0">Trag Betrag, Zins und Laufzeit ein, auch mehrmals und bei verschiedenen Banken. Dann zählt es beim Gesamtwert und bei den Erträgen im Jahr mit.</p>${GNEU()}`;
+  const A=M.filter(z=>!z.G.fertig),w=A.reduce((a,z)=>a+z.w,0);
+  return`<div class="dkopf">${GNEU(1)}</div><ul class="li dz">${gSort(M).map(gZeile).join('')}</ul><p class="hint">${M.length>1?'Zusammen '+gG(M.reduce((a,z)=>a+z.w,0))+(w?', im Schnitt zu '+gZins(A.reduce((a,z)=>a+z.w*z.x.z,0)/w):'')+'. ':''}Zinsen vor Steuern. ${M.some(z=>z.x.g==='t')?'Betrag und Zins beim Tagesgeld hältst du selbst aktuell. ':''}Je nachdem, wie deine Bank die Tage zählt, kann ihr Betrag leicht abweichen.</p>`;
+}
+// Tabelle auf der Seite Dividenden
+function gTabelle(M){
+  const s=M.reduce((a,z)=>a+z.zi,0),f=gG;
+  return'<tr><th>Anlage</th><th>Im Jahr</th><th>Zins</th><th>Ganze Laufzeit</th></tr>'+gSort(M).map(z=>`<tr><td>${esc(z.n)}<small>${GART[z.x.g]}${z.x.g==='f'?(z.G.fertig?', fällig seit ':' bis ')+fmtDay(Date.parse(z.G.ende)):''}</small></td><td><b>${f(z.zi)}</b></td><td>${gZins(z.x.z)}</td><td>${z.x.g==='f'?f(z.G.ganz):'–'}</td></tr>`).join('')+(M.length>1?`<tr><td><b>Summe</b></td><td><b>${f(s)}</b></td><td></td><td></td></tr>`:'');
+}
+// ----- Fenster -----
+const gWahl=(g,q)=>GQ[g].map(([v,l])=>opt(v,l,q)).join('');
+function gForm(i){
+  const x=i!=null?dep().p[i]:null,g=x?x.g:'f';dForm={g,i:x?i:null,g0:g,q0:x?x.q:''};dWeg='';
+  dAuf(x?'Eintrag ändern':'Tages- oder Festgeld',`<div class="chips" role="group" aria-label="Art" style="margin-bottom:14px">${['f','t'].map(a=>`<button type="button" class="chip" data-act="gart:${a}" aria-pressed="${a===g}">${GART[a]}</button>`).join('')}</div>
+   <div><label class="lb" for="g-n">Bank oder Name</label><input type="text" id="g-n" maxlength="40" autocomplete="off" placeholder="z. B. Bank X" value="${x?esc(x.n):''}"></div>
+   <div class="grid">${dFeld('g-b','Betrag in €',x?dSchreib(x.b):'','z. B. 10.000')}${dFeld('g-z','Zins in % pro Jahr',x?dSchreib(x.z):'','z. B. 2,5')}</div>
+   <div class="grid" id="g-f"${g==='t'?' hidden':''}><div><label class="lb" for="g-v">Angelegt am</label><input type="date" id="g-v" min="1980-01-01" max="2099-12-31" value="${x&&x.v||''}"></div>${dFeld('g-m','Laufzeit in Monaten',x&&x.m?x.m:'','z. B. 24')}</div>
+   <div style="margin-top:12px"><label class="lb" for="g-q">Wann gibt es die Zinsen?</label><select id="g-q">${gWahl(g,x?x.q:'')}</select></div>
+   <p class="dv0" id="d-p" role="status"></p><div class="row"><button type="button" class="btn p" data-act="dsave">Speichern</button>${x?'<button type="button" class="btn" id="d-x" data-act="ddel">Entfernen</button>':'<button type="button" class="btn" data-act="dsave:mehr">Speichern und weiteres eintragen</button>'}</div>`);
+  $('dep-l').oninput=gVorschau;$('dep-l').onkeydown=ev=>{if(ev.key==='Enter'&&dForm&&ev.target.matches('input')){ev.preventDefault();ACT.dsave()}};gVorschau();if(!x)$('g-n').focus();
+}
+function gWerte(){
+  const v=(id)=>dLies($(id).value.replace('%','')),g=dForm.g,o={g,n:dText($('g-n').value,40),b:v('g-b'),z:v('g-z'),q:$('g-q').value};
+  return g==='t'?o:{...o,v:$('g-v').value,m:v('g-m')};
+}
+// Erster Fehler als Satz, sonst leer
+function gFehler(f){
+  if([f.b,f.z,f.m].some(x=>Number.isNaN(x)))return'Bitte nur Zahlen eintragen, zum Beispiel 2,5.';
+  if(!f.n)return'Bitte gib die Bank oder einen Namen ein.';
+  if(!dZahl(f.b,GMAX.b)||f.b<.01)return'Bitte gib den Betrag ein.';if(f.z==null)return'Bitte gib den Zins ein.';if(f.z>GMAX.z)return'Der Zins ist zu hoch. Gemeint sind Prozent pro Jahr.';
+  if(f.g==='t')return'';
+  if(!gTagOk(f.v))return'Bitte gib an, wann du das Geld angelegt hast.';if(!f.m)return'Bitte gib die Laufzeit ein.';if(!Number.isInteger(f.m)||f.m>GMAX.m)return'Die Laufzeit bitte in ganzen Monaten, höchstens '+GMAX.m+'.';
+  return'';
+}
+function gVorschau(){
+  if(!dForm||!dForm.g||!$('d-p'))return;const f=gWerte(),z=[],e=x=>num(x,2)+' €';
+  if([f.b,f.z,f.m].some(x=>Number.isNaN(x)))z.push('Bitte nur Zahlen eintragen, zum Beispiel 2,5.');
+  else if(!gFehler({...f,n:'x'})){
+    const G=gRech(f);
+    if(f.g==='t')z.push(e(f.b)+' zu '+gZins(f.z)+' bringen '+e(G.jahr)+' Zinsen im Jahr, solange Betrag und Zins so bleiben.');
+    else{z.push(e(f.b)+' zu '+gZins(f.z)+' bringen über '+gDauer(f.m)+' zusammen '+e(G.ganz)+' Zinsen.',(G.fertig?'Fällig war das Geld am ':'Fällig ist das Geld am ')+fmtDay(Date.parse(G.ende))+'.');if(G.fertig)z.push('Es zählt weiter zum Gesamtwert, bringt aber keine Zinsen mehr.')}
+    if(f.z>10)z.push('Der Zins ist ungewöhnlich hoch. Gemeint sind Prozent pro Jahr.');
+  }
+  txt('d-p',z.join(' '));
+}
+function gSichern(mehr){
+  const f=gWerte(),e=gFehler(f);if(e)return toast(e);const p=dep().p,neu=dForm.i==null;
+  if(neu&&p.length>=DPOS)return toast('Höchstens '+DPOS+' Einträge je Depot.');
+  if(neu)p.push(f);else p[dForm.i]=f;
+  if(!dSpeicher())return;toast(f.n+(neu?' ist im Depot':' geändert'));if(mehr)gForm(null);else $('dep').close();if(/^depot/.test(cur.key))run();
+}
 // ---------- Mein Depot ----------
 // Liegt in einem eigenen Speicherfach auf dem Gerät. So kann auch eine ältere, noch zwischengespeicherte Fassung der Seite nichts überschreiben.
 // Aufbau: k = gewähltes Depot, v = Beträge verbergen, L = Depots mit Name n und Titeln p
-// Titel aus der Liste: r = Kennung, n = Name, s = Stück, e = Einstandskurs in Euro oder null. Selbst eingetragen: ohne r, dafür w = Kurs, d = Dividende je Stück und Jahr, t = Tag
+// Titel aus der Liste: r = Kennung, n = Name, s = Stück, e = Einstandskurs in Euro oder null. Selbst eingetragen: ohne r, dafür w = Kurs, d = Dividende je Stück und Jahr, t = Tag. Tages- und Festgeld: siehe oben, Kennzeichen g
 const DKEY='jpeak-depot',DMAX=8,DPOS=100;
 let DP=null,dForm=null,dIm=null,dWeg='';
 const dText=(x,n)=>String(x??'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
@@ -2302,7 +2402,9 @@ function dPruef(o){
   const L=(o&&Array.isArray(o.L)?o.L:[]).filter(x=>x&&typeof x==='object').slice(0,DMAX).map(d=>{
     const da=new Set(),p=[];
     for(const x of (Array.isArray(d.p)?d.p:[])){
-      if(!x||typeof x!=='object'||p.length>=DPOS)continue;const s=dZahl(x.s,1e9),e=dZahl(x.e,1e8),n=dText(x.n,60);if(!s)continue;
+      if(!x||typeof x!=='object'||p.length>=DPOS)continue;
+      if(x.g){const y=gPruef(x);if(y)p.push(y);continue}
+      const s=dZahl(x.s,1e9),e=dZahl(x.e,1e8),n=dText(x.n,60);if(!s)continue;
       if(okRef(x.r)){if(!da.has(x.r)){da.add(x.r);p.push({r:x.r,n,s,e})}}
       else if(n&&dZahl(x.w,1e8))p.push({n,s,e,w:dZahl(x.w,1e8),d:dZahl(x.d,1e7),t:/^\d{4}-\d\d-\d\d$/.test(x.t)?x.t:tagKey(Date.now())});
     }
@@ -2356,6 +2458,7 @@ async function dReihen(d){
   const X=await dKurse(d.p.map(x=>x.r?(dWert(x.r)||{})[x.r[0]==='m'?'cur':'c']:'EUR').filter(Boolean));
   return d.p.map((x,i)=>{
     const z={x,i,s:x.s,ek:x.e,n:x.n};
+    if(x.g){z.art='G';z.c='EUR';z.G=gRech(x);z.w=z.G.kap;z.zi=z.G.jahr;z.dv=z.dy=0;return z}
     if(!x.r){z.art='S';z.c='EUR';z.p=z.pe=x.w;z.w=x.s*x.w;z.d=x.t;z.dv=x.d?x.d*x.s:0}
     else{
       const e=dWert(x.r);z.n=e?e.n||e.name:x.n||x.r.slice(2);z.href=hrefOf(x.r);if(!e||!(e.p>0))return z;
@@ -2370,11 +2473,11 @@ async function dReihen(d){
   });
 }
 function dSumme(R){
-  const K=R.filter(z=>z.w!=null),su=(L,f)=>L.reduce((a,z)=>a+f(z),0),T=K.filter(z=>z.art!=='S').map(z=>z.d).sort().pop()||null,E=K.filter(z=>z.ek),Y=K.filter(z=>z.yb!=null),
+  const K=R.filter(z=>z.w!=null),M=K.filter(z=>z.G),B=K.filter(z=>z.art!=='S'&&!z.G),su=(L,f)=>L.reduce((a,z)=>a+f(z),0),T=B.map(z=>z.d).sort().pop()||null,E=K.filter(z=>z.ek),Y=K.filter(z=>z.yb!=null),
     // Rund um Neujahr: Wer noch keinen Kurs aus dem neuen Jahr hat, hat sich im neuen Jahr auch noch nicht verändert
     yb=z=>T&&z.d.slice(0,4)<T.slice(0,4)?z.w:z.yb;
-  const heute=K.filter(z=>z.d===T&&z.tg!=null&&z.art!=='S'),tg=su(heute,z=>z.tg),tb=su(K,z=>heute.includes(z)?z.tb:z.w),dv=su(K,z=>z.dv),w=su(K,z=>z.w),ein=su(E,z=>z.s*z.ek);
-  return{K,w,T,n:K.length,fehlt:R.length-K.length,tg,tp:tb?tg/tb:null,alt:K.filter(z=>z.art!=='S'&&z.d<T).length,boerse:K.filter(z=>z.art!=='S').length,E,ein,g:su(E,z=>z.g),gp:ein?su(E,z=>z.g)/ein:null,Y,y:su(Y,z=>z.w-yb(z)),yp:Y.length?su(Y,z=>z.w)/su(Y,yb)-1:null,dv,dy:w?dv/w:0,dye:ein?su(E,z=>z.dv)/ein:null};
+  const heute=B.filter(z=>z.d===T&&z.tg!=null),tg=su(heute,z=>z.tg),tb=su(K,z=>heute.includes(z)?z.tb:z.w),dv=su(K,z=>z.dv),w=su(K,z=>z.w),gw=su(M,z=>z.w),zi=su(M,z=>z.zi),ein=su(E,z=>z.s*z.ek);
+  return{K,w,T,M,gw,zi,er:dv+zi,ery:w?(dv+zi)/w:0,n:K.length-M.length,fehlt:R.length-K.length,tg,tp:tb?tg/tb:null,alt:B.filter(z=>z.d<T).length,boerse:B.length,E,ein,g:su(E,z=>z.g),gp:ein?su(E,z=>z.g)/ein:null,Y,y:su(Y,z=>z.w-yb(z)),yp:Y.length?su(Y,z=>z.w)/su(Y,yb)-1:null,dv,dy:w>gw?dv/(w-gw):0,dye:ein?su(E,z=>z.dv)/ein:null};
 }
 // Verläufe seltener gehandelter Titel werden nur alle paar Tage erneuert, ihre Schlusskurse aber täglich: den neuesten anhängen
 async function dFrisch(s,r){
@@ -2388,7 +2491,7 @@ const dTag=T=>T===tagKey(Date.now())?'Heute':'Letzter Handelstag';
 const AUGE=zu=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2.500-4.300 5.500-6.500 9-6.500s6.500 2.200 9 6.500c-2.500 4.300-5.500 6.500-9 6.500S5.500 16.300 3 12z"/><circle cx="12" cy="12" r="2.800"/>${zu?'<path d="M5 19 19 5"/>':''}</svg>`;
 const STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/></svg>';
 const dLeiste=()=>`<div class="dkopf"><div class="chips">${DP.L.map((d,i)=>`<button type="button" class="chip" data-act="dwahl:${i}" aria-pressed="${i===DP.k}">${esc(d.n)}</button>`).join('')}${DP.L.length<DMAX?'<button type="button" class="chip add" data-act="dname:neu">+ Depot</button>':''}</div><button type="button" class="ib" data-act="dname:alt" aria-label="Depot umbenennen oder löschen" title="Depot umbenennen oder löschen">${STIFT}</button><button type="button" class="ib" data-act="dauge" aria-pressed="${DP.v}" aria-label="Beträge ${DP.v?'zeigen':'verbergen'}" title="Beträge ${DP.v?'zeigen':'verbergen'}">${AUGE(DP.v)}</button></div>`;
-const dLeer=()=>`<section class="card"><p class="ct">„${esc(dep().n)}“ ist noch leer</p><p class="dt0">Such deine Aktien und ETFs heraus und gib an, wie viele Stück du hast. Mit dem Einstandskurs siehst du auch deinen Gewinn. Beides steht in der Depotübersicht deiner Bank.</p><div class="row"><button type="button" class="btn p" data-act="dneu">Ersten Titel eintragen</button><a class="btn" href="#/depot/sicherung">Sicherung einspielen</a></div></section><p class="hint" style="margin:0 0 12px">Was du einträgst, bleibt auf diesem Gerät und wird nirgendwohin übertragen.</p>`;
+const dLeer=()=>`<section class="card"><p class="ct">„${esc(dep().n)}“ ist noch leer</p><p class="dt0">Such deine Aktien und ETFs heraus und gib an, wie viele Stück du hast. Mit dem Einstandskurs siehst du auch deinen Gewinn. Beides steht in der Depotübersicht deiner Bank.</p><div class="row"><button type="button" class="btn p" data-act="dneu">Ersten Titel eintragen</button>${GNEU()}<a class="btn" href="#/depot/sicherung">Sicherung einspielen</a></div></section><p class="hint" style="margin:0 0 12px">Was du einträgst, bleibt auf diesem Gerät und wird nirgendwohin übertragen.</p>`;
 const dFehlt=(R)=>{const o=R.filter(z=>z.w==null);return o.length?'Nicht mitgerechnet, weil gerade Kurs oder Wechselkurs fehlt: '+o.map(z=>z.n).join(', ')+'.':''};
 const DSORT={w:(a,b)=>b.w-a.w,n:(a,b)=>a.n.localeCompare(b.n,'de'),g:(a,b)=>(b.gp??-9)-(a.gp??-9),t:(a,b)=>(b.tp??-9)-(a.tp??-9),d:(a,b)=>b.dy-a.dy};
 function dZeile(z,T){
@@ -2397,7 +2500,7 @@ function dZeile(z,T){
   return`<li><div>${z.href?`<a href="${esc(z.href)}"><b>${esc(z.n)}</b></a>`:`<b>${esc(z.n)}</b>`}<small>${DP.v?'•••':stk(z.s)}${z.w!=null?' · Kurs '+num(z.pe,z.pe<1?4:2)+' €':''}</small>${z.ek?`<small>Einstand ${num(z.ek,z.ek<1?4:2)} €</small>`:''}${div?`<small>${div.replace(/ (€|%)/g,'\u00a0$1')}</small>`:''}</div><div class="r">${z.w==null?`<small>${z.ohneFx?'Kein Wechselkurs':'Zurzeit keine Daten'}</small>`:`<b>${dG(z.w)}</b>${z.g!=null?`<small class="${cls(z.g)}">${dGv(z.g)}<br>${pct(z.gp)}</small>`:''}<small>${tag}</small>`}</div><button type="button" class="dst" data-act="dedit:${z.i}" aria-label="${esc(z.n)} ändern">${STIFT}</button></li>`;
 }
 function dGruppe(z,k){
-  if(k==='t')return z.n;if(z.art==='S')return'Selbst eingetragen';if(z.art==='K')return'Krypto';
+  if(k==='t')return z.n;if(z.G)return k==='c'?LAND.EUR||'Euro':'Tages- und Festgeld';if(z.art==='S')return'Selbst eingetragen';if(z.art==='K')return'Krypto';
   if(k==='b')return z.art==='E'?(z.e.fo?'Fonds: ':'ETF: ')+(THEMA[z.e.th]||z.e.ind||'Sonstige'):SEKT[z.e.sec]||'Ohne Sektor';
   if(k==='l')return z.art==='E'?'ETFs und Fonds':STAAT[z.e.l]||'Ohne Angabe';
   return LAND[z.c]||z.c;
@@ -2405,26 +2508,28 @@ function dGruppe(z,k){
 // ----- Übersicht -----
 V['depot/uebersicht']={
  share:[],
- html(){dLade();return head('Mein Depot','Wert, Gewinn und Dividenden deiner Titel auf einen Blick, alles in Euro.')+`<div id="d-k"></div><p class="msg" id="msg"></p><section class="tiles breit" id="k1"></section><div id="d-0"></div>
+ html(){dLade();return head('Mein Depot','Wert, Gewinn, Dividenden und Zinsen auf einen Blick, alles in Euro.')+`<div id="d-k"></div><p class="msg" id="msg"></p><section class="tiles breit" id="k1"></section><div id="d-0"></div>
  <section class="card" id="d-1" hidden><p class="ct">Deine Titel</p><div class="dkopf"><button type="button" class="btn p" data-act="dneu">+ Titel hinzufügen</button><select data-sel="ds" aria-label="Sortieren">${[['w','Nach Wert'],['n','Nach Name'],['g','Nach Gewinn'],['t','Nach Tagesänderung'],['d','Nach Dividendenrendite']].map(([v,l])=>opt(v,l,S.ds)).join('')}</select></div><ul class="li dz" id="d-l"></ul><p class="hint" id="h1"></p></section>
+ <section class="card" id="d-g" hidden><p class="ct">Tages- und Festgeld</p><div id="g-l"></div></section>
  <section class="card" id="d-2" hidden><p class="ct">So verteilt sich dein Depot</p>${chips('dv',[['t','Titel'],['b','Branche'],['l','Land'],['c','Währung']])}<div id="d-v" style="margin-top:12px"></div><p class="hint" id="h2"></p></section>
  <p class="hint" id="h3" style="margin:0 0 12px"></p>`+DISC},
  async upd(st){
-  put('d-k',dLeiste());const d=dep(),leer=!d.p.length;$('d-1').hidden=$('d-2').hidden=leer;put('d-0',leer?dLeer():'');if(leer){put('k1','');txt('h3','');txt('msg','');return}
+  put('d-k',dLeiste());const d=dep(),leer=!d.p.length;$('d-1').hidden=$('d-2').hidden=$('d-g').hidden=leer;put('d-0',leer?dLeer():'');if(leer){put('k1','');txt('h3','');txt('msg','');return}
   if(!$('d-l').firstChild)txt('msg','Lade Kurse …');
   const R=await dReihen(d);if(st())return;const s=dSumme(R);txt('msg','');
-  put('k1',tile('Gesamtwert',dG(s.w),s.n+' Titel')
+  put('k1',tile('Gesamtwert',dG(s.w),dAnz(s.K.map(z=>z.x)))
    +(s.T?tile(dTag(s.T),dGv(s.tg),pct(s.tp,2)+(s.T===tagKey(Date.now())?'':' am '+kurzDat(s.T))+(s.alt?' · bisher '+(s.boerse-s.alt)+' von '+s.boerse+' Titeln':''),'',cls(s.tg)):'')
-   +(s.E.length?tile('Seit dem Kauf',dGv(s.g),pct(s.gp)+(s.E.length<s.n?' bei '+s.E.length+' von '+s.n+' Titeln':''),'einst',cls(s.g)):tile('Seit dem Kauf','–','Trag Einstandskurse ein','einst'))
+   +(s.n?s.E.length?tile('Seit dem Kauf',dGv(s.g),pct(s.gp)+(s.E.length<s.n?' bei '+s.E.length+' von '+s.n+' Titeln':''),'einst',cls(s.g)):tile('Seit dem Kauf','–','Trag Einstandskurse ein','einst'):'')
    +(s.Y.length?tile('Seit Jahresanfang',pct(s.yp),dGv(s.y)+(s.Y.length<s.n?' bei '+s.Y.length+' von '+s.n:''),'ytd',cls(s.y)):'')
-   +tile('Dividenden im Jahr',dG(s.dv),pc0(s.dy,2)+' vom Wert','dividende'));
-  put('d-l',R.sort((a,b)=>(a.w==null)-(b.w==null)||(a.w==null?0:DSORT[S.ds](a,b))).map(z=>dZeile(z,s.T)).join(''));
+   +(!s.M.length?tile('Dividenden im Jahr',dG(s.dv),pc0(s.dy,2)+' vom Wert','dividende'):s.n?tile('Dividenden und Zinsen im Jahr',dG(s.er),'davon Zinsen '+dG(s.zi)):tile('Zinsen im Jahr',dG(s.zi),pc0(s.ery,2)+' vom Wert')));
+  put('g-l',gKarte(s.M));const RT=R.filter(z=>!z.G);document.querySelector('#d-1 select').hidden=RT.length<2;
+  put('d-l',!RT.length?'<li class="mut">Noch keine Aktien, ETFs oder Fonds eingetragen.</li>':RT.sort((a,b)=>(a.w==null)-(b.w==null)||(a.w==null?0:DSORT[S.ds](a,b))).map(z=>dZeile(z,s.T)).join(''));
   txt('h1',[dFehlt(R),s.alt?(s.alt===1?'Ein Titel hat':s.alt+' Titel haben')+' noch den Kurs von einem früheren Tag und '+(s.alt===1?'zählt':'zählen')+' bei „'+dTag(s.T)+'“ nicht mit.':''].filter(Boolean).join(' '));
   const G=new Map();for(const z of s.K){const g=dGruppe(z,S.dv);G.set(g,(G.get(g)||0)+z.w)}
   let B=[...G].sort((a,b)=>b[1]-a[1]);if(B.length>12)B=[...B.slice(0,11),['Übrige',B.slice(11).reduce((a,x)=>a+x[1],0)]];
   put('d-v',bars(B.map(([l,v])=>({l,v:v/s.w})),v=>pc0(v,1)));
   txt('h2',{t:'',b:'Bei ETFs und Fonds steht hier das Thema, nicht die Branchen der enthaltenen Firmen.',l:'Bei Aktien zählt der Sitz der Firma. ETFs und Fonds stehen für sich, weil sie oft in vielen Ländern anlegen.',c:'Gemeint ist die Währung, in der der Kurs angegeben wird. Bei ETFs und Fonds sagt sie wenig darüber aus, in welchen Währungen die Firmen darin rechnen.'}[S.dv]);
-  txt('h3','Alle Werte in Euro, Wechselkurse sind eingerechnet. Deshalb kann die Tagesänderung bei ausländischen Titeln anders sein als auf ihrer eigenen Seite. „Seit Jahresanfang“ rechnet so, als hättest du die heutigen Stückzahlen schon im Januar gehabt. Kurse können verzögert sein und von denen deiner Bank abweichen. Gebühren, Steuern und Verkäufe sind nicht enthalten. Nach einem Aktiensplit musst du Stückzahl und Einstandskurs anpassen.');
+  txt('h3','Alle Werte in Euro, Wechselkurse sind eingerechnet. Deshalb kann die Tagesänderung bei ausländischen Titeln anders sein als auf ihrer eigenen Seite. „Seit Jahresanfang“ rechnet so, als hättest du die heutigen Stückzahlen schon im Januar gehabt. Kurse können verzögert sein und von denen deiner Bank abweichen. Gebühren, Steuern und Verkäufe sind nicht enthalten. Nach einem Aktiensplit musst du Stückzahl und Einstandskurs anpassen.'+(s.M.length?' Tages- und Festgeld zählt beim Gesamtwert mit, deshalb bezieht sich auch die Tagesänderung in Prozent auf alles zusammen.':''));
  }
 };
 // ----- Verlauf -----
@@ -2432,10 +2537,10 @@ V['depot/verlauf']={
  share:[],
  html(){dLade();return head('Verlauf','So hätte sich dein Depot mit den heutigen Stückzahlen entwickelt.')+`<div id="d-k"></div><div id="d-0"></div><section class="card" id="d-1"><div>${periodChips('dt')}</div></section><p class="msg" id="msg"></p><section class="tiles breit" id="k1"></section><section class="card" id="d-2"><p class="ct">Wert in Euro</p><div class="chart" id="c1"></div><p class="hint" id="h1"></p></section>`+DISC},
  async upd(st){
-  put('d-k',dLeiste());const d=dep(),L=d.p.filter(x=>x.r),leer=!L.length;$('d-1').hidden=leer;put('d-0',leer?dLeer():'');if(leer){put('k1','');$('d-2').hidden=true;txt('msg','');return}
+  put('d-k',dLeiste());const d=dep(),L=d.p.filter(x=>x.r),leer=!L.length;$('d-1').hidden=leer;put('d-0',!leer?'':d.p.length?'<p class="msg">Für diese Einträge gibt es keinen Kursverlauf. Er zeigt nur Aktien, ETFs, Fonds und Krypto aus der Liste.</p>':dLeer());if(leer){put('k1','');$('d-2').hidden=true;txt('msg','');return}
   txt('msg','Lade Kursverläufe …');
   const R=await Promise.all(L.map(x=>ser(x.r,{tr:false,eur:true}).then(async s=>({s:await dFrisch(s,x.r),x}),()=>null)));if(st())return;
-  const ok=R.filter(r=>r&&r.s.cur==='EUR'&&r.s.t.length>5),weg=L.filter((x,i)=>!ok.includes(R[i])).map(x=>x.n||x.r.slice(2)).concat(d.p.filter(x=>!x.r).map(x=>x.n));
+  const ok=R.filter(r=>r&&r.s.cur==='EUR'&&r.s.t.length>5),weg=L.filter((x,i)=>!ok.includes(R[i])).map(x=>x.n||x.r.slice(2)).concat(d.p.filter(x=>!x.r&&!x.g).map(x=>x.n),d.p.some(x=>x.g)?'Tages- und Festgeld':[]);
   $('d-2').hidden=!ok.length;if(!ok.length){put('k1','');txt('msg','Für diese Titel gibt es keine Kursverläufe.');return}txt('msg','');
   const jung=ok.reduce((a,r)=>r.s.t[0]>a.s.t[0]?r:a),A=align(ok.map(r=>r.s)),v=A.t.map((_,i)=>ok.reduce((a,r,k)=>a+r.x.s*A.vs[k][i],0)),{s,short}=startIdx(A.t,S.dt),t=A.t.slice(s),w=v.slice(s),m=stats(t,w),hoch=Math.max(...w);
   put('k1',tile('Im Zeitraum',pct(m.total),dGv(w[w.length-1]-w[0]),'rendite',cls(m.total))+(m.cagr!=null&&m.years>1.5?tile('Pro Jahr',pct(m.cagr),'im Durchschnitt','pa',cls(m.cagr)):'')+tile('Größter Rückgang',pct(m.mdd,0),'vom Hoch zum Tief','drawdown')+tile('Höchster Stand',dG(hoch),'am '+fmtDay(t[w.indexOf(hoch)])));
@@ -2446,25 +2551,29 @@ V['depot/verlauf']={
 // ----- Dividenden -----
 V['depot/dividenden']={
  share:[],
- html(){dLade();return head('Dividenden','Was deine Titel in den letzten zwölf Monaten ausgeschüttet haben, gerechnet mit deinen Stückzahlen.')+`<div id="d-k"></div><div id="d-0"></div><p class="msg" id="msg"></p><section class="tiles" id="k1"></section>
- <section class="card" id="d-1" hidden><p class="ct">Je Titel</p><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>
- <section class="card" id="d-2" hidden><p class="ct">In welchen Monaten?</p><div id="z-b"></div><details class="block"><summary>Welche Titel in welchem Monat</summary><ul class="li dm" id="d-m"></ul></details><p class="hint" id="h2"></p></section>`+DISC},
+ html(){dLade();return head('Dividenden und Zinsen','Was deine Titel in den letzten zwölf Monaten ausgeschüttet haben und was Tages- und Festgeld im Jahr bringen.')+`<div id="d-k"></div><div id="d-0"></div><p class="msg" id="msg"></p><section class="tiles" id="k1"></section>
+ <section class="card" id="d-1" hidden><p class="ct">Dividenden je Titel</p><div class="tw"><table id="t1"></table></div><p class="hint" id="h1"></p></section>
+ <section class="card" id="d-g" hidden><p class="ct">Zinsen je Anlage</p><div class="tw"><table id="t2"></table></div><p class="hint" id="h4"></p></section>
+ <section class="card" id="d-2" hidden><p class="ct">In welchen Monaten?</p><div id="z-b"></div><details class="block"><summary>Was in welchem Monat kommt</summary><ul class="li dm" id="d-m"></ul></details><p class="hint" id="h2"></p></section>`+DISC},
  async upd(st){
-  put('d-k',dLeiste());const d=dep(),leer=!d.p.length;put('d-0',leer?dLeer():'');if(leer){put('k1','');$('d-1').hidden=$('d-2').hidden=true;txt('msg','');return}
+  put('d-k',dLeiste());const d=dep(),leer=!d.p.length;put('d-0',leer?dLeer():'');if(leer){put('k1','');$('d-1').hidden=$('d-2').hidden=$('d-g').hidden=true;txt('msg','');return}
   if(!$('t1').firstChild)txt('msg','Lade Dividenden …');
-  const R=await dReihen(d);if(st())return;const s=dSumme(R),Z=s.K.filter(z=>z.dv).sort((a,b)=>b.dv-a.dv),ohne=s.K.filter(z=>!z.dv);txt('msg','');
-  put('k1',tile('Im Jahr',dG(s.dv),'vor Steuern','dividende')+tile('Im Monatsschnitt',dG(s.dv/12),'übers Jahr verteilt')+tile('Vom heutigen Wert',pc0(s.dy,2),'Dividendenrendite','dy')+(s.dye!=null?tile('Vom Einstand',pc0(s.dye,2),s.E.length<s.n?'bei '+s.E.length+' von '+s.n+' Titeln':'gemessen am Kaufpreis','yoc'):''));
-  $('d-1').hidden=false;
+  const R=await dReihen(d);if(st())return;const s=dSumme(R),Z=s.K.filter(z=>z.dv).sort((a,b)=>b.dv-a.dv),ohne=s.K.filter(z=>!z.dv&&!z.G),G=s.M.length>0;txt('msg','');
+  put('k1',tile('Im Jahr',dG(s.er),G&&s.n?'Dividenden '+dG(s.dv)+', Zinsen '+dG(s.zi)+', vor Steuern':'vor Steuern',G?'':'dividende')+tile('Im Monatsschnitt',dG(s.er/12),'übers Jahr verteilt')+(G?tile('Vom heutigen Wert',pc0(s.ery,2),s.n?'Dividenden und Zinsen':'Zinsen'):tile('Vom heutigen Wert',pc0(s.dy,2),'Dividendenrendite','dy'))+(s.dye!=null?tile('Vom Einstand',pc0(s.dye,2),s.E.length<s.n?'bei '+s.E.length+' von '+s.n+' Titeln':G?'nur Dividenden, vom Kaufpreis':'gemessen am Kaufpreis','yoc'):''));
+  $('d-1').hidden=!s.n&&!s.fehlt;$('d-g').hidden=!G;
+  if(G){put('t2',gTabelle(s.M));const E=s.M.filter(z=>z.G.spaet),K=s.M.some(z=>z.x.g==='f'&&z.x.m<12&&!z.G.fertig);
+   txt('h4',['„Im Jahr“ rechnet mit dem heutigen Stand und Zins.',K?'Läuft ein Festgeld kürzer als ein Jahr, zählen nur die Zinsen bis zur Fälligkeit.':'',E.length?'Zinsen erst am Ende der Laufzeit: '+E.map(z=>z.n+' am '+fmtDay(Date.parse(z.G.ende))).join(', ')+'.':'','Alle Beträge vor Steuern.'].filter(Boolean).join(' '))}
   put('t1',Z.length?'<tr><th>Titel</th><th>Im Jahr</th><th>Vom Wert</th><th>Vom Einstand '+q('yoc')+'</th></tr>'+Z.map(z=>`<tr><td>${z.href?`<a href="${esc(z.href)}">${esc(z.n)}</a>`:esc(z.n)}<small>${z.art==='S'?num(z.x.d,2)+' €':kurs(z.dps,z.c)} je Stück</small></td><td><b>${dG(z.dv,z.dv<1e3?2:0)}</b></td><td>${pc0(z.dy,2)}</td><td>${z.dye!=null?pc0(z.dye,2):'–'}</td></tr>`).join('')+`<tr><td><b>Summe</b></td><td><b>${dG(s.dv,s.dv<1e3?2:0)}</b></td><td><b>${pc0(s.dy,2)}</b></td><td><b>${s.dye!=null?pc0(s.dye,2):'–'}</b></td></tr>`:'<tr><td>Keiner deiner Titel hat in den letzten zwölf Monaten etwas ausgeschüttet.</td></tr>');
   const T=ohne.filter(z=>z.e&&z.e.ert==='T'),O=ohne.filter(z=>!T.includes(z)),dh=Z.filter(z=>z.e&&z.e.dh);
   txt('h1',[dFehlt(R),T.length?'Legen Erträge selbst wieder an: '+T.map(z=>z.n).join(', ')+'.':'',O.length?'Ohne Dividende in den letzten zwölf Monaten: '+O.map(z=>z.n).join(', ')+'.':'',dh.length?'Bei '+dh.map(z=>z.n).join(', ')+' war die letzte Ausschüttung ungewöhnlich hoch. Darin kann eine einmalige Zahlung stecken.':'','Rückblick, keine Vorhersage: Dividenden können steigen, sinken oder ausfallen. Alle Beträge vor Steuern, fremde Währungen zum heutigen Wechselkurs.'].filter(Boolean).join(' '));
   // Zahlungen je Monat, aus denen sich die Jahressumme zusammensetzt
   const M=Array.from({length:12},()=>[]),D=await Promise.all(Z.filter(z=>z.art!=='S').map(z=>getSec(z.x.r.slice(2)).then(x=>({z,div:x.div}),()=>null)));if(st())return;
   let da=0;for(const x of D){if(!x||!x.div.length)continue;const l=x.div[x.div.length-1][0];da++;for(const [t,b] of x.div.slice(-(x.z.e.df||1)))if(t>l-350*DAY)M[new Date(t).getUTCMonth()].push([x.z.n,b/x.z.fx*x.z.s])}
+  for(const z of s.M)for(const [m,b] of z.G.zahl){M[m].push([z.n,b]);da++}
   const V2=M.map(a=>a.reduce((x,y)=>x+y[1],0));$('d-2').hidden=!da;if(!da)return;
   put('z-b',cols(V2.map((v,i)=>({l:MON[i],v,t:MON[i]+': '+dG(v)})),v=>v>=.5?num(v,0):'',!DP.v));
   put('d-m',M.map((a,i)=>a.length?`<li><b>${MON[i]}</b><span>${a.sort((x,y)=>y[1]-x[1]).map(x=>esc(x[0])).join(', ')}</span><span class="r"><b>${dG(V2[i])}</b></span></li>`:'').join(''));
-  txt('h2','In Euro, nach dem letzten Ex-Tag jedes Titels. Das Geld kommt meist einige Tage bis Wochen danach auf dem Konto an.'+(Z.some(z=>z.art==='S')?' Selbst eingetragene Titel fehlen hier, weil ihr Zahltag nicht bekannt ist.':''));
+  const sp=s.M.filter(z=>z.G.spaet);txt('h2',(Z.length?'In Euro, nach dem letzten Ex-Tag jedes Titels. Das Geld kommt meist einige Tage bis Wochen danach auf dem Konto an.':'In Euro.')+(G?' Zinsen stehen in dem Monat, in dem sie gezahlt oder gutgeschrieben werden, bei Festgeld gerechnet ab dem Tag der Anlage.':'')+(sp.length?' Hier fehlen Zinsen, die erst am Ende einer längeren Laufzeit kommen: '+sp.map(z=>z.n).join(', ')+'.':'')+(Z.some(z=>z.art==='S')?' Selbst eingetragene Titel fehlen hier, weil ihr Zahltag nicht bekannt ist.':''));
  }
 };
 // ----- Sichern und übertragen -----
@@ -2477,18 +2586,18 @@ function dAus(text){
 }
 V['depot/sicherung']={
  share:[],
- html(){dLade();dIm=null;dWeg='';return head('Sichern und übertragen','So geht dein Depot nicht verloren und kommt auf ein anderes Gerät.')+`<section class="card"><p class="ct">Sicherung erstellen</p><p class="dt0" id="d-s"></p><div class="row"><button type="button" class="btn p" data-act="dteil">Als Datei sichern</button><button type="button" class="btn" data-act="dcode">Als Text kopieren</button></div><p class="hint">Die Sicherung enthält alle deine Depots mit Stückzahlen und Einstandskursen. Heb sie dort auf, wo nur du sie siehst.</p></section>
+ html(){dLade();dIm=null;dWeg='';return head('Sichern und übertragen','So geht dein Depot nicht verloren und kommt auf ein anderes Gerät.')+`<section class="card"><p class="ct">Sicherung erstellen</p><p class="dt0" id="d-s"></p><div class="row"><button type="button" class="btn p" data-act="dteil">Als Datei sichern</button><button type="button" class="btn" data-act="dcode">Als Text kopieren</button></div><p class="hint">Die Sicherung enthält alle deine Depots mit allem, was du eingetragen hast. Heb sie dort auf, wo nur du sie siehst.</p></section>
  <section class="card"><p class="ct">Sicherung einspielen</p><label class="lb" for="d-t">Kopierten Text einfügen</label><textarea id="d-t" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="JPD1. …"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="dpruef">Text prüfen</button><label class="btn" for="d-f">Datei wählen</label><input type="file" id="d-f" accept=".json,.txt,application/json,text/plain" class="weg"></div><div id="d-i" role="status"></div></section>
  <section class="card"><p class="ct">Gut zu wissen</p><ul class="expl" style="margin:0"><li><b>Wo liegen die Daten?</b> Nur in diesem Browser auf diesem Gerät. Handy und Laptop haben deshalb jeweils ihr eigenes Depot.</li><li><b>Wann sind sie weg?</b> Wenn du die Browserdaten löschst oder im privaten Modus surfst. Auch der Browser selbst kann gespeicherte Daten entfernen, zum Beispiel Safari, wenn du die Seite länger nicht öffnest.</li><li><b>iPhone:</b> Leg die Seite auf den Startbildschirm und öffne sie immer über das Symbol. Das Symbol und Safari haben getrennte Speicher.</li></ul></section>
  <section class="card"><p class="ct">Alles löschen</p><p class="dt0">Entfernt alle Depots von diesem Gerät. Das lässt sich nicht rückgängig machen.</p><button type="button" class="btn" id="d-w" data-act="dweg">Alle Depots löschen</button></section>`},
  async upd(){
-  const n=DP.L.reduce((a,d)=>a+d.p.length,0);txt('d-s',n?(DP.L.length===1?'Ein Depot':DP.L.length+' Depots')+' mit zusammen '+n+(n===1?' Titel.':' Titeln.'):'Noch ist nichts eingetragen.');
+  const p=DP.L.flatMap(d=>d.p),n=p.length;txt('d-s',n?(DP.L.length===1?'Ein Depot':DP.L.length+' Depots')+' mit zusammen '+dAnz(p,1)+'.':'Noch ist nichts eingetragen.');
   $('d-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)dZeigIm(f.size>5e5?'':await f.text().catch(()=>''))};
  }
 };
 function dZeigIm(t){
   dIm=dAus(t);const n=DP.L.some(d=>d.p.length);
-  put('d-i',dIm?`<p class="dt0" style="margin-top:12px"><b>Gefunden:</b> ${dIm.L.map(d=>esc(d.n)+' ('+d.p.length+(d.p.length===1?' Titel)':' Titel)')).join(', ')}</p><div class="row"><button type="button" class="btn p" data-act="dimp:neu">${n?'Alles ersetzen':'Übernehmen'}</button>${n?'<button type="button" class="btn" data-act="dimp:dazu">Als weitere Depots dazu</button>':''}</div>${n?'<p class="hint">„Alles ersetzen“ löscht die Depots, die jetzt auf diesem Gerät sind.</p>':''}`:'<p class="dt0" style="margin-top:12px">Das ist keine gültige Sicherung. Kopiere den ganzen Text, er beginnt mit „JPD1.“.</p>');
+  put('d-i',dIm?`<p class="dt0" style="margin-top:12px"><b>Gefunden:</b> ${dIm.L.map(d=>esc(d.n)+' ('+dAnz(d.p)+')').join(', ')}</p><div class="row"><button type="button" class="btn p" data-act="dimp:neu">${n?'Alles ersetzen':'Übernehmen'}</button>${n?'<button type="button" class="btn" data-act="dimp:dazu">Als weitere Depots dazu</button>':''}</div>${n?'<p class="hint">„Alles ersetzen“ löscht die Depots, die jetzt auf diesem Gerät sind.</p>':''}`:'<p class="dt0" style="margin-top:12px">Das ist keine gültige Sicherung. Kopiere den ganzen Text, er beginnt mit „JPD1.“.</p>');
 }
 
 // ----- Fenster zum Eintragen -----
@@ -2500,14 +2609,14 @@ function dSucheAuf(){
 }
 function dTreffer(){
   const s=$('dep-q').value.trim(),da=new Set(dep().p.map(x=>x.r)),row=(r,n,x)=>`<button type="button" class="pk" data-act="dneu:${esc(r)}"><span>${esc(n)}<small>${esc(x)}</small></span><span class="mut">${da.has(r)?'schon drin':'›'}</span></button>`;
-  const eigen='<button type="button" class="btn" style="margin-top:14px" data-act="deigen">Titel fehlt? Selbst eintragen</button>';
+  const eigen='<button type="button" class="btn" style="margin-top:14px" data-act="deigen">Titel fehlt? Selbst eintragen</button> '+GNEU().replace('class="btn"','class="btn" style="margin-top:14px"');
   if(!s){put('dep-r','<p class="hint">Am sichersten findest du deinen Titel über die ISIN. Sie steht in der Depotübersicht deiner Bank. Gerade bei ETFs heißen viele fast gleich.</p>'+eigen);return}
   const K=META.filter(m=>m.group==='Krypto'&&m.name.toLowerCase().includes(s.toLowerCase())),A=CAT?finde(CAT.alle,s).slice(0,40):[],warte=!CAT||!CAT.voll;
   put('dep-r',K.map(m=>row('m:'+m.id,m.name,'Krypto')).join('')+A.map(e=>row('a:'+e.s,e.n,[e.i,boerse(e.s),e.k==='E'?(e.ert==='T'?'thesaurierend':e.ert==='A'?'ausschüttend':e.fo?'Fonds':'ETF'):''].filter(Boolean).join(' · '))).join('')+(warte?'<p class="hint">Weitere Titel werden geladen …</p>':!A.length&&!K.length?'<p class="msg" style="margin-top:12px">Nichts gefunden.</p>':'')+eigen);
 }
 const dFeld=(id,l,w,h='',g='')=>`<div><label class="lb" for="${id}">${l}${g?q(g):''}</label><input type="text" inputmode="decimal" id="${id}" value="${esc(w)}" autocomplete="off"${h?` placeholder="${esc(h)}"`:''}></div>`;
 async function dFormular(i,ref){
-  const p=dep().p;if(ref){const j=p.findIndex(x=>x.r===ref);if(j>=0)i=j}
+  const p=dep().p;if(i!=null&&p[i]&&p[i].g)return gForm(i);if(ref){const j=p.findIndex(x=>x.r===ref);if(j>=0)i=j}
   const x=i!=null?p[i]:null,r=x?x.r:ref;let e=null;
   if(r){if(r[0]==='a')try{await needRefs([r])}catch(err){}e=dWert(r)}
   if(!x&&r&&!e)return toast('Dieser Titel ist gerade nicht verfügbar.');
@@ -2531,15 +2640,18 @@ function dVorschau(){
 const DACT={
   dwahl(i){DP.k=+i;dSpeicher();run()},
   dauge(){DP.v=!DP.v;dSpeicher();run()},
-  dneu(...r){if(!DP)dLade();if(r.length)return dFormular(null,r.join(':'));if(dep().p.length>=DPOS)return toast('Höchstens '+DPOS+' Titel je Depot.');dSucheAuf()},
+  dneu(...r){if(!DP)dLade();if(r.length)return dFormular(null,r.join(':'));if(dep().p.length>=DPOS)return toast('Höchstens '+DPOS+' Einträge je Depot.');dSucheAuf()},
   deigen(){dFormular(null,null)},
   dedit(i){dFormular(+i)},
-  dsave(){
+  gneu(){if(!DP)dLade();if(dep().p.length>=DPOS)return toast('Höchstens '+DPOS+' Einträge je Depot.');gForm(null)},
+  gart(a){dForm.g=a;for(const b of $('dep-l').querySelectorAll('[data-act^="gart"]'))b.setAttribute('aria-pressed',b.dataset.act==='gart:'+a);$('g-f').hidden=a==='t';$('g-q').innerHTML=gWahl(a,a===dForm.g0?dForm.q0:'');gVorschau()},
+  dsave(mehr){
+    if(dForm.g)return gSichern(mehr);
     const f=dWerte();if([f.s,f.e,f.w,f.d].some(x=>Number.isNaN(x)))return toast('Bitte nur Zahlen eintragen, zum Beispiel 12,5.');
     if(!dForm.r&&!f.n)return toast('Bitte gib einen Namen ein.');if(!dZahl(f.s,1e9))return toast('Bitte gib die Stückzahl ein.');if(!dForm.r&&!dZahl(f.w,1e8))return toast('Bitte gib den aktuellen Kurs ein.');
     if(f.e&&!dZahl(f.e,1e8))return toast('Der Einstandskurs ist zu groß.');
     const p=dep().p,x=dForm.r?{r:dForm.r,n:f.n,s:f.s,e:f.e||null}:{n:f.n,s:f.s,e:f.e||null,w:f.w,d:f.d||null,t:tagKey(Date.now())};
-    if(dForm.i!=null)p[dForm.i]=x;else{if(p.length>=DPOS)return toast('Höchstens '+DPOS+' Titel je Depot.');p.push(x)}
+    if(dForm.i!=null)p[dForm.i]=x;else{if(p.length>=DPOS)return toast('Höchstens '+DPOS+' Einträge je Depot.');p.push(x)}
     if(!dSpeicher())return;$('dep').close();toast(f.n+(dForm.i!=null?' geändert':' ist im Depot'));if(/^depot/.test(cur.key))run();else if(cur.key==='aktien/wert')route()
   },
   ddel(){if(dWeg!=='t'){dWeg='t';txt('d-x','Wirklich entfernen?');return}dWeg='';dep().p.splice(dForm.i,1);dSpeicher();$('dep').close();toast('Entfernt');if(/^depot/.test(cur.key))run();else if(cur.key==='aktien/wert')route()},
@@ -2548,7 +2660,7 @@ const DACT={
     $('dep-l').oninput=null;$('dep-l').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.id==='d-nn'){ev.preventDefault();ACT.dnsave(m)}};$('d-nn').focus()
   },
   dnsave(m){const n=dText($('d-nn').value,24);if(!n)return toast('Bitte gib einen Namen ein.');if(m==='neu'){if(DP.L.length>=DMAX)return;DP.L.push({n,p:[]});DP.k=DP.L.length-1}else dep().n=n;if(dSpeicher()){$('dep').close();run()}},
-  dndel(){if(dWeg!=='d'){dWeg='d';txt('d-x','Wirklich mit '+dep().p.length+(dep().p.length===1?' Titel':' Titeln')+' löschen?');return}dWeg='';DP.L.splice(DP.k,1);DP.k=0;dSpeicher();$('dep').close();toast('Depot gelöscht');run()},
+  dndel(){if(dWeg!=='d'){dWeg='d';txt('d-x','Wirklich mit '+dAnz(dep().p,1)+' löschen?');return}dWeg='';DP.L.splice(DP.k,1);DP.k=0;dSpeicher();$('dep').close();toast('Depot gelöscht');run()},
   async dteil(){
     const name='JPeaK-Depot-'+tagKey(Date.now())+'.json',B=new Blob([JSON.stringify({app:'JPeaK Markets',v:1,am:tagKey(Date.now()),L:DP.L},null,1)],{type:'application/json'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare)try{const f=new File([B],name.replace('.json','.txt'),{type:'text/plain'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -2565,7 +2677,7 @@ const DACT={
 // Karte auf der Startseite und Knopf auf der Seite eines Titels
 async function dStart(st){
   if(!DP)dLade();const d=dep();if(!d.p.length){put('w-dep','');return}
-  const s=dSumme(await dReihen(d));if(st()||!s.n)return;
+  const s=dSumme(await dReihen(d));if(st()||!s.K.length)return;
   put('w-dep',`<a class="card dstart" href="#/depot/uebersicht"><span><small>${esc(d.n)}</small><b>${dG(s.w)}</b></span>${s.T?`<span class="r"><small>${s.T===tagKey(Date.now())?'Heute':'Am '+kurzDat(s.T)}</small><b class="${cls(s.tg)}">${pct(s.tp,2)}</b></span>`:''}<span class="mut" aria-hidden="true">›</span></a>`);
 }
 const dKnopf=r=>`<button type="button" class="btn" data-act="dneu:${esc(r)}">${(DP||dLade()).L[DP.k].p.some(x=>x.r===r)?'Im Depot ändern':'Ins Depot'}</button>`;
@@ -2597,9 +2709,9 @@ const STICH={
  'rechner/festgeld':'tagesgeld festgeld sparkonto sparbuch zinsrechner zinsen steuern freibetrag',
  'rechner/baukredit':'hauskredit hypothek immobilie haus wohnung kaufen bauen darlehen kredit annuität monatsrate tilgung restschuld zinsbindung kaufnebenkosten grunderwerbsteuer notar grundbuch makler baufinanzierung immobilienkredit eigenkapital',
  'rechner/kaufkraft':'inflation preise früher wert geldwert teuerung inflationsrechner',
- 'depot/uebersicht':'mein depot portfolio eigenes eigene aktien bestand wert gewinn verlust einstandskurs einstand stückzahl titel eintragen musterdepot verfolgen',
+ 'depot/uebersicht':'mein depot portfolio eigenes eigene aktien bestand wert gewinn verlust einstandskurs einstand stückzahl titel eintragen musterdepot verfolgen festgeld tagesgeld eintragen vermögen',
  'depot/verlauf':'depotentwicklung wertentwicklung verlauf portfolio',
- 'depot/dividenden':'dividenden kalender ausschüttungen jahr monat depot persönliche dividendenrendite einnahmen',
+ 'depot/dividenden':'dividenden kalender ausschüttungen jahr monat depot persönliche dividendenrendite einnahmen erträge zinsen festgeld tagesgeld zinserträge',
  'depot/sicherung':'sichern sicherung backup übertragen export import exportieren importieren anderes handy gerät löschen',
  'rechner/strategien':'backtest handelsstrategie trading overnight momentum rsi macd regel',
  'rechner/status':'signal signale regel-status regeln einstieg ausstieg',
@@ -2610,7 +2722,7 @@ const STICH={
  'wissen/rechtliches':'impressum datenschutz haftung kontakt quellen beratung'
 };
 // Namen, die für sich allein stehen müssen, und andere Wörter, unter denen eine Seite direkt gefunden wird
-const SNAME={'wissen/kurs':'Finanz-ABC: Schritt für Schritt','aktien/suche':'Aktien und ETFs suchen','depot/verlauf':'Verlauf meines Depots','depot/dividenden':'Dividenden meines Depots','depot/sicherung':'Depot sichern und übertragen'};
+const SNAME={'wissen/kurs':'Finanz-ABC: Schritt für Schritt','aktien/suche':'Aktien und ETFs suchen','depot/verlauf':'Verlauf meines Depots','depot/dividenden':'Dividenden und Zinsen meines Depots','depot/sicherung':'Depot sichern und übertragen'};
 const SAUCH={'news/aktuell':'news','maerkte/uebersicht':'märkte','aktien/suche':'aktien','zinsen/ueberblick':'zinsen','depot/uebersicht':'depot','wissen/kurs':'finanz-abc'};
 const FUELL=new Set('wann hat haben welche was ist sind der die das ein eine einen einer wie viel viele kostet kosten mein meine meinen fur und im in auf zu zur zum von vom den dem des heute aktuell aktuelle gerade uber mit bei ich kann man es gibt steht wo finde bitte euro eur prozent bedeutet heisst bedeuten'.split(' '));
 // Gleiche Schreibweise für ä und ae, ß und ss, groß und klein
