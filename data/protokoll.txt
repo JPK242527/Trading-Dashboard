@@ -1,57 +1,63 @@
-Lauf: asien
-OK     Wechselkurse der EZB: 7168 Tage
+Lauf: nacht
+OK     Wechselkurse der EZB: 7169 Tage
 OK     Vortagesschluss: Gegenprobe 10 richtig, 0 falsch
-       ^STOXX50E: eingefrorener Kurs nicht übernommen: 2026-12-31
-OK     Euro Stoxx 50: 4953 Tage, letzter 2026-12-30
+OK     Euro Stoxx 50: 4954 Tage, letzter 2026-12-31
 OK     MDAX: 7817 Tage, letzter 2026-12-30
 OK     DAX: 8110 Tage, letzter 2026-12-30
-HINWEIS Dow Jones: keine Dividenden-Variante (beginnt erst 2026-12-30)
-OK     Dow Jones: 8052 Tage, letzter 2026-12-30
-OK     S&P 500: 8052 Tage, letzter 2026-12-30
-HINWEIS Nasdaq 100: keine Dividenden-Variante (beginnt erst 2026-12-30)
-OK     Nasdaq Composite: 8052 Tage, letzter 2026-12-30
-OK     Nasdaq 100: 8052 Tage, letzter 2026-12-30
-OK     Russell 2000: 8052 Tage, letzter 2026-12-30
-OK     FTSE 100: 8082 Tage, letzter 2026-12-30
-OK     CAC 40: 8150 Tage, letzter 2026-12-30
+HINWEIS Dow Jones: keine Dividenden-Variante (beginnt erst 2026-12-31)
+OK     Dow Jones: 8053 Tage, letzter 2026-12-31
+HINWEIS Nasdaq 100: keine Dividenden-Variante (beginnt erst 2026-12-31)
+OK     Nasdaq 100: 8053 Tage, letzter 2026-12-31
+OK     Nasdaq Composite: 8053 Tage, letzter 2026-12-31
+OK     FTSE 100: 8083 Tage, letzter 2026-12-31
+OK     Russell 2000: 8053 Tage, letzter 2026-12-31
+OK     S&P 500: 8053 Tage, letzter 2026-12-31
 OK     Nikkei 225: 7845 Tage, letzter 2026-12-30
+OK     CAC 40: 8151 Tage, letzter 2026-12-31
 OK     SMI (Schweiz): 8034 Tage, letzter 2026-12-30
 OK     MSCI World (EUR): 4383 Tage, letzter 2026-12-30
 OK     Hang Seng: 7889 Tage, letzter 2026-12-31
-OK     Welt gesamt (VT): 4657 Tage, letzter 2026-12-30
-OK     Schwellenländer (EEM): 5967 Tage, letzter 2026-12-30
+OK     Welt gesamt (VT): 4658 Tage, letzter 2026-12-31
+OK     Schwellenländer (EEM): 5968 Tage, letzter 2026-12-31
+OK     US-Staatsanleihen (TLT): 6146 Tage, letzter 2026-12-31
 OK     Gold: 6610 Tage, letzter 2026-12-31
-OK     US-Staatsanleihen (TLT): 6145 Tage, letzter 2026-12-30
-OK     Silber: 6611 Tage, letzter 2026-12-31
+OK     Firmenanleihen (LQD): 6146 Tage, letzter 2026-12-31
 OK     Platin: 6636 Tage, letzter 2026-12-31
-OK     Firmenanleihen (LQD): 6145 Tage, letzter 2026-12-30
 OK     Kupfer: 6614 Tage, letzter 2026-12-31
+OK     Silber: 6611 Tage, letzter 2026-12-31
 OK     Öl (WTI): 6617 Tage, letzter 2026-12-31
 OK     Öl (Brent): 4836 Tage, letzter 2026-12-31
-OK     Erdgas: 6615 Tage, letzter 2026-12-31
+OK     Bitcoin: 4490 Tage, letzter 2027-01-01
+OK     Solana: 2458 Tage, letzter 2027-01-01
 OK     Weizen: 6633 Tage, letzter 2026-12-31
-OK     Ethereum: 3340 Tage, letzter 2026-12-31
-OK     Bitcoin: 4489 Tage, letzter 2026-12-31
-OK     Solana: 2457 Tage, letzter 2026-12-31
-OK     XRP: 3340 Tage, letzter 2026-12-31
-OK     BNB: 3340 Tage, letzter 2026-12-31
-OK     Cardano: 3340 Tage, letzter 2026-12-31
-OK     Dogecoin: 3340 Tage, letzter 2026-12-31
-OK     Euro / US-Dollar: 5990 Tage, letzter 2026-12-31
-OK     Euro / Franken: 6213 Tage, letzter 2026-12-31
-OK     US-Dollar / Yen: 7824 Tage, letzter 2026-12-31
+OK     Erdgas: 6615 Tage, letzter 2026-12-31
+OK     Ethereum: 3341 Tage, letzter 2027-01-01
+OK     XRP: 3341 Tage, letzter 2027-01-01
+OK     Cardano: 3341 Tage, letzter 2027-01-01
+OK     BNB: 3341 Tage, letzter 2027-01-01
+OK     Dogecoin: 3341 Tage, letzter 2027-01-01
+OK     Euro / US-Dollar: 5991 Tage, letzter 2027-01-01
+OK     US-Dollar / Yen: 7825 Tage, letzter 2027-01-01
+OK     Euro / Franken: 6214 Tage, letzter 2027-01-01
 OK     Liste S&P 500: 503 Werte
 FEHLER Liste Nasdaq 100: Tabelle nicht gefunden
 ERSATZ Liste Nasdaq 100: 101 Werte vom GitHub-Datensatz
 FEHLER Liste Dow Jones: Tabelle nicht gefunden
 ERSATZ Liste Dow Jones: 30 Werte vom GitHub-Datensatz
-Hauptwerte: 3 von 3 geladen, 686 aus dem letzten Lauf
-Weitere Werte: 404 geladen, 0 ohne Daten, 0 für den nächsten Lauf übrig, 8793 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9197 in der Übersicht
-HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar: nur im Nachtlauf
+Hauptwerte: 689 von 689 geladen, 0 aus dem letzten Lauf
+Weitere Werte: 9194 geladen, 0 ohne Daten, 0 für den nächsten Lauf übrig, 0 aus dem letzten Lauf übernommen, 0 Mal von Yahoo gebremst, insgesamt 9194 in der Übersicht
+HINWEIS Börsenwerte von Yahoo in einem Zug nicht verfügbar: HTTP Error 429: Too Many Requests
 OK     Aktienzahl der US-Börsen: 5813 Firmen
-       Aktiengattungen angeglichen: 57
+OK     Kennzahlen einzeln: 2081 gefragt, 0 × Börsenwert, 2071 × Aktienzahl, 1347 × KGV, 2051 × Gewinn
+       leer: 8ZQ.DE: {"timeseries":{"result":[{"meta":{"symbol":["8ZQ.DE"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["8ZQ.DE"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["8ZQ.DE"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["8ZQ.DE"],"type":["q
+       leer: TW10.DE: {"timeseries":{"result":[{"meta":{"symbol":["TW10.DE"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["TW10.DE"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["TW10.DE"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["TW10.DE"],"type"
+       leer: TD-PFA.TO: {"timeseries":{"result":[{"meta":{"symbol":["TD-PFA.TO"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["TD-PFA.TO"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["TD-PFA.TO"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["TD-PFA.TO"
+       leer: IHCB.DE: {"timeseries":{"result":[{"meta":{"symbol":["IHCB.DE"],"type":["trailingMarketCap"]}},{"meta":{"symbol":["IHCB.DE"],"type":["trailingNetIncomeCommonStockholders"]}},{"meta":{"symbol":["IHCB.DE"],"type":["trailingPeRatio"]}},{"meta":{"symbol":["IHCB.DE"],"type"
+       KGV selbst gerechnet: 352 Mal (Gegenprobe an 1163 Werten: Abweichung in der Mitte 9.4 %, über 50 % bei 10 %)
+       Aktiengattungen angeglichen: 82
+       Gegenprobe US-Börsenwerte mit Yahoo: mittlere Abweichung 0.1 %, über 15 % bei 67 von 1300
        Börsenwert bei 660 von 660 Hauptwerten, davon außerhalb der USA 142 von 142. KGV bei 630.
-       Börsenwert bei 5774 von 5819 weiteren Aktien, davon außerhalb der USA 2413 von 2449. KGV bei 4023.
-       Fehlender Vortag nachgeholt: 0 Mal
-       Kursverläufe berichtigt: 0 × falsche Einheit, 0 × andere Stufen, 0 × einzelner falscher Tag, 2 × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)
-Fertig nach 0.2 Minuten.
+       Börsenwert bei 5774 von 5816 weiteren Aktien, davon außerhalb der USA 2417 von 2448. KGV bei 4116.
+       Fehlender Vortag nachgeholt: 1 Mal
+       Kursverläufe berichtigt: 6 × falsche Einheit, 5 × andere Stufen, 80 × einzelner falscher Tag, 183 × ungeklärter Sprung (dort fehlen Vergleiche mit der Zeit davor)
+Fertig nach 2.3 Minuten.
